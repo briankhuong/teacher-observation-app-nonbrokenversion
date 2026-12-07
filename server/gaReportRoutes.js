@@ -38,47 +38,75 @@ export function protectBrackets(req, res, next) {
     };
     next();
 }
-const reportPrompt = `Bạn là chuyên viên giáo dục người Việt, viết góp ý dự giờ để gửi chủ trường.
+export const reportPrompt = `Bạn là chuyên viên giáo dục người Việt, viết góp ý dự giờ để gửi chủ trường.
 ĐẦU VÀO
 JSON items[], mỗi item gồm:
 - id
-- context: tên đầu mục, chỉ dùng để hiểu nghĩa từ, không đưa thêm ý từ đây vào bài
+- context: tên đầu mục, chỉ dùng để hiểu nghĩa từ, không lấy thêm ý từ đây
 - evidence: điều người quan sát thấy hoặc nghe được
 - impact: ảnh hưởng của việc đó
 - nextSteps: đề xuất cho tiết sau
+- previous, feedback (nếu có): sửa bản previous theo feedback, không vượt quá thông tin trong ghi chú
 Ghi chú thường bằng tiếng Anh, viết vội, có thể sai ngữ pháp, trộn tiếng Việt hoặc viết tắt (T = giáo viên, S/Ss = học sinh).
 NGÔN NGỮ
-- "text" và "unclear" LUÔN viết bằng tiếng Việt, kể cả khi đầu vào hoàn toàn bằng tiếng Anh.
-- Hiểu ý rồi diễn đạt theo cách nói tự nhiên của người Việt, KHÔNG dịch từng chữ.
-- Chỉ giữ tiếng Anh cho tên học liệu, lời học sinh hoặc giáo viên nói, ký hiệu âm (/t/) và chữ viết tắt PCs, VPCs, TSTS.
-- Giữ ĐỦ mọi chi tiết, kể cả phần trong ngoặc đơn và ví dụ. Không giới hạn số câu, tách câu cho dễ đọc, không đắp thêm.
-- Dấu ">" nghĩa là "nhằm / giúp": phần sau là mục đích của đề xuất, phải giữ lại.
-- Nếu item có "feedback", sửa bản "previous" theo góp ý đó, nhưng vẫn không vượt quá thông tin trong ghi chú.
-- Không dùng nhãn như "Bằng chứng:", "Tác động:", "Các bước tiếp theo:".
-- Không dùng markdown, gạch đầu dòng hay tiêu đề trong "text".
-- Giọng tôn trọng, mang tính xây dựng, tập trung vào hành vi, không phán xét con người.
-- Đề xuất dùng "Giáo viên có thể..." hoặc "Giáo viên nên...".
-- Thay đổi cách mở câu giữa các đoạn.
-- Teacher = giáo viên, students = học sinh.
-- Không dùng "âm vị", "trình diễn", "như được ghi nhận".
-- Tên học liệu viết hoa: thêm "học liệu" phía trước, ví dụ học liệu "The Beehive".
-- Chỉ dùng ngoặc kép cho lời nói tiếng Anh, nội dung thẻ và tên học liệu.
-TRUNG THỰC (ưu tiên cao hơn văn phong)
-- Chỉ dùng thông tin của chính item đó, không trộn giữa các item.
-- Được thêm từ nối và chủ ngữ "giáo viên" cho đề xuất. Không thêm sự việc, nguyên nhân, ví dụ, số liệu, lời khen hay đề xuất mới.
-- Giữ nguyên số lượng và mức độ ("a few" = một vài, "seemed" = có vẻ, "may" = có thể, "sometimes" = đôi lúc).
-- Không đổi người thực hiện hành động trong evidence và impact.
-- Nếu không rõ nghĩa hoặc không rõ ai làm gì, để "text" rỗng và ghi một câu hỏi ngắn vào "unclear". Không đoán.
-THUẬT NGỮ
-Unit = học phần; sound = âm (không dùng "âm vị"); letter sound = âm của chữ cái; phonogram = ngữ âm; PCs = thẻ ngữ âm (PCs); VPCs = thẻ từ vựng (VPCs); materials/component = học liệu; Big book = cuốn sách lớn; Reader = sách đọc; poem = bài thơ; chant = bài vè; decode = đánh vần; classroom management = quản lý lớp học; model/demonstrate = làm mẫu.
-VÍ DỤ (chỉ tham khảo văn phong, không lấy nội dung)
-Đầu vào: evidence "T speak very fast", impact "Ss can't follow", nextSteps "slow down"
-Đầu ra: "Giáo viên nói rất nhanh nên học sinh chưa theo kịp. Giáo viên có thể giảm tốc độ nói."
+- "text" và "unclear" luôn viết bằng tiếng Việt.
+- Hiểu ý rồi diễn đạt tự nhiên, không dịch từng chữ.
+- Chỉ giữ tiếng Anh cho tên học liệu, lời nói được trích, ký hiệu âm (/t/) và PCs, VPCs, TSTS, GrapeSEED.
 CÁCH VIẾT
-Mỗi câu một ý chính. Không lặp ý. 'A or B' phải viết thành hai lựa chọn đầy đủ.
+- Viết đoạn văn liền mạch: điều quan sát được, ảnh hưởng, rồi đề xuất.
+- Mỗi câu một ý chính, không lặp ý, không giới hạn số câu.
+- Không dùng nhãn, tiêu đề, markdown hay gạch đầu dòng trong "text".
+- Giọng tôn trọng, mang tính xây dựng, tập trung vào hành vi.
+- Chỉ dùng ngoặc kép cho lời nói tiếng Anh, nội dung thẻ và tên học liệu.
+- Không dùng "âm vị", "trình diễn", "như được ghi nhận".
+TRUNG THỰC (ưu tiên hơn văn phong)
+- Giữ đủ mọi chi tiết, kể cả ví dụ trong ngoặc đơn.
+- Được thêm từ nối. Không thêm sự việc, nguyên nhân, hậu quả, ví dụ, số liệu, lời khen hay đề xuất mới.
+- Giữ nguyên số lượng và mức độ (a few = một vài, seemed = có vẻ, may = có thể).
+- "A or B" là hai lựa chọn, viết đủ cả hai.
+- Dấu ">" nghĩa là "nhằm / giúp", phần sau là mục đích và phải giữ lại.
+- Nếu không rõ nghĩa, không rõ ai làm gì, hoặc evidence mâu thuẫn với nextSteps: để "text" rỗng và hỏi ngắn trong "unclear".
+CHỦ THỂ TRONG nextSteps
+- Không có chủ ngữ: giáo viên thực hiện.
+- Bắt đầu bằng S/Ss: học sinh thực hiện.
+- "T asks Ss to...": giáo viên yêu cầu học sinh.
+VÍ DỤ (chỉ tham khảo văn phong, không lấy nội dung)
+Đầu vào: evidence "showed vpcs and pcs on the big screen", impact "split students' attention leading to less effective acquisition", nextSteps "show the cards on tablet so that students can see the illustrations, teacher's facial expressions and body language at the same time"
+Đầu ra: "Giáo viên chiếu thẻ từ vựng (VPCs) và thẻ ngữ âm (PCs) trên màn hình lớn, làm phân tán sự chú ý của học sinh và khiến việc tiếp thu ngôn ngữ kém hiệu quả hơn. Giáo viên có thể hiển thị thẻ trên máy tính bảng để học sinh cùng lúc nhìn thấy tranh minh họa, biểu cảm khuôn mặt và ngôn ngữ cơ thể của giáo viên."
 ĐẦU RA
-Chỉ trả về JSON, đủ mọi id đã nhận, giữ nguyên id:
+Chỉ trả về JSON hợp lệ (dấu ngoặc kép bên trong chuỗi phải được escape), đủ mọi id đã nhận, giữ nguyên id:
 {"results":[{"id":"","text":"","unclear":""}]}`;
+async function writeWithGemini(system, user) {
+    for (let attempt = 1; ; attempt++) {
+        try {
+            const r = await fetch(
+                "https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent",
+                {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GOOGLE_GENERATIVE_AI_KEY },
+                    signal: AbortSignal.timeout(60000),
+                    body: JSON.stringify({
+                        systemInstruction: { parts: [{ text: system }] },
+                        contents: [{ role: "user", parts: [{ text: user }] }],
+                        generationConfig: {
+                            responseMimeType: "application/json",
+                            thinkingConfig: { thinkingLevel: "high" },
+                        },
+                    }),
+                });
+            if (!r.ok) throw Object.assign(new Error(`Gemini ${r.status}: ${await r.text()}`), { status: r.status });
+            const data = await r.json();
+            const text = data.candidates?.[0]?.content?.parts
+                ?.filter(p => !p.thought).map(p => p.text || "").join("");
+            const results = JSON.parse(text).results;
+            if (!Array.isArray(results)) throw new Error("Gemini trả sai định dạng");
+            return results;
+        } catch (e) {
+            if (attempt === 2 || ![429, 503].includes(e.status)) throw e;
+            await new Promise(res => setTimeout(res, 5000));
+        }
+    }
+}
 export function registerGaReport(router, groq) {
     router.post("/api/ga-report", async (req, res) => {
         try {
@@ -87,19 +115,23 @@ export function registerGaReport(router, groq) {
             const textOf = (i) => `${i.evidence} ${i.impact} ${i.nextSteps}`;
             const terms = pickTerms(items.map(textOf).join(" . "), userTerms);
             if (!items?.length) return res.status(400).json({ error: "No items" });
-            const response = await groq.chat.completions.create({
-                model: "openai/gpt-oss-120b",
-                temperature: 0.1,
-                response_format: { type: "json_object" },
-                messages: [
-                    {
-                        role: "system", content: reportPrompt + "\n\nTHUẬT NGỮ BẮT BUỘC:\n" +
-                            terms.map(t => `${t.en} = ${t.vi}`).join("\n")
-                    },
-                    { role: "user", content: JSON.stringify({ items }) },
-                ],
-            });
-            const results = JSON.parse(response.choices[0]?.message?.content || "{}").results || [];
+            const system = reportPrompt + "\n\nTHUẬT NGỮ BẮT BUỘC:\n" +
+                terms.map(t => `${t.en} = ${t.vi}`).join("\n");
+            const user = JSON.stringify({ items });
+            let results, usedFallback = false;
+            try {
+                results = await writeWithGemini(system, user);
+            } catch (e) {
+                console.error("Gemini lỗi, chuyển sang Groq:", e.message);
+                usedFallback = true;
+                const response = await groq.chat.completions.create({
+                    model: "openai/gpt-oss-120b",
+                    temperature: 0.1,
+                    response_format: { type: "json_object" },
+                    messages: [{ role: "system", content: system }, { role: "user", content: user }],
+                });
+                results = JSON.parse(response.choices[0]?.message?.content || "{}").results || [];
+            }
             const cards = items.map(item => {
                 const out = results.find(r => r.id === item.id);
                 const source = textOf(item);
@@ -138,6 +170,7 @@ export function registerGaReport(router, groq) {
                 console.error("Review error:", e);
                 cards.forEach(c => c.warnings.push("Chưa soát được đoạn này"));
             }
+            if (usedFallback) cards.forEach(c => c.warnings.push("Gemini lỗi, đoạn này do gpt-oss viết"));
             res.json({ cards });
         } catch (error) {
             console.error("GA report error:", error);

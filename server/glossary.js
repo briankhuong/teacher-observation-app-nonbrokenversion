@@ -14,7 +14,7 @@ const DEFAULT_GLOSSARY = [
     ["component", "học liệu"], ["material", "học liệu"], ["teaching material", "học liệu"],
     ["illustration", "tranh minh họa"], ["facial expression", "biểu cảm khuôn mặt"],
     ["body language", "ngôn ngữ cơ thể"], ["acquisition", "tiếp thu ngôn ngữ"],
-    ["tablet", "máy tính bảng"],
+    ["tablet", "máy tính bảng"], ["teacher", "giáo viên"], ["student", "học sinh"], ["split attention", "phân tán sự chú ý"],
 ];
 const clean = (s) => String(s || "").replace(/\s+/g, " ").trim().slice(0, 80);
 export function pickTerms(source, userTerms = []) {
