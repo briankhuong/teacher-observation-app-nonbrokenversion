@@ -3,6 +3,7 @@ import Groq from "groq-sdk";
 import multer from "multer";
 import axios from "axios";
 import FormData from "form-data";
+import { protectBrackets, registerGaReport } from "./gaReportRoutes.js";
 const router = express.Router();
 // Memory storage handles the audio buffer directly
 const upload = multer({ storage: multer.memoryStorage() });
@@ -11,6 +12,7 @@ const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY,
 });
 router.use(express.json());
+registerGaReport(router, groq);
 // ---------------------------------------------------------
 // 0. SECURE TRANSCRIPTION PROXY (Fixed for Code-Switching)
 // ---------------------------------------------------------
@@ -49,7 +51,7 @@ router.post("/api/transcribe", upload.single("file"), async (req, res) => {
 // ---------------------------------------------------------
 // 1. SINGLE TEXT POLISH
 // ---------------------------------------------------------
-router.post("/api/polish-text", async (req, res) => {
+router.post("/api/polish-text", protectBrackets, async (req, res) => {
   try {
     const { text } = req.body;
     if (!text) return res.status(400).json({ error: "No text provided" });
@@ -73,12 +75,7 @@ router.post("/api/polish-text", async (req, res) => {
              - "taking turn ask and answer" -> "during the Q&A session"
              - "do not seem to focus" -> "appeared distracted" or "struggled to focus"
              - "read from memory" -> "recited from memory"
-          3\. BRACKET LOGIC \[DO NOT TOUCH\]:
-             - The user uses brackets to store specific internal shorthand: \[...\].
-             - \*\*ABSOLUTE RULE:\*\* NEVER edit, expand, correct, or touch ANY text inside square brackets \[...\].
-             - Leave the content inside the brackets EXACTLY as it is.
-             - Input: "The teacher speak too fast \[ask them to repeat > stay engaged\]"
-             - Output: "The teacher spoke too fast \[ask them to repeat > stay engaged\]"
+3. BRACKET TOKENS: Tokens like ⟦B0⟧ are placeholders. Copy each one exactly once, in the same order and on the same line. Never edit, translate or remove them.
           4. PRESERVE STRUCTURE:
              - Keep "(GA)" tags, hyphens "-", and bullet points exactly as they are.
              - Do NOT use markdown bolding (**).
@@ -106,7 +103,7 @@ router.post("/api/polish-text", async (req, res) => {
 // ---------------------------------------------------------
 // 2. BATCH POLISH
 // ---------------------------------------------------------
-router.post("/api/polish-batch", async (req, res) => {
+router.post("/api/polish-batch", protectBrackets, async (req, res) => {
   try {
     const { items } = req.body; // Expects array of { id, text }
     const systemPrompt = `You are a specialized grammar correction engine for English Phonics Teacher notes.
@@ -180,7 +177,7 @@ DO NOT OVER-OPTIMIZE (CRITICAL):
 - A question that already starts with "What", "How", or similar open framing, and does not presuppose fault, is ALREADY a humble inquiry. Do NOT rephrase it again just to reword it differently — only fix questions that are genuinely closed, accusatory, or presuppose blame.
 - When in doubt about whether a further tweak is actually an improvement or just a stylistic rewording, choose NOT to change it. A false "changed: false" is preferable to repeatedly re-editing text that is already acceptable.
 ABSOLUTE RULES (DO NOT VIOLATE):
-- NEVER touch or rephrase anything inside square brackets [...]. Leave bracket content EXACTLY as it is.
+- Tokens like ⟦B0⟧ are placeholders. Copy each one exactly once, in the same order and on the same line.
 - NEVER touch phonetic markers like /t/, /d/, (H), or 'schwa'.
 - Keep "(GA)" tags, hyphens "-", and bullet points exactly as they are.
 - Do NOT use markdown bolding (**).
@@ -192,7 +189,7 @@ No explanations, no markdown fences, no extra keys.`;
 // ---------------------------------------------------------
 // 3. TONE / HUMBLE INQUIRY REPHRASE (SINGLE)
 // ---------------------------------------------------------
-router.post("/api/rephrase-tone", async (req, res) => {
+router.post("/api/rephrase-tone", protectBrackets, async (req, res) => {
   try {
     const { text } = req.body;
     if (!text) return res.status(400).json({ error: "No text provided" });
@@ -222,7 +219,7 @@ router.post("/api/rephrase-tone", async (req, res) => {
 // ---------------------------------------------------------
 // 4. TONE / HUMBLE INQUIRY REPHRASE (BATCH)
 // ---------------------------------------------------------
-router.post("/api/rephrase-tone-batch", async (req, res) => {
+router.post("/api/rephrase-tone-batch", protectBrackets, async (req, res) => {
   try {
     const { items } = req.body; // Expects array of { id, text } — text should be already-polished
     if (!items || items.length === 0) return res.json({});

@@ -15,7 +15,7 @@ import { CanvasPad } from "./CanvasPad";
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { exportAdminExcel } from "./exportAdminExcel";
 import { emailTeacherReport } from "./emailTeacherReport";
-import { generateAdminSummary } from "./utils/gemini";
+import { parseGaNotes, writeGaReport } from "./utils/gaReport";
 import { getOptimizedInkImage } from "./utils/imageOptimizer";
 import { get, set, del } from 'idb-keyval';
 import { INITIAL_INDICATORS } from "./constants";
@@ -29,6 +29,9 @@ type IndicatorState = BaseIndicatorState & { originalCommentText?: string | null
 import { Pin, ArrowUpToLine, Download } from 'lucide-react';
 import { stitchHandwritingBatches } from "./utils/imageStitcher";
 import { transcribeWithGroq } from "./utils/transcribe";
+import { GlossaryTool, loadGlossary } from "./GlossaryTool";
+import { GaReview } from "./GaReview";
+import type { GaCard } from "./utils/gaReport";
 const CANVAS_HEIGHT_STORAGE_KEY = "canvas-pad-height";
 const DEFAULT_CANVAS_HEIGHT = 300;
 const MIN_CANVAS_HEIGHT = 100;
@@ -1245,14 +1248,15 @@ export const ObservationWorkspaceShell: React.FC<
       const edit = previewEdits[ind.id];
       if (!edit) return ind;
       const originalLines = ind.commentText ? ind.commentText.split('\n') : [];
-      const originalContentMap = originalLines.reduce((acc, line) => {
-        const lineWithoutSystemTags = line.replace(/\[(OCR|Hints)\]/gi, '').trim();
-        if (lineWithoutSystemTags.length === 0) return acc;
-        const cuesMatch = line.match(/\[(?!OCR|Hints).*?\]/g);
-        const extractedCues = cuesMatch ? cuesMatch.join(' ') : '';
-        acc.push({ cues: extractedCues });
-        return acc;
-      }, [] as { cues: string }[]);
+      const queue = { strength: [] as string[], growth: [] as string[] };
+      const orphans: string[] = [];
+      originalLines.forEach(line => {
+        const cues = (line.match(/\[(?!OCR\]|Hints\])[^\[\]]*\]/gi) || []).join(" ");
+        const text = line.replace(/\[.*?\]/g, "").replace(/\(GA\)/g, "").replace(/^\s*-\s*/, "").trim();
+        if (!text) { if (cues) orphans.push(`(GA) ${cues}`); return; }
+        const type = line.includes("(GA)") || (!ind.good && ind.growth) ? "growth" : "strength";
+        queue[type].push(cues);
+      });
       const cleanSplit = (text: string) =>
         text.split('\n').map(t => t.trim()).filter(t => t.length > 0);
       const newStrengthLines = cleanSplit(edit.strengths);
@@ -1261,7 +1265,7 @@ export const ObservationWorkspaceShell: React.FC<
         ...newStrengthLines.map(t => ({ text: t, type: 'strength' })),
         ...newGrowthLines.map(t => ({ text: t, type: 'growth' }))
       ];
-      const finalLines = allNewLines.map((lineObj, index) => {
+      const finalLines = allNewLines.map((lineObj) => {
         let finalText = lineObj.text;
         if (lineObj.type === 'strength') {
           if (!finalText.startsWith('-')) finalText = `- ${finalText}`;
@@ -1269,18 +1273,16 @@ export const ObservationWorkspaceShell: React.FC<
           if (finalText.startsWith('(GA)')) finalText = finalText.replace('(GA)', '').trim();
           finalText = `(GA) ${finalText}`;
         }
-        if (index < originalContentMap.length) {
-          const savedCue = originalContentMap[index].cues;
-          if (savedCue && !finalText.includes(savedCue)) {
-            finalText = `${finalText} ${savedCue}`;
-          }
+        const savedCue = queue[lineObj.type as "strength" | "growth"].shift();
+        if (savedCue && !finalText.includes(savedCue)) {
+          finalText = `${finalText} ${savedCue}`;
         }
         return { text: finalText, type: lineObj.type };
       });
       const finishedStrengths = finalLines.filter(l => l.type === 'strength').map(l => l.text);
       const finishedGrowths = finalLines.filter(l => l.type === 'growth').map(l => l.text);
       const sBlock = finishedStrengths.join('\n');
-      const gBlock = finishedGrowths.join('\n\n');
+      const gBlock = [...finishedGrowths, ...orphans].join('\n\n');
       let combinedText = "";
       if (sBlock && gBlock) combinedText = `${sBlock}\n\n${gBlock}`;
       else combinedText = sBlock || gBlock;
@@ -1419,57 +1421,55 @@ export const ObservationWorkspaceShell: React.FC<
       trainerSummary: adminSummaryVN || "",
     };
     setAdminPreview(finalModel);
+    setGaCards([]);
     setShowAdminPreview(true);
     setIsCanvasVisible(false);
   };
   const handleExtractBrackets = () => {
-    if (!adminPreview) {
-      alert("Admin preview must be open to extract.");
-      return;
-    }
-    const extractedLines: string[] = [];
-    indicators.forEach(ind => {
-      if (!ind.includeInTrainerSummary) return;
-      const lines = ind.commentText?.split(/\r?\n/) || [];
-      for (const line of lines) {
-        if (/^\s*\(\s*GA\s*\)/i.test(line)) {
-          const bracketMatches = line.match(/\[(.*?)\]/g);
-          if (bracketMatches) {
-            bracketMatches.forEach(match => {
-              const inner = match.slice(1, -1).trim();
-              if (inner) extractedLines.push(inner);
-            });
-          }
-        }
-      }
-    });
-    if (extractedLines.length === 0) {
-      alert("No (GA) lines with bracket content found in Admin‑marked indicators.");
-      return;
-    }
-    const formatted = extractedLines
-      .map(text => `- ${text}`)
-      .join("\n\n");
-    setAdminPreview(prev => prev ? { ...prev, trainerSummary: formatted } : prev);
-    setAdminSummaryVN(formatted);
+    if (!adminPreview) return;
+    const { items, errors } = parseGaNotes(indicators);
+    if (errors.length) return alert(errors.join("\n"));
+    if (!items.length) return alert("Chưa tick mục nào có nội dung.");
+    const text = items.map(i =>
+      `- ${i.indicator}\n  Evidence: ${i.evidence}\n  Impact: ${i.impact}\n  Next steps: ${i.nextSteps}`
+    ).join("\n\n");
+    setAdminPreview(prev => prev ? { ...prev, trainerSummary: text } : prev);
+    setAdminSummaryVN(text);
   };
   const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
+  const [gaCards, setGaCards] = useState<GaCard[]>([]);
   const handleGenerateAiSummary = async () => {
     if (!adminPreview) return;
-    if (adminPreview.trainerSummary && adminPreview.trainerSummary.length > 20) {
-      const confirm = window.confirm("This will overwrite your current summary with a new AI draft. Are you sure?");
-      if (!confirm) return;
-    }
+    const { items, errors } = parseGaNotes(indicators);
+    if (errors.length) return alert(errors.join("\n"));
+    if (!items.length) return alert("Chưa tick mục nào có nội dung.");
+    if ((adminPreview.trainerSummary?.length ?? 0) > 20 &&
+      !window.confirm("Ghi đè bản tóm tắt hiện tại?")) return;
     setIsGeneratingSummary(true);
     try {
-      const aiSummary = await generateAdminSummary(indicators);
-      setAdminPreview(prev => prev ? { ...prev, trainerSummary: aiSummary } : prev);
-      setAdminSummaryVN(aiSummary);
+      const { cards } = await writeGaReport(MERGE_SERVER_BASE, items, await loadGlossary());
+      setGaCards(cards);
+      setAdminPreview(prev => prev ? { ...prev, trainerSummary: "" } : prev);
+      setAdminSummaryVN("");
     } catch (err) {
-      console.error("Summary Generation Error", err);
-      alert("Failed to generate summary.");
+      console.error(err);
+      alert("Không tạo được báo cáo.");
     } finally {
       setIsGeneratingSummary(false);
+    }
+  };
+  const regenerateCard = async (c: GaCard) => {
+    const { id, indicator, context, evidence, impact, nextSteps } = c;
+    const item = {
+      id, indicator, context, evidence, impact, nextSteps,
+      previous: c.text, feedback: [c.feedback, ...c.warnings].filter(Boolean).join("; ")
+    };
+    try {
+      const { cards } = await writeGaReport(MERGE_SERVER_BASE, [item], await loadGlossary());
+      setGaCards(prev => prev.map(x => x.id === id ? cards[0] : x));
+    } catch (e) {
+      console.error(e);
+      alert("Không viết lại được.");
     }
   };
   const [canvasDirty, setCanvasDirty] = useState(false);
@@ -1860,6 +1860,8 @@ export const ObservationWorkspaceShell: React.FC<
         ocrPendingReview: false,
       };
     }
+    const hasGa = (t: string) => /\[[^\[\]]*\|[^\[\]]*\]/.test(t);
+    if (hasGa(value) && !hasGa(ind.commentText)) patch.includeInTrainerSummary = true;
     updateIndicator(index, patch);
   };
   const jumpToIndicator = (indicatorNumber: string) => {
@@ -1898,6 +1900,7 @@ export const ObservationWorkspaceShell: React.FC<
   );
   return (
     <div className="workspace-root">
+      <GlossaryTool />
       <div className="workspace-top-bar"
         style={{
           zIndex: 100,
@@ -2505,6 +2508,12 @@ export const ObservationWorkspaceShell: React.FC<
                   ))}
                 </select>
               </div>
+              <GaReview cards={gaCards} onChange={setGaCards}
+                onRegenerate={regenerateCard}
+                onApply={text => {
+                  setAdminPreview(prev => prev ? { ...prev, trainerSummary: text } : prev);
+                  setAdminSummaryVN(text);
+                }} />
               {/* 🟢 NEW: Side-by-side flex container */}
               <div style={{ display: "flex", gap: "16px", marginBottom: 16 }}>
                 {/* LEFT SIDE: Read-Only Reference Data */}
@@ -4193,6 +4202,24 @@ const IndicatorRow = React.memo(({
                 {/* End of AI Polish UI */}
                 {/* End of AI Polish UI */}
                 <div style={{ display: "flex", gap: 8, marginBottom: 12, alignItems: "center" }}>
+                  <button type="button" className="btn" title="Thêm điểm cần cải thiện"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const el = textareaRef.current;
+                      if (!el) return;
+                      const v = ind.commentText;
+                      const start = el.selectionStart, end = el.selectionEnd;
+                      const picked = v.slice(start, end).trim();
+                      const lineStart = v.slice(0, start).lastIndexOf("\n") + 1;
+                      const next = picked
+                        ? v.slice(0, lineStart) +
+                        (/\(GA\)/.test(v.slice(lineStart).split("\n")[0]) ? "" : "(GA) ") +
+                        v.slice(lineStart, start) + `[${picked} |  | ]` + v.slice(end)
+                        : `${v}${v ? "\n" : ""}(GA) [ |  | ]`;
+                      handleCommentChange(idx, next);
+                    }}>
+                    [ | | ]
+                  </button>
                   <button type="button" className="btn" onClick={(e) => { e.stopPropagation(); setActiveIndex(idx); handlePolishWithAi(idx); }} disabled={isAiPolishing || ind.commentText.length < 5}>
                     {isAiPolishing ? "✨..." : "✨ AI Polish"}
                   </button>
