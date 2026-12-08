@@ -90,7 +90,7 @@ async function writeWithGemini(system, user) {
                         contents: [{ role: "user", parts: [{ text: user }] }],
                         generationConfig: {
                             responseMimeType: "application/json",
-                            thinkingConfig: { thinkingLevel: "high" },
+                            thinkingConfig: { thinkingLevel: "low" },
                         },
                     }),
                 });
