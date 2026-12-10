@@ -15,7 +15,6 @@ import { CanvasPad } from "./CanvasPad";
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { exportAdminExcel } from "./exportAdminExcel";
 import { emailTeacherReport } from "./emailTeacherReport";
-import { parseGaNotes, writeGaReport, clarifyGaItems, prepareTeacherNotes, prepStatus, currentSources } from "./utils/gaReport";
 import { getOptimizedInkImage } from "./utils/imageOptimizer";
 import { get, set, del } from 'idb-keyval';
 import { INITIAL_INDICATORS } from "./constants";
@@ -29,13 +28,15 @@ type IndicatorState = BaseIndicatorState & {
   originalCommentText?: string | null;
   includeInTeacherPrep?: boolean;
   prep?: PrepEntry[];
+  adminDone?: AdminDoneEntry[];
 };
 import { Pin, ArrowUpToLine, Download } from 'lucide-react';
 import { stitchHandwritingBatches } from "./utils/imageStitcher";
 import { transcribeWithGroq } from "./utils/transcribe";
 import { GlossaryTool, loadGlossary } from "./GlossaryTool";
 import { GaReview } from "./GaReview";
-import type { GaCard, GaItem, ClarifiedItem, PrepEntry, PrepDraft } from "./utils/gaReport";
+import { parseGaNotes, writeGaReport, clarifyGaItems, prepareTeacherNotes, prepStatus, currentSources, appendParagraph, removeParagraph } from "./utils/gaReport";
+import type { GaCard, ClarifiedItem, ParsedItem, PrepEntry, PrepDraft, AdminDoneEntry } from "./utils/gaReport";
 import { GaClarify } from "./GaClarify";
 import { PrepPanel } from "./PrepPanel";
 const CANVAS_HEIGHT_STORAGE_KEY = "canvas-pad-height";
@@ -348,8 +349,6 @@ export const ObservationWorkspaceShell: React.FC<
   const [openRowIds, setOpenRowIds] = useState<Set<string>>(new Set([indicators[0]?.id]));
   const [activeRowId, setActiveRowId] = useState<string | null>(indicators[0]?.id || null);
   const [pinnedRowIds, setPinnedRowIds] = useState<Set<string>>(new Set());
-  const [adminPerformanceRating, setAdminPerformanceRating] = useState("");
-  const [selectedAdminIndicators, setSelectedAdminIndicators] = useState<string[]>([]);
   const handleRowToggle = (id: string) => {
     setOpenRowIds(prev => {
       const next = new Set(prev);
@@ -1256,17 +1255,6 @@ export const ObservationWorkspaceShell: React.FC<
     setIsCanvasVisible(false);
     setClarifyItems([]);
   };
-  const handleExtractBrackets = () => {
-    if (!adminPreview) return;
-    const { items, errors } = parseGaNotes(indicators);
-    if (errors.length) return alert(errors.join("\n"));
-    if (!items.length) return alert("Chưa tick mục nào có nội dung.");
-    const text = items.map(i =>
-      `- ${i.indicator}\n  Evidence: ${i.evidence}\n  Impact: ${i.impact}\n  Next steps: ${i.nextSteps}`
-    ).join("\n\n");
-    setAdminPreview(prev => prev ? { ...prev, trainerSummary: text } : prev);
-    setAdminSummaryVN(text);
-  };
   const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
   const [gaCards, setGaCards] = useState<GaCard[]>([]);
   const [clarifyItems, setClarifyItems] = useState<ClarifiedItem[]>([]);
@@ -1277,13 +1265,14 @@ export const ObservationWorkspaceShell: React.FC<
     const { items, errors } = parseGaNotes(indicators);
     if (errors.length) return alert(errors.join("\n"));
     if (!items.length) return alert("Chưa tick mục nào có nội dung.");
-    if ((adminPreview.trainerSummary?.length ?? 0) > 20 &&
-      !window.confirm("Ghi đè bản tóm tắt hiện tại?")) return;
+    const fresh = items.filter(it =>
+      !(indicators.find(x => x.number === it.indicator)?.adminDone || []).some(d => d.source === it.source));
+    if (!fresh.length) return alert("Tất cả các điểm đã nằm trong báo cáo.");
     setIsGeneratingSummary(true);
     try {
       const done: ClarifiedItem[] = [];
-      const todo: GaItem[] = [];
-      for (const it of items) {
+      const todo: ParsedItem[] = [];
+      for (const it of fresh) {
         const p = indicators.find(x => x.number === it.indicator)?.prep?.find(e => e.source === it.source);
         if (!p) { todo.push(it); continue; }
         const f = { evidence: p.evidence, impact: p.impact, nextSteps: p.nextSteps };
@@ -1303,13 +1292,11 @@ export const ObservationWorkspaceShell: React.FC<
   const writeConfirmed = async (confirmed: ClarifiedItem[]) => {
     setIsGeneratingSummary(true);
     try {
-      const items = confirmed.map(({ id, indicator, context, evidence, impact, nextSteps }) =>
-        ({ id, indicator, context, evidence, impact, nextSteps }));
+      const items = confirmed.map(({ id, indicator, context, evidence, impact, nextSteps, source }) =>
+        ({ id, indicator, context, evidence, impact, nextSteps, source }));
       const { cards } = await writeGaReport(MERGE_SERVER_BASE, items, await loadGlossary());
       setClarifyItems([]);
-      setGaCards(cards);
-      setAdminPreview(prev => prev ? { ...prev, trainerSummary: "" } : prev);
-      setAdminSummaryVN("");
+      setGaCards(cards);          // không còn xoá ô báo cáo
     } catch (err) {
       console.error(err);
       alert("Không tạo được báo cáo.");
@@ -1318,19 +1305,53 @@ export const ObservationWorkspaceShell: React.FC<
     }
   };
   const regenerateCard = async (c: GaCard) => {
-    const { id, indicator, context, evidence, impact, nextSteps } = c;
+    const { id, indicator, context, evidence, impact, nextSteps, source } = c;
     const item = {
-      id, indicator, context, evidence, impact, nextSteps,
+      id, indicator, context, evidence, impact, nextSteps, source,
       previous: c.text, feedback: [c.feedback, ...c.warnings].filter(Boolean).join("; ")
     };
     try {
       const { cards } = await writeGaReport(MERGE_SERVER_BASE, [item], await loadGlossary());
-      setGaCards(prev => prev.map(x => x.id === id ? cards[0] : x));
+      setGaCards(prev => prev.map(x => x.id === id ? { ...cards[0], feedback: "" } : x));
     } catch (e) {
       console.error(e);
       alert("Không viết lại được.");
     }
   };
+  const addToReport = (card: GaCard) => {
+    const text = card.text.trim();
+    if (!text) return;
+    const para = `- ${text}`;
+    setAdminPreview(prev => prev ? { ...prev, trainerSummary: appendParagraph(prev.trainerSummary, para) } : prev);
+    setAdminSummaryVN(prev => appendParagraph(prev, para));
+    if (card.source) {
+      setIndicators(prev => prev.map(ind => ind.number === card.indicator
+        ? {
+          ...ind, adminDone: [...(ind.adminDone || []).filter(d => d.source !== card.source),
+          { source: card.source!, text: para, addedAt: Date.now() }]
+        }
+        : ind));
+    }
+    setGaCards(prev => prev.filter(c => c.id !== card.id));
+    isDirtyRef.current = true;
+  };
+  const undoReport = (d: { indicator: string; source: string; text: string }) => {
+    const removed = removeParagraph(adminPreview?.trainerSummary, d.text);
+    if (removed === null) {
+      alert("Đoạn này đã được sửa tay trong ô báo cáo nên app không tự xoá được. Hãy xoá tay nếu cần.");
+    } else {
+      setAdminPreview(prev => prev ? { ...prev, trainerSummary: removed } : prev);
+      setAdminSummaryVN(removed);
+    }
+    setIndicators(prev => prev.map(ind => ind.number === d.indicator
+      ? { ...ind, adminDone: (ind.adminDone || []).filter(x => x.source !== d.source) } : ind));
+    isDirtyRef.current = true;
+  };
+  const adminDoneList = indicators.flatMap(ind => {
+    if (!ind.adminDone?.length) return [];
+    const live = new Set(parseGaNotes([{ ...ind, includeInTrainerSummary: true }]).items.map(i => i.source));
+    return ind.adminDone.map(d => ({ indicator: ind.number, source: d.source, text: d.text, live: live.has(d.source) }));
+  });
   const [canvasDirty, setCanvasDirty] = useState(false);
   useEffect(() => {
     if (!observationMeta.id || !isMetadataReady) return;
@@ -1630,15 +1651,21 @@ export const ObservationWorkspaceShell: React.FC<
     const { items, errors } = parseGaNotes(indicators, "includeInTeacherPrep");
     if (errors.length) return alert(errors.join("\n"));
     if (!items.length) return alert("Chưa tick ô T (teacher) ở mục nào.");
-    const todo = items.filter((it, n, all) =>
-      all.findIndex(x => x.indicator === it.indicator && x.source === it.source) === n &&
-      !(indicators.find(x => x.number === it.indicator)?.prep || []).some(p => p.source === it.source));
-    if (!todo.length) return alert("Tất cả ghi chú đã được chuẩn bị và xác nhận.");
+    const unique = items.filter((it, n, all) =>
+      all.findIndex(x => x.indicator === it.indicator && x.source === it.source) === n);
+    const saved: PrepDraft[] = [];
+    const todo: ParsedItem[] = [];
+    for (const it of unique) {
+      const p = indicators.find(x => x.number === it.indicator)?.prep?.find(e => e.source === it.source);
+      if (!p) { todo.push(it); continue; }
+      const f = { evidence: p.evidence, impact: p.impact, nextSteps: p.nextSteps };
+      saved.push({ ...it, ...f, original: f, teacherText: p.teacherText, questions: [], warnings: [], confirmed: true, saved: true });
+    }
+    if (!todo.length) { setPrepDrafts(saved); return; }
     setIsPreparing(true);
     try {
       const { items: drafts } = await prepareTeacherNotes(MERGE_SERVER_BASE, todo);
-      setPrepDrafts(drafts);
-      // bước "humble inquiry" chạy nền, không chặn màn hình xác nhận
+      setPrepDrafts([...saved, ...drafts]);
       rephraseToneBatchWithGroq(drafts.map(d => ({ id: d.id, text: d.teacherText })))
         .then(tone => setPrepDrafts(prev => prev.map(d =>
           tone[d.id]?.changed && tone[d.id].revised ? { ...d, toneRevised: tone[d.id].revised } : d)))
@@ -1648,6 +1675,29 @@ export const ObservationWorkspaceShell: React.FC<
       alert("Không chuẩn bị được ghi chú.");
     } finally {
       setIsPreparing(false);
+    }
+  };
+  const regeneratePrep = async (d: PrepDraft) => {
+    const item = {
+      id: d.id, indicator: d.indicator, context: d.context, source: d.source,
+      evidence: d.evidence, impact: d.impact, nextSteps: d.nextSteps,
+      previous: d.teacherText, feedback: d.feedback || ""
+    };
+    try {
+      const { items } = await prepareTeacherNotes(MERGE_SERVER_BASE, [item]);
+      const r = items[0];
+      setPrepDrafts(prev => prev.map(x => x.id === d.id ? {
+        ...x, evidence: r.evidence, impact: r.impact, nextSteps: r.nextSteps,
+        teacherText: r.teacherText, questions: r.questions, warnings: r.warnings,
+        feedback: "", toneRevised: undefined, confirmed: false, dirty: true,
+      } : x));
+      rephraseToneBatchWithGroq([{ id: d.id, text: r.teacherText }])
+        .then(tone => setPrepDrafts(prev => prev.map(x =>
+          x.id === d.id && tone[d.id]?.changed ? { ...x, toneRevised: tone[d.id].revised } : x)))
+        .catch(() => { });
+    } catch (err) {
+      console.error(err);
+      alert("Không viết lại được.");
     }
   };
   const savePrep = (confirmed: PrepDraft[]) => {
@@ -2353,61 +2403,6 @@ export const ObservationWorkspaceShell: React.FC<
                   </button>
                 </div>
               </div>
-              {/* Inside the admin preview panel, after the header div and before the flex container with the two textareas */}
-              <div className="admin-preview-toolbar" style={{
-                display: "flex",
-                gap: "16px",
-                alignItems: "center",
-                padding: "8px 16px",
-                borderBottom: "1px solid #334155",
-                marginBottom: "16px",
-                flexWrap: "wrap",
-                minHeight: "60px",
-                overflow: "visible",      // prevents hidden overflow
-                position: "relative",
-                zIndex: 5
-              }}>
-                {/* Extract button */}
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={handleExtractBrackets}
-                  style={{ background: "#3b82f6", color: "white", border: "none" }}
-                >
-                  Extract
-                </button>
-                {/* Performance dropdown */}
-                <select
-                  value={adminPerformanceRating}
-                  onChange={(e) => setAdminPerformanceRating(e.target.value)}
-                  style={{ padding: "6px 12px", borderRadius: "6px", background: "#0f172a", color: "white", border: "1px solid #475569" }}
-                >
-                  <option value="">Chọn đánh giá</option>
-                  <option value="rất hiệu quả">Rất hiệu quả</option>
-                  <option value="hiệu quả">Hiệu quả</option>
-                  <option value="khá hiệu quả">Khá hiệu quả</option>
-                  <option value="ở mức trung bình">Ở mức trung bình</option>
-                  <option value="ở mức dưới trung bình">Ở mức dưới trung bình</option>
-                </select>
-                {/* Multi-select dropdown for indicators */}
-                <select
-                  multiple
-                  size={4}
-                  value={selectedAdminIndicators}
-                  onChange={(e) => {
-                    const values = Array.from(e.target.selectedOptions, opt => opt.value);
-                    setSelectedAdminIndicators(values);
-                    console.log("Selected indicators:", values);
-                  }}
-                  style={{ minWidth: "200px", background: "#0f172a", color: "white", border: "1px solid #475569", borderRadius: "6px" }}
-                >
-                  {indicators.map(ind => (
-                    <option key={ind.id} value={ind.number}>
-                      {ind.number} – {ind.title}
-                    </option>
-                  ))}
-                </select>
-              </div>
               <GaClarify
                 items={clarifyItems}
                 busy={isGeneratingSummary}
@@ -2415,12 +2410,15 @@ export const ObservationWorkspaceShell: React.FC<
                 onConfirm={writeConfirmed}
                 onSkip={() => writeConfirmed(clarifyItems.map(c => ({ ...c, ...c.original })))}
               />
-              <GaReview cards={gaCards} onChange={setGaCards}
+              <GaReview
+                cards={gaCards}
+                done={adminDoneList}
+                onChange={setGaCards}
+                onAdd={addToReport}
+                onAddAll={() => gaCards.filter(c => c.text.trim()).forEach(addToReport)}
+                onUndo={undoReport}
                 onRegenerate={regenerateCard}
-                onApply={text => {
-                  setAdminPreview(prev => prev ? { ...prev, trainerSummary: text } : prev);
-                  setAdminSummaryVN(text);
-                }} />
+              />
               {/* 🟢 NEW: Side-by-side flex container */}
               <div style={{ display: "flex", gap: "16px", marginBottom: 16 }}>
                 {/* LEFT SIDE: Read-Only Reference Data */}
@@ -3187,6 +3185,7 @@ export const ObservationWorkspaceShell: React.FC<
           onChange={setPrepDrafts}
           onSave={(confirmed) => { savePrep(confirmed); setPrepDrafts([]); }}
           onClose={() => setPrepDrafts([])}
+          onRegenerate={regeneratePrep}
         />
       )}
       {showScratchpad && (

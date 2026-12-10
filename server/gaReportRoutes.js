@@ -122,6 +122,7 @@ Input: items[] with id, context, evidence, impact, nextSteps. Notes are hurried,
 For each item return:
 - evidence, impact, nextSteps: the same content rewritten as clear, complete English sentences in a neutral third-person voice. Make the subject of every action explicit; a nextSteps with no subject means the teacher does it. Turn a ">" clause into "so that ...". Keep numbers, frequency words (a few, sometimes), hedges (seemed, may) and examples exactly.
 - teacherText: ONE short paragraph addressed to the teacher as "you". Warm, respectful, specific, phrased as a suggestion ("You could...", "It may help to..."). It contains ONLY the next steps and, if and only if the notes contain a ">" benefit, that benefit. Do not restate what went wrong. If there is no ">" benefit, do not invent one.
+- If an item has "previous" and "feedback", rewrite teacherText starting from "previous", following the feedback, and obey every rule above.
 RULES:
 - Never add facts, causes, benefits, examples or numbers that are not in the input. context is only for understanding terms.
 - Keep "A or B" as two options. If something is ambiguous (who does what, evidence contradicts nextSteps), keep the original wording and add a short question to "questions".
@@ -253,7 +254,8 @@ export function registerGaReport(router, groq) {
                     {
                         role: "user", content: JSON.stringify({
                             items: items.map(
-                                ({ id, context, evidence, impact, nextSteps }) => ({ id, context, evidence, impact, nextSteps }))
+                                ({ id, context, evidence, impact, nextSteps, previous, feedback }) =>
+                                    ({ id, context, evidence, impact, nextSteps, previous, feedback }))
                         })
                     },
                 ],

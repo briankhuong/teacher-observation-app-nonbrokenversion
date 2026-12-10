@@ -1,5 +1,5 @@
 // src/utils/gaReport.ts : phân loại bằng code, không dùng AI
-export type GaItem = { id: string; indicator: string; context: string; evidence: string; impact: string; nextSteps: string };
+export type GaItem = { id: string; indicator: string; context: string; evidence: string; impact: string; nextSteps: string; source?: string };
 export type ParsedItem = GaItem & { source: string };
 export type GaFlag = "includeInTrainerSummary" | "includeInTeacherPrep";
 type Source = {
@@ -47,6 +47,9 @@ export type PrepDraft = ParsedItem & {
     warnings: string[];
     toneRevised?: string;
     confirmed?: boolean;
+    saved?: boolean;      // đã lưu trong indicator.prep
+    dirty?: boolean;      // đã sửa/viết lại sau khi lưu
+    feedback?: string;    // góp ý cho nút Regenerate
 };
 type WithPrep = Source & { prep?: PrepEntry[] };
 export function currentSources(ind: Source): string[] {
@@ -61,6 +64,18 @@ export function prepStatus(ind: WithPrep): "none" | "ok" | "stale" {
     const need = new Set(currentSources(ind)).size;
     const have = new Set(validPrep(ind).map(p => p.source)).size;
     return need > 0 && have === need ? "ok" : "stale";
+}
+/* ---------- Điểm đã thêm vào báo cáo admin (lưu trong indicator.adminDone) ---------- */
+export type AdminDoneEntry = { source: string; text: string; addedAt: number };
+export const appendParagraph = (box: string | null | undefined, para: string) =>
+    box && box.trim() ? `${box.trimEnd()}\n\n${para}` : para;
+// chỉ xoá khi cả đoạn còn nguyên văn; trả về null nếu đã bị sửa tay
+export function removeParagraph(box: string | null | undefined, para: string): string | null {
+    const parts = (box || "").split(/\n\s*\n/);
+    const at = parts.findIndex(p => p.trim() === para.trim());
+    if (!para.trim() || at < 0) return null;
+    parts.splice(at, 1);
+    return parts.map(p => p.trim()).filter(Boolean).join("\n\n");
 }
 /* ---------- Gọi server ---------- */
 export type GaCard = GaItem & { text: string; warnings: string[]; approved?: boolean; feedback?: string };

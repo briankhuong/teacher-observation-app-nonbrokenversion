@@ -1,43 +1,82 @@
-import type { GaCard } from "./utils/gaReport";
 import { useState } from "react";
-type Props = { cards: GaCard[]; onChange: (c: GaCard[]) => void; onApply: (text: string) => void; onRegenerate: (card: GaCard) => Promise<void> };
-export function GaReview({ cards, onChange, onApply, onRegenerate }: Props) {
-    const [busy, setBusy] = useState("");   // đặt TRƯỚC dòng if (!cards.length)
-    if (!cards.length) return null;
-    const patch = (i: number, p: Partial<GaCard>) =>
-        onChange(cards.map((c, n) => (n === i ? { ...c, ...p } : c)));
-    const left = cards.filter(c => !c.approved).length;
-    return (
-        <div style={{ display: "grid", gap: 12, marginBottom: 16 }}>
-            {cards.map((c, i) => (
-                <div key={c.id} style={{ display: "flex", flexWrap: "wrap", gap: 12, paddingBottom: 12, borderBottom: "1px solid #334155" }}>
-                    <div style={{ flex: "1 1 260px", fontSize: 13 }}>
-                        <strong>{c.indicator}</strong>
-                        <div>Thấy: {c.evidence}</div>
-                        <div>Ảnh hưởng: {c.impact}</div>
-                        <div>Đề xuất: {c.nextSteps}</div>
-                    </div>
-                    <div style={{ flex: "2 1 320px" }}>
-                        <textarea value={c.text} rows={4} style={{ width: "100%" }}
-                            onChange={e => patch(i, { text: e.target.value, approved: false })} />
-                        {c.warnings.map(w => <div key={w} style={{ color: "#facc15", fontSize: 12 }}>{w}</div>)}
-                        <button type="button" className="btn" disabled={!c.text.trim()}
-                            onClick={() => patch(i, { approved: !c.approved })}>
-                            {c.approved ? "✓ Đã đạt" : "Đạt"}
-                        </button>
-                        <input placeholder="Góp ý (không bắt buộc)" value={c.feedback ?? ""}
-                            onChange={e => patch(i, { feedback: e.target.value })} />
-                        <button type="button" className="btn" disabled={!!busy}
-                            onClick={async () => { setBusy(c.id); await onRegenerate(c); setBusy(""); }}>
-                            {busy === c.id ? "Đang viết..." : "Viết lại"}
-                        </button>
-                    </div>
-                </div>
-            ))}
-            <button type="button" className="btn" disabled={left > 0}
-                onClick={() => onApply(cards.map(c => `- ${c.text.trim()}`).join("\n\n"))}>
-                {left ? `Còn ${left} đoạn chưa duyệt` : "Đưa vào báo cáo"}
-            </button>
+import type { GaCard } from "./utils/gaReport";
+
+export type DoneRow = { indicator: string; source: string; text: string; live: boolean };
+
+type Props = {
+  cards: GaCard[];
+  done: DoneRow[];
+  onChange: (c: GaCard[]) => void;
+  onAdd: (c: GaCard) => void;
+  onAddAll: () => void;
+  onUndo: (d: DoneRow) => void;
+  onRegenerate: (c: GaCard) => Promise<void>;
+};
+
+export function GaReview({ cards, done, onChange, onAdd, onAddAll, onUndo, onRegenerate }: Props) {
+  const [busy, setBusy] = useState("");
+  const [showDone, setShowDone] = useState(false);
+  if (!cards.length && !done.length) return null;
+  const patch = (i: number, p: Partial<GaCard>) =>
+    onChange(cards.map((c, n) => (n === i ? { ...c, ...p } : c)));
+  const addable = cards.filter(c => c.text.trim()).length;
+
+  return (
+    <div style={{ display: "grid", gap: 12, marginBottom: 16 }}>
+      {done.length > 0 && (
+        <div>
+          <button type="button" className="btn" onClick={() => setShowDone(v => !v)}>
+            ✓ In report ({done.length}) {showDone ? "▾" : "▸"}
+          </button>
+          {showDone && done.map(d => (
+            <div key={d.indicator + d.source}
+              style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 12, padding: "6px 0", borderBottom: "1px solid #334155" }}>
+              <div style={{ flex: 1 }}>
+                <strong>{d.indicator}</strong> {d.text}
+                {!d.live && (
+                  <div style={{ color: "#facc15" }}>
+                    ⚠ Ghi chú đã đổi sau khi thêm. Đoạn cũ có thể còn trong báo cáo.
+                  </div>
+                )}
+              </div>
+              <button type="button" className="btn" onClick={() => onUndo(d)}>Undo</button>
+            </div>
+          ))}
         </div>
-    );
+      )}
+      {cards.map((c, i) => (
+        <div key={c.id} style={{ display: "flex", flexWrap: "wrap", gap: 12, paddingBottom: 12, borderBottom: "1px solid #334155" }}>
+          <div style={{ flex: "1 1 260px", fontSize: 13 }}>
+            <strong>{c.indicator}</strong>
+            <div>Thấy: {c.evidence}</div>
+            <div>Ảnh hưởng: {c.impact}</div>
+            <div>Đề xuất: {c.nextSteps}</div>
+          </div>
+          <div style={{ flex: "2 1 320px" }}>
+            <textarea value={c.text} rows={4} style={{ width: "100%", borderRadius: 4 }}
+              onChange={e => patch(i, { text: e.target.value })} />
+            {c.warnings.map(w => <div key={w} style={{ color: "#facc15", fontSize: 12 }}>{w}</div>)}
+            <input placeholder="Góp ý cho AI (không bắt buộc)" value={c.feedback ?? ""}
+              style={{ width: "100%", marginTop: 4, borderRadius: 4 }}
+              onChange={e => patch(i, { feedback: e.target.value })} />
+            <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
+              <button type="button" className="btn" disabled={!!busy}
+                onClick={async () => { setBusy(c.id); await onRegenerate(c); setBusy(""); }}>
+                {busy === c.id ? "Đang viết..." : "Viết lại"}
+              </button>
+              <button type="button" className="btn" style={{ background: "#4f46e5", color: "white", border: "none" }}
+                disabled={!c.text.trim()} onClick={() => onAdd(c)}>
+                Add to report
+              </button>
+            </div>
+          </div>
+        </div>
+      ))}
+      {cards.length > 1 && (
+        <button type="button" className="btn" disabled={!addable} onClick={onAddAll}>
+          Add all {addable} to report
+        </button>
+      )}
+    </div>
+  );
 }
