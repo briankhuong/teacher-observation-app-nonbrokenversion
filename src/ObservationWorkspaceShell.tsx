@@ -15,7 +15,7 @@ import { CanvasPad } from "./CanvasPad";
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { exportAdminExcel } from "./exportAdminExcel";
 import { emailTeacherReport } from "./emailTeacherReport";
-import { parseGaNotes, writeGaReport } from "./utils/gaReport";
+import { parseGaNotes, writeGaReport, clarifyGaItems, prepareTeacherNotes, prepStatus, currentSources } from "./utils/gaReport";
 import { getOptimizedInkImage } from "./utils/imageOptimizer";
 import { get, set, del } from 'idb-keyval';
 import { INITIAL_INDICATORS } from "./constants";
@@ -25,13 +25,19 @@ import type {
   Stroke,
   IndicatorState as BaseIndicatorState
 } from "./constants";
-type IndicatorState = BaseIndicatorState & { originalCommentText?: string | null };
+type IndicatorState = BaseIndicatorState & {
+  originalCommentText?: string | null;
+  includeInTeacherPrep?: boolean;
+  prep?: PrepEntry[];
+};
 import { Pin, ArrowUpToLine, Download } from 'lucide-react';
 import { stitchHandwritingBatches } from "./utils/imageStitcher";
 import { transcribeWithGroq } from "./utils/transcribe";
 import { GlossaryTool, loadGlossary } from "./GlossaryTool";
 import { GaReview } from "./GaReview";
-import type { GaCard } from "./utils/gaReport";
+import type { GaCard, GaItem, ClarifiedItem, PrepEntry, PrepDraft } from "./utils/gaReport";
+import { GaClarify } from "./GaClarify";
+import { PrepPanel } from "./PrepPanel";
 const CANVAS_HEIGHT_STORAGE_KEY = "canvas-pad-height";
 const DEFAULT_CANVAS_HEIGHT = 300;
 const MIN_CANVAS_HEIGHT = 100;
@@ -713,7 +719,6 @@ export const ObservationWorkspaceShell: React.FC<
     isResizing, doCanvasResize, stopCanvasResize,
     isTextareaResizing, doTextareaResize, stopTextareaResize
   ]);
-  const [previewEdits, setPreviewEdits] = useState<Record<string, { strengths: string, growths: string }>>({});
   const [activeIndex, setActiveIndex] = useState(0);
   const [observationStatus, setObservationStatus] = useState<"draft" | "saved">(
     "draft"
@@ -732,8 +737,6 @@ export const ObservationWorkspaceShell: React.FC<
   const [showScratchpad, setShowScratchpad] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<number | null>(null);
   const saveTimeoutRef = useRef<number | null>(null);
-  const [showExportPreview, setShowExportPreview] = useState(false);
-  const [exportPreview, setExportPreview] = useState<TeacherExportModel | null>(null);
   const [showAdminPreview, setShowAdminPreview] = useState(false);
   const [adminPreview, setAdminPreview] = useState<AdminExportModel | null>(null);
   const [isOcrRunning, setIsOcrRunning] = useState(false);
@@ -1193,123 +1196,6 @@ export const ObservationWorkspaceShell: React.FC<
         : baseModel;
     await exportAdminExcel(modelToExport);
   };
-  const handleExportPreview = () => {
-    if (canvasDirty) {
-      handleStrokesChange(activeIndex, indicators[activeIndex].strokes);
-      setCanvasDirty(false);
-    }
-    const metaForExport: ObservationMetaForExport = {
-      teacherName, schoolName, campus, unit, lesson, supportType, date: observationMeta.date,
-    };
-    const exportIndicators: IndicatorStateForExport[] = indicators.map((ind) => ({
-      id: ind.id, number: ind.number, title: ind.title, description: ind.description,
-      good: ind.good, growth: ind.growth, commentText: ind.commentText,
-      includeInTrainerSummary: !!ind.includeInTrainerSummary,
-    }));
-    const model = buildTeacherExportModel(metaForExport, exportIndicators, trainerName);
-    const newEdits: Record<string, { strengths: string; growths: string }> = {};
-    indicators.forEach(ind => {
-      if (!ind.commentText) {
-        newEdits[ind.id] = { strengths: "", growths: "" };
-        return;
-      }
-      const lines = ind.commentText.split('\n');
-      const sLines: string[] = [];
-      const gLines: string[] = [];
-      lines.forEach(line => {
-        const safeLine = line || "";
-        const hasGaMarker = safeLine.includes('(GA)');
-        const shouldBeGrowth = hasGaMarker || (!ind.good && ind.growth);
-        let clean = safeLine
-          .replace(/\[.*?\]/g, '')
-          .replace(/\(GA\)/g, '')
-          .replace(/^\s*-\s*/, '')
-          .trim();
-        if (!clean) return;
-        if (shouldBeGrowth) {
-          gLines.push(clean);
-        } else {
-          sLines.push(clean);
-        }
-      });
-      newEdits[ind.id] = {
-        strengths: sLines.join('\n\n'),
-        growths: gLines.join('\n\n')
-      };
-    });
-    setPreviewEdits(newEdits);
-    setExportPreview(model);
-    setShowExportPreview(true);
-  };
-  const handleSavePreview = (targetIndex?: any) => {
-    console.log("🔒 Starting Strict Save...");
-    const jumpTo = (typeof targetIndex === 'number') ? targetIndex : null;
-    const newIndicators = indicators.map(ind => {
-      const edit = previewEdits[ind.id];
-      if (!edit) return ind;
-      const originalLines = ind.commentText ? ind.commentText.split('\n') : [];
-      const queue = { strength: [] as string[], growth: [] as string[] };
-      const orphans: string[] = [];
-      originalLines.forEach(line => {
-        const cues = (line.match(/\[(?!OCR\]|Hints\])[^\[\]]*\]/gi) || []).join(" ");
-        const text = line.replace(/\[.*?\]/g, "").replace(/\(GA\)/g, "").replace(/^\s*-\s*/, "").trim();
-        if (!text) { if (cues) orphans.push(`(GA) ${cues}`); return; }
-        const type = line.includes("(GA)") || (!ind.good && ind.growth) ? "growth" : "strength";
-        queue[type].push(cues);
-      });
-      const cleanSplit = (text: string) =>
-        text.split('\n').map(t => t.trim()).filter(t => t.length > 0);
-      const newStrengthLines = cleanSplit(edit.strengths);
-      const newGrowthLines = cleanSplit(edit.growths);
-      const allNewLines = [
-        ...newStrengthLines.map(t => ({ text: t, type: 'strength' })),
-        ...newGrowthLines.map(t => ({ text: t, type: 'growth' }))
-      ];
-      const finalLines = allNewLines.map((lineObj) => {
-        let finalText = lineObj.text;
-        if (lineObj.type === 'strength') {
-          if (!finalText.startsWith('-')) finalText = `- ${finalText}`;
-        } else {
-          if (finalText.startsWith('(GA)')) finalText = finalText.replace('(GA)', '').trim();
-          finalText = `(GA) ${finalText}`;
-        }
-        const savedCue = queue[lineObj.type as "strength" | "growth"].shift();
-        if (savedCue && !finalText.includes(savedCue)) {
-          finalText = `${finalText} ${savedCue}`;
-        }
-        return { text: finalText, type: lineObj.type };
-      });
-      const finishedStrengths = finalLines.filter(l => l.type === 'strength').map(l => l.text);
-      const finishedGrowths = finalLines.filter(l => l.type === 'growth').map(l => l.text);
-      const sBlock = finishedStrengths.join('\n');
-      const gBlock = [...finishedGrowths, ...orphans].join('\n\n');
-      let combinedText = "";
-      if (sBlock && gBlock) combinedText = `${sBlock}\n\n${gBlock}`;
-      else combinedText = sBlock || gBlock;
-      return {
-        ...ind,
-        commentText: combinedText,
-        ocrPendingReview: false,
-        aiPendingReview: false
-      };
-    });
-    setIndicators(newIndicators);
-    isDirtyRef.current = true;
-    const previewPayload: Omit<SavedObservationPayload, 'lastSync'> = {
-      id: observationMeta.id,
-      meta: { ...observationMeta, teacher_id: rescuedIds.teacher_id || teacher_id, grapeseed_id: rescuedIds.grapeseed_id || grapeseed_id },
-      indicators: newIndicators,
-      status: observationStatus,
-      updatedAt: Date.now(),
-      scratchpadText,
-      adminSummaryVN,
-    };
-    persistObservation(previewPayload as SavedObservationPayload);
-    setShowExportPreview(false);
-    if (jumpTo !== null) {
-      setTimeout(() => setActiveIndex(jumpTo), 50);
-    }
-  };
   const handleMarkAllReviewed = () => {
     const newIndicators = indicators.map(ind => ({
       ...ind,
@@ -1329,62 +1215,6 @@ export const ObservationWorkspaceShell: React.FC<
       lastSync: lastServerVersionRef.current,
     };
     persistObservation(payload);
-  };
-  const handlePreviewPolishAll = async () => {
-    setIsAiPolishing(true);
-    try {
-      const candidates = indicators
-        .filter(ind => ind.commentText.trim().length > 3 && !ind.aiPendingReview)
-        .map(ind => ({ id: ind.id, text: ind.commentText }));
-      if (candidates.length === 0) {
-        alert("No new items to polish.");
-        return;
-      }
-      const results = await polishBatchWithGroq(candidates);
-      const polishedIndicators = indicators.map(ind => {
-        const pText = results[ind.id];
-        if (pText) {
-          const textChanged = pText.trim() !== ind.commentText.trim();
-          const historyToPreserve = ind.aiPendingReview ? ind.originalCommentText : ind.commentText;
-          if (textChanged) {
-            return {
-              ...ind,
-              originalCommentText: historyToPreserve,
-              commentText: pText,
-              aiPendingReview: true
-            };
-          } else {
-            return { ...ind, aiPendingReview: false, originalCommentText: null };
-          }
-        }
-        return ind;
-      });
-      setIndicators(polishedIndicators);
-      const metaForExport = { teacherName, schoolName, campus, unit, lesson, supportType, date: observationMeta.date };
-      const exportInds = polishedIndicators.map(ind => ({
-        id: ind.id, number: ind.number, title: ind.title, description: ind.description,
-        good: ind.good, growth: ind.growth, commentText: ind.commentText,
-        includeInTrainerSummary: !!ind.includeInTrainerSummary
-      }));
-      const model = buildTeacherExportModel(metaForExport, exportInds, trainerName);
-      const nextEdits: Record<string, { strengths: string, growths: string }> = {};
-      model.rows.forEach(row => {
-        const originalInd = polishedIndicators.find(i => row.indicatorLabel.startsWith(i.number));
-        if (originalInd) {
-          nextEdits[originalInd.id] = {
-            strengths: cleanTextForPreview(row.strengths),
-            growths: cleanTextForPreview(row.growths)
-          };
-        }
-      });
-      setPreviewEdits(nextEdits);
-      setExportPreview(model);
-    } catch (e) {
-      console.error(e);
-      alert("Polish failed.");
-    } finally {
-      setIsAiPolishing(false);
-    }
   };
   const handleAdminPreview = async () => {
     if (canvasDirty) {
@@ -1424,6 +1254,7 @@ export const ObservationWorkspaceShell: React.FC<
     setGaCards([]);
     setShowAdminPreview(true);
     setIsCanvasVisible(false);
+    setClarifyItems([]);
   };
   const handleExtractBrackets = () => {
     if (!adminPreview) return;
@@ -1438,6 +1269,9 @@ export const ObservationWorkspaceShell: React.FC<
   };
   const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
   const [gaCards, setGaCards] = useState<GaCard[]>([]);
+  const [clarifyItems, setClarifyItems] = useState<ClarifiedItem[]>([]);
+  const [prepDrafts, setPrepDrafts] = useState<PrepDraft[]>([]);
+  const [isPreparing, setIsPreparing] = useState(false);
   const handleGenerateAiSummary = async () => {
     if (!adminPreview) return;
     const { items, errors } = parseGaNotes(indicators);
@@ -1447,7 +1281,32 @@ export const ObservationWorkspaceShell: React.FC<
       !window.confirm("Ghi đè bản tóm tắt hiện tại?")) return;
     setIsGeneratingSummary(true);
     try {
+      const done: ClarifiedItem[] = [];
+      const todo: GaItem[] = [];
+      for (const it of items) {
+        const p = indicators.find(x => x.number === it.indicator)?.prep?.find(e => e.source === it.source);
+        if (!p) { todo.push(it); continue; }
+        const f = { evidence: p.evidence, impact: p.impact, nextSteps: p.nextSteps };
+        done.push({ ...it, ...f, original: f, questions: [], warnings: [], confirmed: true });
+      }
+      setGaCards([]);
+      if (!todo.length) return await writeConfirmed(done);
+      const { items: clarified } = await clarifyGaItems(MERGE_SERVER_BASE, todo);
+      setClarifyItems([...done, ...clarified]);
+    } catch (err) {
+      console.error(err);
+      alert("Không làm rõ được ghi chú.");
+    } finally {
+      setIsGeneratingSummary(false);
+    }
+  };
+  const writeConfirmed = async (confirmed: ClarifiedItem[]) => {
+    setIsGeneratingSummary(true);
+    try {
+      const items = confirmed.map(({ id, indicator, context, evidence, impact, nextSteps }) =>
+        ({ id, indicator, context, evidence, impact, nextSteps }));
       const { cards } = await writeGaReport(MERGE_SERVER_BASE, items, await loadGlossary());
+      setClarifyItems([]);
       setGaCards(cards);
       setAdminPreview(prev => prev ? { ...prev, trainerSummary: "" } : prev);
       setAdminSummaryVN("");
@@ -1764,6 +1623,47 @@ export const ObservationWorkspaceShell: React.FC<
       includeInTrainerSummary: !target.includeInTrainerSummary,
     });
   };
+  const toggleIncludeInTeacherPrep = (index: number) => {
+    updateIndicator(index, { includeInTeacherPrep: !indicators[index].includeInTeacherPrep });
+  };
+  const handlePrepareNotes = async () => {
+    const { items, errors } = parseGaNotes(indicators, "includeInTeacherPrep");
+    if (errors.length) return alert(errors.join("\n"));
+    if (!items.length) return alert("Chưa tick ô T (teacher) ở mục nào.");
+    const todo = items.filter((it, n, all) =>
+      all.findIndex(x => x.indicator === it.indicator && x.source === it.source) === n &&
+      !(indicators.find(x => x.number === it.indicator)?.prep || []).some(p => p.source === it.source));
+    if (!todo.length) return alert("Tất cả ghi chú đã được chuẩn bị và xác nhận.");
+    setIsPreparing(true);
+    try {
+      const { items: drafts } = await prepareTeacherNotes(MERGE_SERVER_BASE, todo);
+      setPrepDrafts(drafts);
+      // bước "humble inquiry" chạy nền, không chặn màn hình xác nhận
+      rephraseToneBatchWithGroq(drafts.map(d => ({ id: d.id, text: d.teacherText })))
+        .then(tone => setPrepDrafts(prev => prev.map(d =>
+          tone[d.id]?.changed && tone[d.id].revised ? { ...d, toneRevised: tone[d.id].revised } : d)))
+        .catch(e => console.warn("Tone check failed (non-blocking):", e));
+    } catch (err) {
+      console.error(err);
+      alert("Không chuẩn bị được ghi chú.");
+    } finally {
+      setIsPreparing(false);
+    }
+  };
+  const savePrep = (confirmed: PrepDraft[]) => {
+    const now = Date.now();
+    setIndicators(prev => prev.map(ind => {
+      const added: PrepEntry[] = confirmed.filter(d => d.indicator === ind.number).map(d => ({
+        source: d.source, evidence: d.evidence, impact: d.impact, nextSteps: d.nextSteps,
+        teacherText: d.teacherText.trim(), confirmedAt: now,
+      }));
+      if (!added.length) return ind;
+      const live = currentSources(ind);
+      const kept = (ind.prep || []).filter(p => live.includes(p.source) && !added.some(a => a.source === p.source));
+      return { ...ind, prep: [...kept, ...added] };
+    }));
+    isDirtyRef.current = true;
+  };
   const updateIndicator = (index: number, patch: any) => {
     isDirtyRef.current = true;
     setIndicators((prev) =>
@@ -2001,8 +1901,8 @@ export const ObservationWorkspaceShell: React.FC<
               >
                 {isLocked ? "Reopen as Draft" : "Mark Completed"}
               </button> */}
-              <button className="btn" type="button" onClick={handleExportPreview}>
-                Preview (teacher)
+              <button className="btn" type="button" onClick={handlePrepareNotes} disabled={isPreparing}>
+                {isPreparing ? "Preparing..." : "Prepare notes"}
               </button>
               <button className="btn" type="button" onClick={handleAdminPreview}>
                 Preview (admin)
@@ -2508,6 +2408,13 @@ export const ObservationWorkspaceShell: React.FC<
                   ))}
                 </select>
               </div>
+              <GaClarify
+                items={clarifyItems}
+                busy={isGeneratingSummary}
+                onChange={setClarifyItems}
+                onConfirm={writeConfirmed}
+                onSkip={() => writeConfirmed(clarifyItems.map(c => ({ ...c, ...c.original })))}
+              />
               <GaReview cards={gaCards} onChange={setGaCards}
                 onRegenerate={regenerateCard}
                 onApply={text => {
@@ -2738,6 +2645,7 @@ export const ObservationWorkspaceShell: React.FC<
                               toggleGood={toggleGood}
                               toggleGrowth={toggleGrowth}
                               toggleIncludeInTrainerSummary={toggleIncludeInTrainerSummary}
+                              toggleIncludeInTeacherPrep={toggleIncludeInTeacherPrep}
                               handlePolishWithAi={handlePolishWithAi}
                               startRecording={startRecording}
                               stopRecording={stopRecording}
@@ -3269,335 +3177,18 @@ export const ObservationWorkspaceShell: React.FC<
                   </>
                 </div>
               )}
-              {showExportPreview && exportPreview && (
-                <div className="scratchpad-backdrop"
-                  style={{ zIndex: 1000 }}
-                >
-                  <div
-                    className="scratchpad-modal"
-                    style={{
-                      width: '95vw',
-                      height: '95vh',
-                      maxWidth: '1200px',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      padding: 0,
-                      overflow: 'hidden'
-                    }}
-                  >
-                    {(() => {
-                      const isEmpty = (text: string | undefined) => !text || text.trim().length === 0;
-                      const warningMap = indicators.reduce<Record<string, string[]>>((acc, ind) => {
-                        const edit = previewEdits[ind.id] || { strengths: "", growths: "" };
-                        const issues: string[] = [];
-                        if (ind.growth && isEmpty(edit.growths)) issues.push("growth-empty");
-                        if (ind.good && isEmpty(edit.strengths) && ind.preComment) issues.push("good-template");
-                        if (ind.ocrPendingReview || ind.aiPendingReview) issues.push("pending-review");
-                        if (!ind.good && !ind.growth) issues.push("unchecked");
-                        const hasInk = ind.strokes?.some(s => s.points.length > 0);
-                        if (hasInk && !ind.ocrUsed) issues.push("ink-ignored");
-                        if (issues.length > 0) acc[ind.number] = issues;
-                        return acc;
-                      }, {});
-                      const handleScrollToRow = (num: string) => {
-                        const el = document.getElementById(`preview-row-${num}`);
-                        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-                      };
-                      const renderScrollLinks = (filterFn: (issues: string[]) => boolean) => {
-                        const nums = Object.keys(warningMap).filter(num => filterFn(warningMap[num]));
-                        if (nums.length === 0) return null;
-                        return nums.map((num, i) => (
-                          <button
-                            key={num}
-                            type="button"
-                            className="preview-indicator-link"
-                            style={{ background: 'none', border: 'none', padding: 0, textDecoration: 'underline', cursor: 'pointer', color: 'inherit', fontWeight: 'bold', fontSize: 'inherit' }}
-                            onClick={() => handleScrollToRow(num)}
-                          >
-                            {num}{i < nums.length - 1 ? ", " : ""}
-                          </button>
-                        ));
-                      };
-                      const handleApproveAll = () => {
-                        if (!window.confirm("Mark ALL visible text as reviewed?")) return;
-                        setIndicators(prev => prev.map(ind => ({
-                          ...ind,
-                          ocrPendingReview: false,
-                          aiPendingReview: false
-                        })));
-                      };
-                      const handleJumpToIndicator = (index: number) => {
-                        handleSavePreview(index);
-                      };
-                      const hasPending = Object.values(warningMap).some((list: string[]) => list.includes("pending-review"));
-                      const hasEmptyGrowth = Object.values(warningMap).some((list: string[]) => list.includes("growth-empty"));
-                      const hasTemplate = Object.values(warningMap).some((list: string[]) => list.includes("good-template"));
-                      const Banner = ({ color, bg, icon, label, filter, action }: any) => (
-                        <div style={{
-                          display: 'flex',
-                          alignItems: "center",
-                          justifyContent: "space-between",
-                          border: `1px solid ${color}`,
-                          color: color,
-                          background: bg,
-                          padding: "8px 12px",
-                          borderRadius: "10px",
-                          fontSize: "13px",
-                          fontWeight: 500
-                        }}>
-                          <div style={{ display: 'flex', gap: 6, alignItems: "center" }}>
-                            <span>{icon} {label}</span>
-                            {renderScrollLinks(filter)}
-                          </div>
-                          {action && <div>{action}</div>}
-                        </div>
-                      );
-                      return (
-                        <div className="export-preview-panel" style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
-                          {/* --- TOP BANNERS --- */}
-                          <div style={{ flexShrink: 0, padding: "16px 16px 0 16px", display: "flex", flexDirection: "column", gap: 8 }}>
-                            {hasPending && (
-                              <Banner
-                                color="#ca8a04"
-                                bg="rgba(202, 138, 4, 0.1)"
-                                icon="⚠"
-                                label="Unreviewed Text in:"
-                                filter={(issues: string[]) => issues.includes("pending-review")}
-                                action={
-                                  <button type="button" onClick={handleApproveAll} style={{ fontSize: 11, background: "#fff", border: "1px solid #ca8a04", color: "#ca8a04", borderRadius: 4, cursor: "pointer", padding: "2px 8px", fontWeight: "bold" }}>
-                                    ✓ Approve All
-                                  </button>
-                                }
-                              />
-                            )}
-                            {hasEmptyGrowth && (
-                              <Banner
-                                color="#ef4444"
-                                bg="rgba(239, 68, 68, 0.1)"
-                                icon="⚠"
-                                label="Empty Growth Areas in:"
-                                filter={(issues: string[]) => issues.includes("growth-empty")}
-                              />
-                            )}
-                            {hasTemplate && (
-                              <Banner
-                                color="#3b82f6"
-                                bg="rgba(59, 130, 246, 0.1)"
-                                icon="ℹ"
-                                label="Use 'Insert Default' for:"
-                                filter={(issues: string[]) => issues.includes("good-template")}
-                              />
-                            )}
-                          </div>
-                          {/* --- HEADER (Uniform Buttons) --- */}
-                          <div className="export-preview-header" style={{ flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px" }}>
-                            <div>
-                              <div className="export-preview-title">Teacher export preview</div>
-                              <div className="export-preview-sub">{exportPreview.teacherName} • {exportPreview.schoolName}</div>
-                            </div>
-                            <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-                              {/* AI Polish */}
-                              <button type="button" className="btn"
-                                style={{
-                                  height: 40, minWidth: 140, borderRadius: 20, fontSize: 13, fontWeight: 600, border: "none", color: "white",
-                                  background: "linear-gradient(135deg, #6366f1, #8b5cf6)",
-                                  display: "flex", alignItems: "center", justifyContent: "center", cursor: isAiPolishing ? "not-allowed" : "pointer", opacity: isAiPolishing ? 0.7 : 1
-                                }}
-                                onClick={handlePreviewPolishAll} disabled={isAiPolishing}
-                              >
-                                {isAiPolishing ? "✨ Polishing..." : "✨ AI Polish All"}
-                              </button>
-                              {/* Save & Update */}
-                              <button type="button" className="btn"
-                                style={{
-                                  height: 40, minWidth: 140, borderRadius: 20, fontSize: 13, fontWeight: 600, border: "none", color: "white",
-                                  backgroundColor: "#06b6d4",
-                                  display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer"
-                                }}
-                                onClick={() => handleSavePreview()}
-                              >
-                                Save & Update
-                              </button>
-                              {/* Close */}
-                              <button type="button" className="btn"
-                                style={{
-                                  height: 40, minWidth: 140, borderRadius: 20, fontSize: 13, fontWeight: 600,
-                                  border: "1px solid #334155", color: "#94a3b8", background: "transparent",
-                                  display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer"
-                                }}
-                                onClick={() => setShowExportPreview(false)}
-                              >
-                                Close
-                              </button>
-                            </div>
-                          </div>
-                          {/* --- SCROLLABLE TABLE --- */}
-                          <div className="export-preview-table-container" style={{ flexGrow: 1, overflowY: "auto", padding: 0 }}>
-                            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
-                              <thead style={{ position: "sticky", top: 0, background: "#1e293b", zIndex: 10, boxShadow: "0 1px 3px rgba(0,0,0,0.5)" }}>
-                                <tr>
-                                  <th style={{ padding: "12px 16px", textAlign: "left", width: "25%", color: "#94a3b8", fontWeight: 600 }}>Indicator</th>
-                                  <th style={{ padding: "12px 16px", textAlign: "left", width: "37.5%", color: "#4ade80", fontWeight: 600 }}>Good Points</th>
-                                  <th style={{ padding: "12px 16px", textAlign: "left", width: "37.5%", color: "#f87171", fontWeight: 600 }}>Growth Areas</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {exportPreview.rows.map((row) => {
-                                  const indIndex = indicators.findIndex(i =>
-                                    i.number === row.matchKey ||
-                                    i.number.replace(/[^\d]/g, '') === row.indicatorLabel.substring(0, 15).replace(/[^\d]/g, '')
-                                  );
-                                  if (indIndex === -1) return null;
-                                  const ind = indicators[indIndex];
-                                  const edit = previewEdits[ind.id] || { strengths: "", growths: "" };
-                                  const issues = warningMap[ind.number] || [];
-                                  const isPending = issues.includes("pending-review");
-                                  const isEmptyGrowth = issues.includes("growth-empty");
-                                  const isTemplateOnly = issues.includes("good-template");
-                                  const isInkIgnored = issues.includes("ink-ignored");
-                                  return (
-                                    <tr id={`preview-row-${ind.number}`} key={ind.id} style={{ borderBottom: "1px solid #334155" }}>
-                                      {/* COL 1: INFO & BADGES */}
-                                      <td style={{ padding: 16, verticalAlign: "top", color: "#e2e8f0", background: "#0f172a" }}>
-                                        <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
-                                          <strong style={{ fontSize: 14, color: "#fff" }}>{ind.number}</strong>
-                                          <span style={{ fontSize: 13, fontWeight: 600, color: "#e2e8f0" }}>{ind.title}</span>
-                                        </div>
-                                        <div style={{ fontSize: 11, marginTop: 6, color: "#94a3b8", lineHeight: 1.4 }}>{ind.description}</div>
-                                        <div style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                                          {isInkIgnored && (
-                                            <button
-                                              type="button"
-                                              onClick={() => handleJumpToIndicator(indIndex)}
-                                              style={{ fontSize: 10, background: "#64748b", color: "white", padding: "2px 6px", borderRadius: 4, border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 4 }}
-                                            >
-                                              ✎ Ink Ignored (Save & Jump) ➜
-                                            </button>
-                                          )}
-                                          {isPending && (
-                                            <span style={{ fontSize: 10, background: "#ca8a04", color: "white", padding: "2px 6px", borderRadius: 4 }}>⚠ Review Needed</span>
-                                          )}
-                                          {isEmptyGrowth && (
-                                            <span style={{ fontSize: 10, background: "#ef4444", color: "white", padding: "2px 6px", borderRadius: 4 }}>⚠ Empty Growth</span>
-                                          )}
-                                        </div>
-                                      </td>
-                                      {/* COL 2: GOOD POINTS */}
-                                      <td style={{ padding: 12, verticalAlign: "top", background: "#0f172a", position: 'relative' }}>
-                                        <div style={{ marginBottom: 4, fontSize: 11, fontWeight: 'bold', color: ind.good ? '#4ade80' : '#475569', display: 'flex', alignItems: 'center', gap: 4 }}>
-                                          {ind.good ? (<span>✅ Checked Good</span>) : (<span>⬜ Not Checked</span>)}
-                                        </div>
-                                        <div style={{ position: 'relative' }}>
-                                          <textarea
-                                            className="input"
-                                            placeholder={ind.good ? "Add strengths..." : "Add text here (Will check 'Good')"}
-                                            style={{
-                                              width: "100%",
-                                              minHeight: 120,
-                                              fontSize: 13,
-                                              background: "#1e293b", border: "1px solid #334155",
-                                              color: "#e2e8f0", lineHeight: 1.5, padding: "10px",
-                                              borderRadius: "8px",
-                                              resize: "vertical"
-                                            }}
-                                            value={edit.strengths}
-                                            onChange={(e) => setPreviewEdits(prev => {
-                                              const current = prev[ind.id] || { strengths: "", growths: "" };
-                                              return { ...prev, [ind.id]: { ...current, strengths: e.target.value } };
-                                            })}
-                                          />
-                                          {isTemplateOnly && (
-                                            <button
-                                              type="button"
-                                              className="btn"
-                                              style={{
-                                                position: 'absolute', bottom: 8, right: 8,
-                                                fontSize: 10, padding: "2px 8px",
-                                                background: "rgba(59, 130, 246, 0.2)", color: "#60a5fa", border: "1px solid #60a5fa"
-                                              }}
-                                              onClick={() => setPreviewEdits(prev => {
-                                                const current = prev[ind.id] || { strengths: "", growths: "" };
-                                                return { ...prev, [ind.id]: { ...current, strengths: ind.preComment || "" } };
-                                              })}
-                                            >
-                                              📋 Insert Default
-                                            </button>
-                                          )}
-                                          {isPending && !isEmpty(edit.strengths) && (
-                                            <button
-                                              type="button"
-                                              title="Mark Reviewed"
-                                              style={{
-                                                position: 'absolute', top: 8, right: 8,
-                                                background: "#10b981", color: "white", border: "none",
-                                                borderRadius: "50%", width: 20, height: 20, cursor: "pointer",
-                                                display: "flex", alignItems: "center", justifyContent: "center"
-                                              }}
-                                              onClick={() => setIndicators(prev => prev.map(x => x.id === ind.id ? { ...x, ocrPendingReview: false, aiPendingReview: false } : x))}
-                                            >
-                                              ✓
-                                            </button>
-                                          )}
-                                        </div>
-                                      </td>
-                                      {/* COL 3: GROWTH AREAS */}
-                                      <td style={{ padding: 12, verticalAlign: "top", background: "#0f172a" }}>
-                                        <div style={{ marginBottom: 4, fontSize: 11, fontWeight: 'bold', color: ind.growth ? '#f87171' : '#475569', display: 'flex', alignItems: 'center', gap: 4 }}>
-                                          {ind.growth ? (<span>✅ Checked Growth</span>) : (<span>⬜ Not Checked</span>)}
-                                        </div>
-                                        <div style={{ position: 'relative' }}>
-                                          <textarea
-                                            className="input"
-                                            placeholder={ind.growth ? "Add growth areas..." : "Add text here (Will check 'Growth')"}
-                                            style={{
-                                              width: "100%",
-                                              minHeight: 120,
-                                              fontSize: 13,
-                                              background: "#1e293b",
-                                              border: isEmptyGrowth ? "1px solid #ef4444" : "1px solid #334155",
-                                              color: "#e2e8f0", lineHeight: 1.5, padding: "10px",
-                                              borderRadius: "8px",
-                                              resize: "vertical"
-                                            }}
-                                            value={edit.growths}
-                                            onChange={(e) => setPreviewEdits(prev => {
-                                              const current = prev[ind.id] || { strengths: "", growths: "" };
-                                              return { ...prev, [ind.id]: { ...current, growths: e.target.value } };
-                                            })}
-                                          />
-                                          {isPending && !isEmpty(edit.growths) && (
-                                            <button
-                                              type="button"
-                                              title="Mark Reviewed"
-                                              style={{
-                                                position: 'absolute', top: 8, right: 8,
-                                                background: "#10b981", color: "white", border: "none",
-                                                borderRadius: "50%", width: 20, height: 20, cursor: "pointer",
-                                                display: "flex", alignItems: "center", justifyContent: "center"
-                                              }}
-                                              onClick={() => setIndicators(prev => prev.map(x => x.id === ind.id ? { ...x, ocrPendingReview: false, aiPendingReview: false } : x))}
-                                            >
-                                              ✓
-                                            </button>
-                                          )}
-                                        </div>
-                                      </td>
-                                    </tr>
-                                  );
-                                })}
-                              </tbody>
-                            </table>
-                          </div>
-                        </div>
-                      );
-                    })()}
-                  </div>
-                </div>
-              )}
             </>
           )}
         </div>
       </section>
+      {prepDrafts.length > 0 && (
+        <PrepPanel
+          drafts={prepDrafts}
+          onChange={setPrepDrafts}
+          onSave={(confirmed) => { savePrep(confirmed); setPrepDrafts([]); }}
+          onClose={() => setPrepDrafts([])}
+        />
+      )}
       {showScratchpad && (
         <div className="scratchpad-backdrop">
           <div className="scratchpad-modal">
@@ -3972,6 +3563,7 @@ interface IndicatorRowProps {
   insertPreComment: (idx: number) => void;
   toggleGood: (idx: number) => void;
   toggleGrowth: (idx: number) => void;
+  toggleIncludeInTeacherPrep: (idx: number) => void;
   toggleIncludeInTrainerSummary: (idx: number) => void;
   handlePolishWithAi: (targetIndex: number) => void;
   startRecording: () => void;
@@ -3987,7 +3579,7 @@ const IndicatorRow = React.memo(({
   activeIndex, isAiPolishing, isRecording, isTranscribing,
   setActiveIndex, handleRowToggle, setActiveRowId, togglePin,
   insertPreComment, toggleGood, toggleGrowth, toggleIncludeInTrainerSummary,
-  handlePolishWithAi, startRecording, stopRecording, handleCommentChange, handleSendToTop, updateIndicator,
+  handlePolishWithAi, startRecording, stopRecording, handleCommentChange, handleSendToTop, updateIndicator, toggleIncludeInTeacherPrep,
   toneSuggestion, onOpenToneSuggestion
 }: IndicatorRowProps) => {
   const isExpanded =
@@ -4001,6 +3593,7 @@ const IndicatorRow = React.memo(({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const isMissingComment = (ind.good || ind.growth) && !hasText;
   const needsReview = !!(ind.ocrPendingReview || ind.aiPendingReview);
+  const prepState = prepStatus(ind);
   const convertInk = !!(hasInk && !ind.ocrUsed);
   const {
     attributes,
@@ -4080,6 +3673,8 @@ const IndicatorRow = React.memo(({
                 {isMissingComment && <span style={pillStyle("#ef4444")}>Missing Comment</span>}
                 {needsReview && <span style={pillStyle("#eab308")}>Needs Review</span>}
                 {convertInk && <span style={pillStyle("#3b82f6")}>Convert Ink</span>}
+                {prepState === "stale" && <span style={pillStyle("#38bdf8")}>Prep needed</span>}
+                {prepState === "ok" && <span style={pillStyle("#22c55e")}>Prep ✓</span>}
               </>
             )}
           </div>
@@ -4140,8 +3735,16 @@ const IndicatorRow = React.memo(({
           >
             <ArrowUpToLine size={16} strokeWidth={2} />
           </button>
-          <input type="checkbox" checked={!!ind.includeInTrainerSummary} onClick={(e) => e.stopPropagation()} onChange={() => toggleIncludeInTrainerSummary(idx)}
-            style={{ marginLeft: 4, accentColor: "var(--accent)" }} />
+          <label onClick={(e) => e.stopPropagation()} title="Include in admin report"
+            style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 10, color: "#94a3b8", marginLeft: 4, cursor: "pointer" }}>
+            <input type="checkbox" checked={!!ind.includeInTrainerSummary}
+              onChange={() => toggleIncludeInTrainerSummary(idx)} style={{ accentColor: "var(--accent)" }} /> A
+          </label>
+          <label onClick={(e) => e.stopPropagation()} title="Include in teacher notes"
+            style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 10, color: "#94a3b8", cursor: "pointer" }}>
+            <input type="checkbox" checked={!!ind.includeInTeacherPrep}
+              onChange={() => toggleIncludeInTeacherPrep(idx)} style={{ accentColor: "#38bdf8" }} /> T
+          </label>
         </div>
       </div>
       {

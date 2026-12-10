@@ -26,6 +26,7 @@ import { isGrapeSeedTokenValid } from './utils/authHelpers';
 import { GrapeSeedLoginModal } from './components/GrapeSeedLoginModal';
 import type { TeacherEntry } from "./emailTemplates/adminUpdateBulk";
 import type { PerformanceRating } from "./constants";
+import { prepStatus, validPrep } from "./utils/gaReport";
 // ✅ CORRECT (Matches your screenshots & Vercel settings)
 const MERGE_SERVER_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000";
 const SUMMARY_STATE_KEY = "obs-am-summary-v1";
@@ -536,6 +537,18 @@ async function enrichObservationsWithDefaults(rawObs: DashboardObservationRow[])
       }
     };
   });
+}
+async function copyText(text: string) {
+  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const html = text.split(/\n\s*\n/).map(p => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+  try {
+    await navigator.clipboard.write([new ClipboardItem({
+      "text/html": new Blob([html], { type: "text/html" }),
+      "text/plain": new Blob([text], { type: "text/plain" }),
+    })]);
+  } catch {
+    await navigator.clipboard.writeText(text);
+  }
 }
 function buildTeacherMessage(obs: DashboardObservationRow, recognition: string, trainer: string) {
   return [
@@ -1238,7 +1251,9 @@ export const DashboardShell: React.FC<DashboardProps> = ({
   const [conflictDefaultSource, setConflictDefaultSource] = React.useState<'local' | 'server'>('server');
   // NEW: State for Edit Observation Modal
   const [showEditModal, setShowEditModal] = useState(false);
-  const [msgModal, setMsgModal] = useState<{ obs: DashboardObservationRow; recognition: string; text: string } | null>(null);
+  const [msgModal, setMsgModal] = useState<{
+    obs: DashboardObservationRow; recognition: string; text: string; steps: string; stale: string[];
+  } | null>(null);
   const [editingObservation, setEditingObservation] = useState<DashboardObservationRow | null>(null);
   // NEW: central modal state for Teacher/Admin actions
   const [actionModal, setActionModal] = useState<{
@@ -2799,10 +2814,16 @@ export const DashboardShell: React.FC<DashboardProps> = ({
       alert("You are offline. The observation will be deleted from the server when you reconnect.");
     }
   };
-  const openTeacherMessage = (obs: DashboardObservationRow) => {
+  const openTeacherMessage = async (obs: DashboardObservationRow) => {
     const recognition =
       `welcoming me into your classroom and for the time and effort you put into preparing and teaching Unit ${obs.unit}, Lesson ${obs.lesson}. I really appreciated your openness to sharing your teaching and talking it through together.`;
-    setMsgModal({ obs, recognition, text: buildTeacherMessage(obs, recognition, trainerName) });
+    const full = await loadFullObservation(obs.id);
+    const ticked = normalizeIndicators(full).filter((i: any) => i.includeInTeacherPrep);
+    const steps = ticked
+      .flatMap((i: any) => validPrep(i).map((p) => `- ${p.teacherText.trim()}`))
+      .join("\n\n");
+    const stale = ticked.filter((i: any) => prepStatus(i) !== "ok").map((i: any) => i.number);
+    setMsgModal({ obs, recognition, text: buildTeacherMessage(obs, recognition, trainerName), steps, stale });
   };
   // NEW: toggle group expanded/collapsed
   const toggleGroupExpanded = (key: string) => {
@@ -4283,26 +4304,18 @@ export const DashboardShell: React.FC<DashboardProps> = ({
         <div className="obs-action-modal-backdrop" onClick={() => setMsgModal(null)}>
           <div
             className="obs-action-modal"
-            style={{
-              width: 520,
-              minWidth: 360,
-              maxWidth: "95vw",
-              maxHeight: "90vh",
-              borderRadius: 4,
-              overflow: "auto",
-              resize: "both",
-            }}
+            style={{ width: 560, minWidth: 360, maxWidth: "95vw", maxHeight: "90vh", borderRadius: 4, overflow: "auto", resize: "both" }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="obs-action-modal-header">
               <div className="obs-action-modal-title">Message to {msgModal.obs.teacherName}</div>
-              <div className="obs-action-modal-subtitle">Sửa ô ghi nhận bằng một điều cụ thể bạn thấy, rồi sao chép.</div>
+              <div className="obs-action-modal-subtitle">The pre-made message is changable. Feel free to do so if necessary!</div>
             </div>
             <div className="obs-action-modal-body" style={{ display: "block" }}>
               <label style={{ fontSize: 12 }}>Thank you for…</label>
               <input
                 className="input"
-                style={{ width: "100%", marginBottom: 8 }}
+                style={{ width: "100%", marginBottom: 8, borderRadius: 4 }}
                 value={msgModal.recognition}
                 onChange={(e) => {
                   const recognition = e.target.value;
@@ -4316,19 +4329,30 @@ export const DashboardShell: React.FC<DashboardProps> = ({
                 value={msgModal.text}
                 onChange={(e) => setMsgModal({ ...msgModal, text: e.target.value })}
               />
+              <div style={{ marginTop: 12, fontSize: 12, fontWeight: 600 }}>Next steps for the survey</div>
+              {msgModal.stale.length > 0 && (
+                <div style={{ color: "#b45309", fontSize: 12, margin: "4px 0" }}>
+                  Chưa chuẩn bị hoặc cần xác nhận lại: {msgModal.stale.join(", ")}. Mở observation và bấm Prepare notes.
+                </div>
+              )}
+              <textarea
+                className="input"
+                style={{ width: "100%", fontSize: 13, borderRadius: 4, resize: "vertical" }}
+                rows={8}
+                placeholder="Chưa có next steps đã xác nhận."
+                value={msgModal.steps}
+                onChange={(e) => setMsgModal({ ...msgModal, steps: e.target.value })}
+              />
             </div>
             <div className="obs-action-modal-footer">
               <button type="button" className="btn" onClick={() => setMsgModal(null)}>Close</button>
-              <button
-                type="button"
-                className="btn"
-                style={{ background: "#4f46e5", color: "white" }}
-                onClick={async () => {
-                  await navigator.clipboard.writeText(msgModal.text);
-                  setMsgModal(null);
-                }}
-              >
-                Copy
+              <button type="button" className="btn" disabled={!msgModal.steps.trim()}
+                onClick={() => copyText(msgModal.steps)}>
+                Copy next steps
+              </button>
+              <button type="button" className="btn" style={{ background: "#4f46e5", color: "white" }}
+                onClick={async () => { await copyText(msgModal.text); setMsgModal(null); }}>
+                Copy message
               </button>
             </div>
           </div>

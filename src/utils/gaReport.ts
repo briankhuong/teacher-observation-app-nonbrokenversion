@@ -1,11 +1,16 @@
 // src/utils/gaReport.ts : phân loại bằng code, không dùng AI
-export type GaItem = { id: string; indicator: string; evidence: string; impact: string; nextSteps: string; context: string };
-type Source = { number: string; commentText?: string; includeInTrainerSummary?: boolean; title?: string };
-export function parseGaNotes(indicators: Source[]) {
-    const items: GaItem[] = [];
+export type GaItem = { id: string; indicator: string; context: string; evidence: string; impact: string; nextSteps: string };
+export type ParsedItem = GaItem & { source: string };
+export type GaFlag = "includeInTrainerSummary" | "includeInTeacherPrep";
+type Source = {
+    number: string; title?: string; commentText?: string;
+    includeInTrainerSummary?: boolean; includeInTeacherPrep?: boolean;
+};
+export function parseGaNotes(indicators: Source[], flag: GaFlag = "includeInTrainerSummary") {
+    const items: ParsedItem[] = [];
     const errors: string[] = [];
     for (const ind of indicators) {
-        if (!ind.includeInTrainerSummary) continue;
+        if (!ind[flag]) continue;
         let found = 0;
         for (const line of (ind.commentText || "").split(/\r?\n/)) {
             const isGa = /\(\s*GA\s*\)/i.test(line);
@@ -18,9 +23,9 @@ export function parseGaNotes(indicators: Source[]) {
                 else if (parts.length !== 3 || parts.some(p => !p))
                     errors.push(`${ind.number}: [${inner}] cần đủ 3 phần: evidence | impact | next steps`);
                 else items.push({
-                    id: `${ind.number}#${found}`, indicator: ind.number,
+                    id: `${ind.number}#${found}`, indicator: ind.number, context: ind.title || "",
                     evidence: parts[0], impact: parts[1], nextSteps: parts[2],
-                    context: ind.title || ""
+                    source: parts.join(" | "),
                 });
             }
         }
@@ -28,13 +33,49 @@ export function parseGaNotes(indicators: Source[]) {
     }
     return { items, errors };
 }
-export async function writeGaReport(base: string, items: GaItem[], glossary: { en: string; vi: string }[] = []) {
-    const res = await fetch(`${base}/api/ga-report`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items, glossary }),
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return (await res.json()) as { cards: GaCard[] };
+/* ---------- Bản chuẩn bị cho giáo viên (lưu trong indicator.prep) ---------- */
+export type PrepEntry = {
+    source: string;       // nguyên văn ngoặc lúc xác nhận, dùng để biết ghi chú đã đổi chưa
+    evidence: string; impact: string; nextSteps: string;   // bản tiếng Anh đã làm rõ
+    teacherText: string;  // câu gửi giáo viên
+    confirmedAt: number;
+};
+export type PrepDraft = ParsedItem & {
+    original: { evidence: string; impact: string; nextSteps: string };
+    teacherText: string;
+    questions: string[];
+    warnings: string[];
+    toneRevised?: string;
+    confirmed?: boolean;
+};
+type WithPrep = Source & { prep?: PrepEntry[] };
+export function currentSources(ind: Source): string[] {
+    return parseGaNotes([{ ...ind, includeInTeacherPrep: true }], "includeInTeacherPrep").items.map(i => i.source);
 }
+export function validPrep(ind: WithPrep): PrepEntry[] {
+    const now = currentSources(ind);
+    return (ind.prep || []).filter(p => now.includes(p.source));
+}
+export function prepStatus(ind: WithPrep): "none" | "ok" | "stale" {
+    if (!ind.includeInTeacherPrep) return "none";
+    const need = new Set(currentSources(ind)).size;
+    const have = new Set(validPrep(ind).map(p => p.source)).size;
+    return need > 0 && have === need ? "ok" : "stale";
+}
+/* ---------- Gọi server ---------- */
 export type GaCard = GaItem & { text: string; warnings: string[]; approved?: boolean; feedback?: string };
+export type ClarifiedItem = GaItem & {
+    original: { evidence: string; impact: string; nextSteps: string };
+    questions: string[]; warnings: string[]; confirmed?: boolean;
+};
+async function post<T>(url: string, body: unknown): Promise<T> {
+    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return (await res.json()) as T;
+}
+export const writeGaReport = (base: string, items: GaItem[], glossary: { en: string; vi: string }[] = []) =>
+    post<{ cards: GaCard[] }>(`${base}/api/ga-report`, { items, glossary });
+export const clarifyGaItems = (base: string, items: GaItem[]) =>
+    post<{ items: ClarifiedItem[] }>(`${base}/api/ga-clarify`, { items });
+export const prepareTeacherNotes = (base: string, items: ParsedItem[]) =>
+    post<{ items: PrepDraft[] }>(`${base}/api/teacher-prep`, { items });

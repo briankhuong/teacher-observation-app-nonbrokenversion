@@ -107,6 +107,26 @@ async function writeWithGemini(system, user) {
         }
     }
 }
+const clarifyPrompt = `You clean up classroom-observation notes BEFORE they are turned into a report.
+Input: items[] with id, context, evidence, impact, nextSteps (hurried, abbreviated notes).
+For each item return the three fields rewritten as clear, complete sentences.
+RULES:
+- Change as little as possible: fix grammar, expand abbreviations (T = the teacher, S/Ss = students) and make the subject of every action explicit. A nextSteps with no subject means the teacher does it.
+- Keep the same language as the input. Keep every number, frequency word (a few, sometimes, often), hedge (seemed, may) and example exactly.
+- Never add facts, causes, consequences or advice that are not in the input. Keep ">" purpose clauses as "so that" or "in order to".
+- context is only for understanding terms. Do not copy ideas from it.
+- If something is ambiguous (who did what, evidence contradicts nextSteps, unclear reference), keep the original wording and add a short question to "questions".
+Return ONLY JSON: {"results":[{"id":"","evidence":"","impact":"","nextSteps":"","questions":[""]}]}`;
+const prepPrompt = `You prepare classroom-observation notes to be shared with the teacher.
+Input: items[] with id, context, evidence, impact, nextSteps. Notes are hurried, may mix languages and abbreviations (T = the teacher, S/Ss = students). nextSteps may contain ">" followed by the benefit of making that change.
+For each item return:
+- evidence, impact, nextSteps: the same content rewritten as clear, complete English sentences in a neutral third-person voice. Make the subject of every action explicit; a nextSteps with no subject means the teacher does it. Turn a ">" clause into "so that ...". Keep numbers, frequency words (a few, sometimes), hedges (seemed, may) and examples exactly.
+- teacherText: ONE short paragraph addressed to the teacher as "you". Warm, respectful, specific, phrased as a suggestion ("You could...", "It may help to..."). It contains ONLY the next steps and, if and only if the notes contain a ">" benefit, that benefit. Do not restate what went wrong. If there is no ">" benefit, do not invent one.
+RULES:
+- Never add facts, causes, benefits, examples or numbers that are not in the input. context is only for understanding terms.
+- Keep "A or B" as two options. If something is ambiguous (who does what, evidence contradicts nextSteps), keep the original wording and add a short question to "questions".
+EXAMPLE (style only): nextSteps "ask first, give ss time to think, then call on ss > ss more confident" -> teacherText "You could ask the question first, give students a moment to think, and then call on someone to answer. This can help students feel more confident when they respond."
+Return ONLY JSON: {"results":[{"id":"","evidence":"","impact":"","nextSteps":"","teacherText":"","questions":[""]}]}`;
 export function registerGaReport(router, groq) {
     router.post("/api/ga-report", async (req, res) => {
         try {
@@ -175,6 +195,96 @@ export function registerGaReport(router, groq) {
         } catch (error) {
             console.error("GA report error:", error);
             res.status(500).json({ error: "Failed to write report" });
+        }
+    });
+    router.post("/api/ga-clarify", async (req, res) => {
+        try {
+            const items = req.body?.items;
+            if (!items?.length) return res.status(400).json({ error: "No items" });
+            const response = await groq.chat.completions.create({
+                model: "openai/gpt-oss-120b",
+                temperature: 0.1,
+                response_format: { type: "json_object" },
+                messages: [
+                    { role: "system", content: clarifyPrompt },
+                    {
+                        role: "user", content: JSON.stringify({
+                            items: items.map(
+                                ({ id, context, evidence, impact, nextSteps }) => ({ id, context, evidence, impact, nextSteps }))
+                        })
+                    },
+                ],
+            });
+            const results = JSON.parse(response.choices[0]?.message?.content || "{}").results || [];
+            const clarified = items.map(item => {
+                const r = results.find(x => x.id === item.id);
+                const original = { evidence: item.evidence, impact: item.impact, nextSteps: item.nextSteps };
+                if (!r) return { ...item, original, questions: [], warnings: ["AI không xử lý được mục này, giữ ghi chú gốc"] };
+                const fields = {
+                    evidence: r.evidence || item.evidence,
+                    impact: r.impact || item.impact,
+                    nextSteps: r.nextSteps || item.nextSteps,
+                };
+                const src = `${item.evidence} ${item.impact} ${item.nextSteps}`;
+                const added = (`${fields.evidence} ${fields.impact} ${fields.nextSteps}`.match(/\d+/g) || [])
+                    .filter(n => !src.includes(n));
+                return {
+                    ...item, ...fields, original,
+                    questions: Array.isArray(r.questions) ? r.questions.filter(Boolean) : [],
+                    warnings: added.length ? [`Có số không nằm trong ghi chú: ${added.join(", ")}`] : [],
+                };
+            });
+            res.json({ items: clarified });
+        } catch (error) {
+            console.error("GA clarify error:", error);
+            res.status(500).json({ error: "Failed to clarify" });
+        }
+    });
+    router.post("/api/teacher-prep", async (req, res) => {
+        try {
+            const items = req.body?.items;
+            if (!items?.length) return res.status(400).json({ error: "No items" });
+            const response = await groq.chat.completions.create({
+                model: "openai/gpt-oss-120b",
+                temperature: 0.1,
+                response_format: { type: "json_object" },
+                messages: [
+                    { role: "system", content: prepPrompt },
+                    {
+                        role: "user", content: JSON.stringify({
+                            items: items.map(
+                                ({ id, context, evidence, impact, nextSteps }) => ({ id, context, evidence, impact, nextSteps }))
+                        })
+                    },
+                ],
+            });
+            const results = JSON.parse(response.choices[0]?.message?.content || "{}").results || [];
+            const out = items.map(item => {
+                const r = results.find(x => x.id === item.id);
+                const original = { evidence: item.evidence, impact: item.impact, nextSteps: item.nextSteps };
+                const warnings = [];
+                if (!r) warnings.push("AI không xử lý được mục này, giữ ghi chú gốc");
+                const fields = {
+                    evidence: r?.evidence || item.evidence,
+                    impact: r?.impact || item.impact,
+                    nextSteps: r?.nextSteps || item.nextSteps,
+                };
+                const teacherText = (r?.teacherText || "").trim();
+                const src = `${item.evidence} ${item.impact} ${item.nextSteps}`;
+                const added = (`${fields.nextSteps} ${teacherText}`.match(/\d+/g) || []).filter(n => !src.includes(n));
+                if (added.length) warnings.push(`Có số không nằm trong ghi chú: ${added.join(", ")}`);
+                if (!item.nextSteps.includes(">"))
+                    warnings.push("Ghi chú không có '>' nên tin nhắn chỉ có đề xuất, không có lợi ích.");
+                return {
+                    ...item, ...fields, original, teacherText,
+                    questions: Array.isArray(r?.questions) ? r.questions.filter(Boolean) : [],
+                    warnings,
+                };
+            });
+            res.json({ items: out });
+        } catch (error) {
+            console.error("Teacher prep error:", error);
+            res.status(500).json({ error: "Failed to prepare notes" });
         }
     });
 }
