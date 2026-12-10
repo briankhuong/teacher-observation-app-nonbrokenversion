@@ -550,14 +550,18 @@ async function copyText(text: string) {
     await navigator.clipboard.writeText(text);
   }
 }
-function buildTeacherMessage(obs: DashboardObservationRow, recognition: string, trainer: string) {
+function buildTeacherMessage(obs: DashboardObservationRow, recognition: string, steps: string, trainer: string) {
+  const survey = steps
+    ? "I'd love to know which of the points we discussed you found helpful. When you have a moment, could you please complete the survey? Please feel free to copy the next steps above into it. Your answers help me support you better."
+    : "I'd love to know which of the points we discussed you found helpful. When you have a moment, could you please complete the survey? Your answers help me support you better.";
   return [
     `Dear ${obs.teacherName},`,
     `Thank you for ${recognition}`,
+    steps && `Next steps we discussed:\n\n${steps}`,
     `Link: ${obs.teacherWorkbookUrl || "(worksheet link not set yet)"}`,
-    `I'd love to know which of the points we discussed you found helpful. When you have a moment, could you please complete the survey? Your answers help me support you better.`,
+    survey,
     `Best wishes,\n${trainer}`,
-  ].join("\n\n");
+  ].filter(Boolean).join("\n\n");
 }
 /* ------------------------------
    COMPONENT
@@ -2823,7 +2827,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
       .flatMap((i: any) => validPrep(i).map((p) => `- ${p.teacherText.trim()}`))
       .join("\n\n");
     const stale = ticked.filter((i: any) => prepStatus(i) !== "ok").map((i: any) => i.number);
-    setMsgModal({ obs, recognition, text: buildTeacherMessage(obs, recognition, trainerName), steps, stale });
+    setMsgModal({ obs, recognition, text: buildTeacherMessage(obs, recognition, steps, trainerName), steps, stale });
   };
   // NEW: toggle group expanded/collapsed
   const toggleGroupExpanded = (key: string) => {
@@ -4319,7 +4323,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
                 value={msgModal.recognition}
                 onChange={(e) => {
                   const recognition = e.target.value;
-                  setMsgModal({ ...msgModal, recognition, text: buildTeacherMessage(msgModal.obs, recognition, trainerName) });
+                  setMsgModal({ ...msgModal, recognition, text: buildTeacherMessage(msgModal.obs, recognition, msgModal.steps, trainerName) });
                 }}
               />
               <textarea
