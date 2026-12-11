@@ -11,6 +11,9 @@ import {
 import { getGraphAccessToken } from "./msal/getGraphToken";
 import { buildAdminExportModel } from "./exportAdminModel";
 import { EmailComposeModal, type EmailMode } from "./components/EmailComposeModal";
+import type { EmailAttachment } from "./msal/graphEmail";
+import { createAdminReportPdf } from "./utils/adminReportPdf";
+import type { ReportRow } from "./utils/reportDoc";
 import { buildTeacherPreCallHtml } from "./emailTemplates/teacherPreCall";
 import { buildTeacherPostCallHtml } from "./emailTemplates/teacherPostCall";
 import { buildAdminUpdateHtml } from "./emailTemplates/adminUpdate";
@@ -1331,6 +1334,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
     subject: string;
     bodyHtml?: string;
     sandwichData?: { intro: string; tableHtml: string; outro: string };
+    attachments?: EmailAttachment[];
   }>({
     isOpen: false,
     mode: "simple",
@@ -1340,6 +1344,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
     cc: [],
     subject: "",
   });
+  const [reportBusy, setReportBusy] = useState(false);
   // Fetch helpers for email
   const fetchTeacherEmail = async (teacherName: string, schoolName: string) => {
     // .trim() removes spaces from start/end; .ilike makes it case-insensitive
@@ -2471,6 +2476,56 @@ export const DashboardShell: React.FC<DashboardProps> = ({
       bodyHtml: html,
     });
   };
+  // Lấy nhận xét admin: ưu tiên bản trên máy (mới nhất), dự phòng bản trên server
+  const collectReportRows = async (list: DashboardObservationRow[]) => {
+    const rows: ReportRow[] = [];
+    const missing: string[] = [];
+    for (const o of list) {
+      const full: any = await loadFullObservation(o.id).catch(() => null);
+      const text = String(full?.adminSummaryVN ?? full?.admin_summary_vn ?? o.admin_summary_vn ?? "").trim();
+      if (!text) { missing.push(`${o.teacherName} (${o.campus})`); continue; }
+      rows.push({
+        school: o.schoolName, campus: o.campus, teacher: o.teacherName,
+        type: o.supportType, date: o.isoDate || "", text,
+      });
+    }
+    return { rows, missing };
+  };
+  // Trả về null nếu người dùng huỷ; { attachments: [] } nếu vẫn gửi mà không có PDF
+  const prepareAdminReportAttachment = async (
+    list: DashboardObservationRow[]
+  ): Promise<{ attachments: EmailAttachment[] } | null> => {
+    const months = [...new Set(list.map((o) => (o.isoDate || "").slice(0, 7)))];
+    if (months.length !== 1 || !months[0]) {
+      alert("Các support được chọn thuộc nhiều tháng (hoặc thiếu ngày). Báo cáo PDF chỉ có một ô Thời gian, hãy chọn cùng một tháng.");
+      return null;
+    }
+    setReportBusy(true);
+    try {
+      const { rows, missing } = await collectReportRows(list);
+      if (!rows.length) {
+        return window.confirm("Chưa có nhận xét admin nào nên không tạo được PDF. Vẫn mở email không đính kèm?")
+          ? { attachments: [] } : null;
+      }
+      if (missing.length && !window.confirm(
+        `Chưa có nhận xét admin cho:\n${missing.join("\n")}\n\nBỏ qua các giáo viên này trong PDF và tiếp tục?`)) return null;
+      const [yyyy, mm] = months[0].split("-");
+      const schools = [...new Set(rows.map((r) => r.school))];
+      const pdf = await createAdminReportPdf({
+        rows,
+        coach: trainerName.split(/\s+/)[0],
+        monthLabel: `Tháng ${mm}/${yyyy}`,
+        fileLabel: `${schools.length === 1 ? schools[0] : "nhieu-truong"}_${mm}-${yyyy}`,
+      });
+      return { attachments: [pdf] };
+    } catch (err) {
+      console.error("PDF report failed", err);
+      return window.confirm(`Không tạo được PDF: ${(err as Error).message}\n\nVẫn mở email không đính kèm?`)
+        ? { attachments: [] } : null;
+    } finally {
+      setReportBusy(false);
+    }
+  };
   const handleAdminUpdateEmail = async (obs: DashboardObservationRow) => {
     // 1. Fetch Admin Email
     const { adminEmail, amEmail } = await fetchSchoolEmails(obs.schoolName, obs.campus);
@@ -2483,6 +2538,8 @@ export const DashboardShell: React.FC<DashboardProps> = ({
       if (!o.isoDate) return false;
       return o.isoDate.startsWith(targetMonthPrefix);
     });
+    const report = await prepareAdminReportAttachment(matches);
+    if (!report) return;
     // 4. Prepare Data
     let html = "";
     const isBulk = matches.length > 1;
@@ -2533,6 +2590,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
         ? `GrapeSEED Support Update: ${obs.schoolName} (${monthLabel})`
         : `GrapeSEED Support Update: ${obs.schoolName}`,
       bodyHtml: html,
+      attachments: report.attachments,
     });
   };
   // Bulk merge admin workbooks (sequential)
@@ -2597,6 +2655,8 @@ export const DashboardShell: React.FC<DashboardProps> = ({
       alert("No admin or AM email addresses found for the selected teachers.");
       return;
     }
+    const report = await prepareAdminReportAttachment(selectedObs);
+    if (!report) return;
     // Use the first selected observation's admin workbook URL (same for all if same school)
     const firstObs = selectedObs[0];
     const adminWorkbookUrl = firstObs.adminWorkbookUrl;
@@ -2621,6 +2681,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
       cc: ccEmails,
       subject: `GrapeSEED Support Update: ${bulkSchool} (${monthLabel})`,
       bodyHtml: html,
+      attachments: report.attachments,
     });
     setShowBulkAdminModal(false);
   };
@@ -4362,6 +4423,11 @@ export const DashboardShell: React.FC<DashboardProps> = ({
           </div>
         </div>
       )}
+      {reportBusy && (
+        <div style={{ position: "fixed", bottom: 24, left: "50%", transform: "translateX(-50%)", zIndex: 10000, background: "#1e293b", color: "#fff", padding: "10px 18px", borderRadius: 4, fontSize: 13, boxShadow: "0 4px 12px rgba(0,0,0,0.3)" }}>
+          Creating PDF report...
+        </div>
+      )}
       <EmailComposeModal
         isOpen={emailModalState.isOpen}
         onClose={() => setEmailModalState(prev => ({ ...prev, isOpen: false }))}
@@ -4372,6 +4438,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
         initialSubject={emailModalState.subject}
         initialBodyHtml={emailModalState.bodyHtml}
         sandwichData={emailModalState.sandwichData}
+        initialAttachments={emailModalState.attachments}
       />
       <EditObservationModal
         isOpen={showEditModal}
