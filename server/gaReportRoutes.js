@@ -75,9 +75,11 @@ function buildInput(item) {
     return `${plain(item.evidence)}. ${plain(item.impact)}. ${next}.`;
 }
 // Chèn từ điển ngay trước mục "# FINAL CHECK" của prompt
-function withGlossary(prompt, terms) {
-    if (!terms.length) return prompt;
-    const block = "# TERMINOLOGY (mandatory)\n" + terms.map(t => `- ${t.en} -> ${t.vi}`).join("\n") + "\n\n";
+function withGlossary(prompt, terms, extra = "") {
+    const block = extra + (terms.length
+        ? "# TERMINOLOGY (mandatory)\n" + terms.map(t => `- ${t.en} -> ${t.vi}`).join("\n") + "\n\n"
+        : "");
+    if (!block) return prompt;
     return prompt.includes("# FINAL CHECK")
         ? prompt.replace("# FINAL CHECK", () => block + "# FINAL CHECK")
         : prompt + "\n\n" + block;
@@ -123,6 +125,59 @@ async function writeOneWithGroq(groq, system, user) {
     });
     return cleanText(r.choices[0]?.message?.content || "");
 }
+const REPORT_MODE = process.env.GEMINI_REPORT_MODE || "batch"; // "batch" | "single"
+const BATCH_RULES = `# BATCH OUTPUT (overrides the instruction to return only one comment)
+You will receive several observations, each starting with a line "### <number>".
+Write one Vietnamese comment for EACH observation, independently: never mix information between observations.
+Output exactly: a line "### <number>" followed by that observation's comment, for every observation, in the same order. Nothing else.
+`;
+function parseBatch(text, n) {
+    const parts = String(text).split(/^###\s*(\d+)\s*$/m);
+    const out = new Array(n).fill("");
+    for (let i = 1; i < parts.length; i += 2) {
+        const k = Number(parts[i]) - 1;
+        if (k >= 0 && k < n) out[k] = cleanText(parts[i + 1]);
+    }
+    return out;
+}
+const textOf = (i) => `${i.evidence} ${i.impact} ${i.nextSteps}`;
+async function writeSingle(groq, item, userTerms) {
+    const input = buildInput(item);
+    const system = withGlossary(REPORT_PROMPT, pickTerms(textOf(item), userTerms));
+    const user = item.previous
+        ? `${input}\n\nPrevious version (rewrite it following the feedback and every rule above):\n${item.previous}\nFeedback: ${item.feedback || "none"}`
+        : input;
+    try {
+        return { text: await writeOneWithGemini(system, user), fb: false };
+    } catch (e) {
+        console.error("Gemini lỗi, chuyển sang Groq:", e.message);
+        return { text: await writeOneWithGroq(groq, system, user), fb: true };
+    }
+}
+async function generateTexts(groq, items, userTerms) {
+    let usedFallback = false;
+    const texts = new Array(items.length).fill("");
+    const single = async (idx) => {
+        const r = await writeSingle(groq, items[idx], userTerms);
+        texts[idx] = r.text;
+        if (r.fb) usedFallback = true;
+    };
+    const canBatch = REPORT_MODE === "batch" && items.length > 1 && !items.some(i => i.previous);
+    if (canBatch) {
+        try {
+            const terms = pickTerms(items.map(textOf).join(" . "), userTerms);
+            const system = withGlossary(REPORT_PROMPT, terms, BATCH_RULES);
+            const user = items.map((it, n) => `### ${n + 1}\n${buildInput(it)}`).join("\n\n") +
+                `\n\n(Reply with one "### <number>" block per observation, exactly as described in BATCH OUTPUT.)`;
+            parseBatch(await writeOneWithGemini(system, user), items.length).forEach((t, n) => { texts[n] = t; });
+        } catch (e) {
+            console.error("Batch lỗi, quay về viết từng điểm:", e.message);
+        }
+    }
+    const missing = texts.map((t, n) => (t ? -1 : n)).filter(n => n >= 0);
+    await mapLimit(missing, 4, single);
+    return { texts, usedFallback };
+}
 export function registerGaReport(router, groq) {
     router.post("/api/ga-report", async (req, res) => {
         try {
@@ -131,22 +186,9 @@ export function registerGaReport(router, groq) {
             const textOf = (i) => `${i.evidence} ${i.impact} ${i.nextSteps}`;
             const terms = pickTerms(items.map(textOf).join(" . "), userTerms);
             if (!items?.length) return res.status(400).json({ error: "No items" });
-            let usedFallback = false;
-            const texts = await mapLimit(items, 4, async (item) => {
-                const input = buildInput(item);
-                const system = withGlossary(REPORT_PROMPT, pickTerms(textOf(item), userTerms));
-                const user = item.previous
-                    ? `${input}\n\nPrevious version (rewrite it following the feedback and every rule above):\n${item.previous}\nFeedback: ${item.feedback || "none"}`
-                    : input;
-                try {
-                    return await writeOneWithGemini(system, user);
-                } catch (e) {
-                    console.error("Gemini lỗi, chuyển sang Groq:", e.message);
-                    usedFallback = true;
-                    return await writeOneWithGroq(groq, system, user);
-                }
-            });
-            const results = items.map((item, i) => ({ id: item.id, text: texts[i], unclear: "" }));
+            const gen = await generateTexts(groq, items, userTerms);
+            const usedFallback = gen.usedFallback;
+            const results = items.map((item, i) => ({ id: item.id, text: gen.texts[i], unclear: "" }));
             const cards = items.map(item => {
                 const out = results.find(r => r.id === item.id);
                 const source = textOf(item);
