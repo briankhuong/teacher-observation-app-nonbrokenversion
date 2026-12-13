@@ -1,4 +1,5 @@
 import { pickTerms } from "./glossary.js"
+import fs from "node:fs";
 // Đặt cạnh file route AI hiện tại
 const BRACKET = /\[[^\[\]]*\]/g;
 const TOKEN = /⟦B\d+⟧/g;
@@ -38,75 +39,6 @@ export function protectBrackets(req, res, next) {
     };
     next();
 }
-export const reportPrompt = `Bạn là chuyên viên giáo dục người Việt, viết góp ý dự giờ để gửi chủ trường.
-ĐẦU VÀO
-JSON items[], mỗi item gồm:
-- id
-- context: tên đầu mục, chỉ dùng để hiểu nghĩa từ, không lấy thêm ý từ đây
-- evidence: điều người quan sát thấy hoặc nghe được
-- impact: ảnh hưởng của việc đó
-- nextSteps: đề xuất cho tiết sau
-- previous, feedback (nếu có): sửa bản previous theo feedback, không vượt quá thông tin trong ghi chú
-Ghi chú thường bằng tiếng Anh, viết vội, có thể sai ngữ pháp, trộn tiếng Việt hoặc viết tắt (T = giáo viên, S/Ss = học sinh).
-NGÔN NGỮ
-- "text" và "unclear" luôn viết bằng tiếng Việt.
-- Hiểu ý rồi diễn đạt tự nhiên, không dịch từng chữ.
-- Chỉ giữ tiếng Anh cho tên học liệu, lời nói được trích, ký hiệu âm (/t/) và PCs, VPCs, TSTS, GrapeSEED.
-CÁCH VIẾT
-- Viết đoạn văn liền mạch: điều quan sát được, ảnh hưởng, rồi đề xuất.
-- Mỗi câu một ý chính, không lặp ý, không giới hạn số câu.
-- Không dùng nhãn, tiêu đề, markdown hay gạch đầu dòng trong "text".
-- Giọng tôn trọng, mang tính xây dựng, tập trung vào hành vi.
-- Chỉ dùng ngoặc kép cho lời nói tiếng Anh, nội dung thẻ và tên học liệu.
-- Không dùng "âm vị", "trình diễn", "như được ghi nhận".
-TRUNG THỰC (ưu tiên hơn văn phong)
-- Giữ đủ mọi chi tiết, kể cả ví dụ trong ngoặc đơn.
-- Được thêm từ nối. Không thêm sự việc, nguyên nhân, hậu quả, ví dụ, số liệu, lời khen hay đề xuất mới.
-- Giữ nguyên số lượng và mức độ (a few = một vài, seemed = có vẻ, may = có thể).
-- "A or B" là hai lựa chọn, viết đủ cả hai.
-- Dấu ">" nghĩa là "nhằm / giúp", phần sau là mục đích và phải giữ lại.
-- Nếu không rõ nghĩa, không rõ ai làm gì, hoặc evidence mâu thuẫn với nextSteps: để "text" rỗng và hỏi ngắn trong "unclear".
-CHỦ THỂ TRONG nextSteps
-- Không có chủ ngữ: giáo viên thực hiện.
-- Bắt đầu bằng S/Ss: học sinh thực hiện.
-- "T asks Ss to...": giáo viên yêu cầu học sinh.
-VÍ DỤ (chỉ tham khảo văn phong, không lấy nội dung)
-Đầu vào: evidence "showed vpcs and pcs on the big screen", impact "split students' attention leading to less effective acquisition", nextSteps "show the cards on tablet so that students can see the illustrations, teacher's facial expressions and body language at the same time"
-Đầu ra: "Giáo viên chiếu thẻ từ vựng (VPCs) và thẻ ngữ âm (PCs) trên màn hình lớn, làm phân tán sự chú ý của học sinh và khiến việc tiếp thu ngôn ngữ kém hiệu quả hơn. Giáo viên có thể hiển thị thẻ trên máy tính bảng để học sinh cùng lúc nhìn thấy tranh minh họa, biểu cảm khuôn mặt và ngôn ngữ cơ thể của giáo viên."
-ĐẦU RA
-Chỉ trả về JSON hợp lệ (dấu ngoặc kép bên trong chuỗi phải được escape), đủ mọi id đã nhận, giữ nguyên id:
-{"results":[{"id":"","text":"","unclear":""}]}`;
-async function writeWithGemini(system, user) {
-    for (let attempt = 1; ; attempt++) {
-        try {
-            const r = await fetch(
-                "https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent",
-                {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GOOGLE_GENERATIVE_AI_KEY },
-                    signal: AbortSignal.timeout(60000),
-                    body: JSON.stringify({
-                        systemInstruction: { parts: [{ text: system }] },
-                        contents: [{ role: "user", parts: [{ text: user }] }],
-                        generationConfig: {
-                            responseMimeType: "application/json",
-                            thinkingConfig: { thinkingLevel: "low" },
-                        },
-                    }),
-                });
-            if (!r.ok) throw Object.assign(new Error(`Gemini ${r.status}: ${await r.text()}`), { status: r.status });
-            const data = await r.json();
-            const text = data.candidates?.[0]?.content?.parts
-                ?.filter(p => !p.thought).map(p => p.text || "").join("");
-            const results = JSON.parse(text).results;
-            if (!Array.isArray(results)) throw new Error("Gemini trả sai định dạng");
-            return results;
-        } catch (e) {
-            if (attempt === 2 || ![429, 503].includes(e.status)) throw e;
-            await new Promise(res => setTimeout(res, 5000));
-        }
-    }
-}
 const clarifyPrompt = `You clean up classroom-observation notes BEFORE they are turned into a report.
 Input: items[] with id, context, evidence, impact, nextSteps (hurried, abbreviated notes).
 For each item return the three fields rewritten as clear, complete sentences.
@@ -128,6 +60,69 @@ RULES:
 - Keep "A or B" as two options. If something is ambiguous (who does what, evidence contradicts nextSteps), keep the original wording and add a short question to "questions".
 EXAMPLE (style only): nextSteps "ask first, give ss time to think, then call on ss > ss more confident" -> teacherText "You could ask the question first, give students a moment to think, and then call on someone to answer. This can help students feel more confident when they respond."
 Return ONLY JSON: {"results":[{"id":"","evidence":"","impact":"","nextSteps":"","teacherText":"","questions":[""]}]}`;
+let REPORT_PROMPT = "";
+try {
+    REPORT_PROMPT = fs.readFileSync(new URL("./prompts/admin-report.md", import.meta.url), "utf8");
+} catch (e) {
+    console.error("Không đọc được prompts/admin-report.md:", e.message);
+}
+const GEMINI_MODEL = process.env.GEMINI_REPORT_MODEL || "gemini-4-neon";
+const GEMINI_THINKING = process.env.GEMINI_REPORT_THINKING || "low";
+const plain = (s) => String(s || "").trim().replace(/\s+/g, " ").replace(/[.!]+$/, "");
+// Ghép 3 trường thành một đoạn tiếng Anh liền, giống cách bạn đưa ví dụ trong playground
+function buildInput(item) {
+    const next = plain(item.nextSteps).replace(/\s*>\s*/g, " so that ");
+    return `${plain(item.evidence)}. ${plain(item.impact)}. ${next}.`;
+}
+// Chèn từ điển ngay trước mục "# FINAL CHECK" của prompt
+function withGlossary(prompt, terms) {
+    if (!terms.length) return prompt;
+    const block = "# TERMINOLOGY (mandatory)\n" + terms.map(t => `- ${t.en} -> ${t.vi}`).join("\n") + "\n\n";
+    return prompt.includes("# FINAL CHECK")
+        ? prompt.replace("# FINAL CHECK", () => block + "# FINAL CHECK")
+        : prompt + "\n\n" + block;
+}
+const cleanText = (s) =>
+    String(s || "").replace(/^```[a-z]*\s*|\s*```$/g, "").trim().replace(/^["“]|["”]$/g, "").replace(/^-\s+/, "").trim();
+async function mapLimit(list, limit, fn) {
+    const out = new Array(list.length);
+    let i = 0;
+    await Promise.all(Array.from({ length: Math.min(limit, list.length) }, async () => {
+        while (i < list.length) { const n = i++; out[n] = await fn(list[n], n); }
+    }));
+    return out;
+}
+async function writeOneWithGemini(system, user) {
+    for (let attempt = 1; ; attempt++) {
+        try {
+            const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GOOGLE_GENERATIVE_AI_KEY },
+                signal: AbortSignal.timeout(60000),
+                body: JSON.stringify({
+                    systemInstruction: { parts: [{ text: system }] },
+                    contents: [{ role: "user", parts: [{ text: user }] }],
+                    generationConfig: { thinkingConfig: { thinkingLevel: GEMINI_THINKING } },
+                }),
+            });
+            if (!r.ok) throw Object.assign(new Error(`Gemini ${r.status}: ${await r.text()}`), { status: r.status });
+            const data = await r.json();
+            const text = data.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || "").join("");
+            if (!text?.trim()) throw new Error("Gemini trả về rỗng");
+            return cleanText(text);
+        } catch (e) {
+            if (attempt === 2 || ![429, 503].includes(e.status)) throw e;
+            await new Promise(res => setTimeout(res, 5000));
+        }
+    }
+}
+async function writeOneWithGroq(groq, system, user) {
+    const r = await groq.chat.completions.create({
+        model: "openai/gpt-oss-120b", temperature: 0.2,
+        messages: [{ role: "system", content: system }, { role: "user", content: user }],
+    });
+    return cleanText(r.choices[0]?.message?.content || "");
+}
 export function registerGaReport(router, groq) {
     router.post("/api/ga-report", async (req, res) => {
         try {
@@ -136,23 +131,22 @@ export function registerGaReport(router, groq) {
             const textOf = (i) => `${i.evidence} ${i.impact} ${i.nextSteps}`;
             const terms = pickTerms(items.map(textOf).join(" . "), userTerms);
             if (!items?.length) return res.status(400).json({ error: "No items" });
-            const system = reportPrompt + "\n\nTHUẬT NGỮ BẮT BUỘC:\n" +
-                terms.map(t => `${t.en} = ${t.vi}`).join("\n");
-            const user = JSON.stringify({ items });
-            let results, usedFallback = false;
-            try {
-                results = await writeWithGemini(system, user);
-            } catch (e) {
-                console.error("Gemini lỗi, chuyển sang Groq:", e.message);
-                usedFallback = true;
-                const response = await groq.chat.completions.create({
-                    model: "openai/gpt-oss-120b",
-                    temperature: 0.1,
-                    response_format: { type: "json_object" },
-                    messages: [{ role: "system", content: system }, { role: "user", content: user }],
-                });
-                results = JSON.parse(response.choices[0]?.message?.content || "{}").results || [];
-            }
+            let usedFallback = false;
+            const texts = await mapLimit(items, 4, async (item) => {
+                const input = buildInput(item);
+                const system = withGlossary(REPORT_PROMPT, pickTerms(textOf(item), userTerms));
+                const user = item.previous
+                    ? `${input}\n\nPrevious version (rewrite it following the feedback and every rule above):\n${item.previous}\nFeedback: ${item.feedback || "none"}`
+                    : input;
+                try {
+                    return await writeOneWithGemini(system, user);
+                } catch (e) {
+                    console.error("Gemini lỗi, chuyển sang Groq:", e.message);
+                    usedFallback = true;
+                    return await writeOneWithGroq(groq, system, user);
+                }
+            });
+            const results = items.map((item, i) => ({ id: item.id, text: texts[i], unclear: "" }));
             const cards = items.map(item => {
                 const out = results.find(r => r.id === item.id);
                 const source = textOf(item);
@@ -202,6 +196,7 @@ export function registerGaReport(router, groq) {
         try {
             const items = req.body?.items;
             if (!items?.length) return res.status(400).json({ error: "No items" });
+            if (!REPORT_PROMPT) return res.status(500).json({ error: "Missing admin report prompt" });
             const response = await groq.chat.completions.create({
                 model: "openai/gpt-oss-120b",
                 temperature: 0.1,
