@@ -66,7 +66,7 @@ try {
 } catch (e) {
     console.error("Không đọc được prompts/admin-report.md:", e.message);
 }
-const GEMINI_MODEL = process.env.GEMINI_REPORT_MODEL || "gemini-4-neon";
+const GEMINI_MODEL = process.env.GEMINI_REPORT_MODEL || "gemini-4-hydrogen";
 const GEMINI_THINKING = process.env.GEMINI_REPORT_THINKING || "low";
 const plain = (s) => String(s || "").trim().replace(/\s+/g, " ").replace(/[.!]+$/, "");
 // Ghép 3 trường thành một đoạn tiếng Anh liền, giống cách bạn đưa ví dụ trong playground
@@ -94,88 +94,198 @@ async function mapLimit(list, limit, fn) {
     }));
     return out;
 }
-async function writeOneWithGemini(system, user) {
-    for (let attempt = 1; ; attempt++) {
-        try {
-            const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GOOGLE_GENERATIVE_AI_KEY },
-                signal: AbortSignal.timeout(60000),
-                body: JSON.stringify({
-                    systemInstruction: { parts: [{ text: system }] },
-                    contents: [{ role: "user", parts: [{ text: user }] }],
-                    generationConfig: { thinkingConfig: { thinkingLevel: GEMINI_THINKING } },
-                }),
-            });
-            if (!r.ok) throw Object.assign(new Error(`Gemini ${r.status}: ${await r.text()}`), { status: r.status });
-            const data = await r.json();
-            const text = data.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || "").join("");
-            if (!text?.trim()) throw new Error("Gemini trả về rỗng");
-            return cleanText(text);
-        } catch (e) {
-            if (attempt === 2 || ![429, 503].includes(e.status)) throw e;
-            await new Promise(res => setTimeout(res, 5000));
-        }
-    }
-}
-async function writeOneWithGroq(groq, system, user) {
-    const r = await groq.chat.completions.create({
-        model: "openai/gpt-oss-120b", temperature: 0.2,
-        messages: [{ role: "system", content: system }, { role: "user", content: user }],
+// async function writeOneWithGemini(system, user) {
+//     for (let attempt = 1; ; attempt++) {
+//         try {
+//             const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+//                 method: "POST",
+//                 headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GOOGLE_GENERATIVE_AI_KEY },
+//                 signal: AbortSignal.timeout(60000),
+//                 body: JSON.stringify({
+//                     systemInstruction: { parts: [{ text: system }] },
+//                     contents: [{ role: "user", parts: [{ text: user }] }],
+//                     generationConfig: { thinkingConfig: { thinkingLevel: GEMINI_THINKING } },
+//                 }),
+//             });
+//             if (!r.ok) throw Object.assign(new Error(`Gemini ${r.status}: ${await r.text()}`), { status: r.status });
+//             const data = await r.json();
+//             const text = data.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || "").join("");
+//             if (!text?.trim()) throw new Error("Gemini trả về rỗng");
+//             return cleanText(text);
+//         } catch (e) {
+//             if (attempt === 2 || ![429, 503].includes(e.status)) throw e;
+//             await new Promise(res => setTimeout(res, 5000));
+//         }
+//     }
+// }
+// async function writeOneWithGroq(groq, system, user) {
+//     const r = await groq.chat.completions.create({
+//         model: "openai/gpt-oss-120b", temperature: 0.2,
+//         messages: [{ role: "system", content: system }, { role: "user", content: user }],
+//     });
+//     return cleanText(r.choices[0]?.message?.content || "");
+// }
+// const REPORT_MODE = process.env.GEMINI_REPORT_MODE || "batch"; // "batch" | "single"
+// const BATCH_RULES = `# BATCH OUTPUT (overrides the instruction to return only one comment)
+// You will receive several observations, each starting with a line "### <number>".
+// Write one Vietnamese comment for EACH observation, independently: never mix information between observations.
+// Output exactly: a line "### <number>" followed by that observation's comment, for every observation, in the same order. Nothing else.
+// `;
+// function parseBatch(text, n) {
+//     const parts = String(text).split(/^###\s*(\d+)\s*$/m);
+//     const out = new Array(n).fill("");
+//     for (let i = 1; i < parts.length; i += 2) {
+//         const k = Number(parts[i]) - 1;
+//         if (k >= 0 && k < n) out[k] = cleanText(parts[i + 1]);
+//     }
+//     return out;
+// }
+// const textOf = (i) => `${i.evidence} ${i.impact} ${i.nextSteps}`;
+// async function writeSingle(groq, item, userTerms) {
+//     const input = buildInput(item);
+//     const system = withGlossary(REPORT_PROMPT, pickTerms(textOf(item), userTerms));
+//     const user = item.previous
+//         ? `${input}\n\nPrevious version (rewrite it following the feedback and every rule above):\n${item.previous}\nFeedback: ${item.feedback || "none"}`
+//         : input;
+//     try {
+//         return { text: await writeOneWithGemini(system, user), fb: false };
+//     } catch (e) {
+//         console.error("Gemini lỗi, chuyển sang Groq:", e.message);
+//         return { text: await writeOneWithGroq(groq, system, user), fb: true };
+//     }
+// }
+// async function generateTexts(groq, items, userTerms) {
+//     let usedFallback = false;
+//     const texts = new Array(items.length).fill("");
+//     const single = async (idx) => {
+//         const r = await writeSingle(groq, items[idx], userTerms);
+//         texts[idx] = r.text;
+//         if (r.fb) usedFallback = true;
+//     };
+//     const canBatch = REPORT_MODE === "batch" && items.length > 1 && !items.some(i => i.previous);
+//     if (canBatch) {
+//         try {
+//             const terms = pickTerms(items.map(textOf).join(" . "), userTerms);
+//             const system = withGlossary(REPORT_PROMPT, terms, BATCH_RULES);
+//             const user = items.map((it, n) => `### ${n + 1}\n${buildInput(it)}`).join("\n\n") +
+//                 `\n\n(Reply with one "### <number>" block per observation, exactly as described in BATCH OUTPUT.)`;
+//             parseBatch(await writeOneWithGemini(system, user), items.length).forEach((t, n) => { texts[n] = t; });
+//         } catch (e) {
+//             console.error("Batch lỗi, quay về viết từng điểm:", e.message);
+//         }
+//     }
+//     const missing = texts.map((t, n) => (t ? -1 : n)).filter(n => n >= 0);
+//     await mapLimit(missing, 4, single);
+//     return { texts, usedFallback };
+// }
+// ==================== CODE PATCH THAY THẾ ====================
+async function callGemini(payload, useFlex = true) {
+    const body = {
+        ...payload,
+        ...(useFlex ? { service_tier: "flex" } : {}),
+    };
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GOOGLE_GENERATIVE_AI_KEY },
+        signal: AbortSignal.timeout(60000),
+        body: JSON.stringify(body),
     });
-    return cleanText(r.choices[0]?.message?.content || "");
-}
-const REPORT_MODE = process.env.GEMINI_REPORT_MODE || "batch"; // "batch" | "single"
-const BATCH_RULES = `# BATCH OUTPUT (overrides the instruction to return only one comment)
-You will receive several observations, each starting with a line "### <number>".
-Write one Vietnamese comment for EACH observation, independently: never mix information between observations.
-Output exactly: a line "### <number>" followed by that observation's comment, for every observation, in the same order. Nothing else.
-`;
-function parseBatch(text, n) {
-    const parts = String(text).split(/^###\s*(\d+)\s*$/m);
-    const out = new Array(n).fill("");
-    for (let i = 1; i < parts.length; i += 2) {
-        const k = Number(parts[i]) - 1;
-        if (k >= 0 && k < n) out[k] = cleanText(parts[i + 1]);
+    if (!r.ok) {
+        const errorDetail = await r.text();
+        throw Object.assign(new Error(`Gemini ${r.status}: ${errorDetail}`), { status: r.status });
     }
-    return out;
+    const data = await r.json();
+    const text = data.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || "").join("");
+    if (!text?.trim()) throw new Error("Gemini trả về phản hồi rỗng");
+    return text;
+}
+async function callGeminiWithFallback(payload) {
+    try {
+        // 1. Chạy Flex Tier (tiết kiệm 50% chi phí)
+        const text = await callGemini(payload, true);
+        return { text, usedFallback: false };
+    } catch (err) {
+        console.warn("Gemini Flex quá tải hoặc gặp lỗi, tự động fallback sang Standard Tier:", err.message);
+        // 2. Tự động fallback sang Standard Tier (loại bỏ service_tier: flex)
+        const text = await callGemini(payload, false);
+        return { text, usedFallback: true };
+    }
 }
 const textOf = (i) => `${i.evidence} ${i.impact} ${i.nextSteps}`;
-async function writeSingle(groq, item, userTerms) {
-    const input = buildInput(item);
-    const system = withGlossary(REPORT_PROMPT, pickTerms(textOf(item), userTerms));
-    const user = item.previous
-        ? `${input}\n\nPrevious version (rewrite it following the feedback and every rule above):\n${item.previous}\nFeedback: ${item.feedback || "none"}`
-        : input;
-    try {
-        return { text: await writeOneWithGemini(system, user), fb: false };
-    } catch (e) {
-        console.error("Gemini lỗi, chuyển sang Groq:", e.message);
-        return { text: await writeOneWithGroq(groq, system, user), fb: true };
-    }
-}
 async function generateTexts(groq, items, userTerms) {
     let usedFallback = false;
     const texts = new Array(items.length).fill("");
-    const single = async (idx) => {
-        const r = await writeSingle(groq, items[idx], userTerms);
-        texts[idx] = r.text;
-        if (r.fb) usedFallback = true;
-    };
-    const canBatch = REPORT_MODE === "batch" && items.length > 1 && !items.some(i => i.previous);
-    if (canBatch) {
-        try {
-            const terms = pickTerms(items.map(textOf).join(" . "), userTerms);
-            const system = withGlossary(REPORT_PROMPT, terms, BATCH_RULES);
-            const user = items.map((it, n) => `### ${n + 1}\n${buildInput(it)}`).join("\n\n") +
-                `\n\n(Reply with one "### <number>" block per observation, exactly as described in BATCH OUTPUT.)`;
-            parseBatch(await writeOneWithGemini(system, user), items.length).forEach((t, n) => { texts[n] = t; });
-        } catch (e) {
-            console.error("Batch lỗi, quay về viết từng điểm:", e.message);
-        }
+    const terms = pickTerms(items.map(textOf).join(" . "), userTerms);
+    const system = withGlossary(REPORT_PROMPT, terms);
+    // 1. Gộp toàn bộ 5-6 items gửi qua Gemini Structured Output
+    try {
+        const batchInput = items.map((it) => ({
+            id: it.id,
+            observation: buildInput(it),
+            ...(it.previous ? { previous: it.previous, feedback: it.feedback || "none" } : {})
+        }));
+        const userPrompt = `Dưới đây là danh sách ${items.length} quan sát cần viết nhận xét tiếng Việt độc lập cho từng mục. Hãy viết nhận xét tương ứng cho mỗi id:\n\n${JSON.stringify(batchInput, null, 2)}`;
+        const payload = {
+            systemInstruction: { parts: [{ text: system }] },
+            contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+            generationConfig: {
+                thinkingConfig: { thinkingLevel: GEMINI_THINKING },
+                responseMimeType: "application/json",
+                responseSchema: {
+                    type: "OBJECT",
+                    properties: {
+                        results: {
+                            type: "ARRAY",
+                            items: {
+                                type: "OBJECT",
+                                properties: {
+                                    id: { type: "STRING" },
+                                    text: { type: "STRING" }
+                                },
+                                required: ["id", "text"]
+                            }
+                        }
+                    },
+                    required: ["results"]
+                }
+            }
+        };
+        const res = await callGeminiWithFallback(payload);
+        if (res.usedFallback) usedFallback = true;
+        const parsed = JSON.parse(res.text);
+        const resultsMap = new Map((parsed.results || []).map(r => [r.id, cleanText(r.text)]));
+        items.forEach((it, idx) => {
+            if (resultsMap.has(it.id)) {
+                texts[idx] = resultsMap.get(it.id);
+            }
+        });
+    } catch (err) {
+        console.error("Batch Structured Output thất bại, chuyển sang gọi từng item qua Gemini Standard:", err.message);
+        usedFallback = true;
     }
+    // 2. Dự phòng: Xử lý các item còn sót lại (nếu có) bằng Gemini Standard
     const missing = texts.map((t, n) => (t ? -1 : n)).filter(n => n >= 0);
-    await mapLimit(missing, 4, single);
+    if (missing.length > 0) {
+        await mapLimit(missing, 4, async (idx) => {
+            try {
+                const item = items[idx];
+                const input = buildInput(item);
+                const singleSystem = withGlossary(REPORT_PROMPT, pickTerms(textOf(item), userTerms));
+                const user = item.previous
+                    ? `${input}\n\nPrevious version (rewrite it following the feedback and every rule above):\n${item.previous}\nFeedback: ${item.feedback || "none"}`
+                    : input;
+                const payload = {
+                    systemInstruction: { parts: [{ text: singleSystem }] },
+                    contents: [{ role: "user", parts: [{ text: user }] }],
+                    generationConfig: { thinkingConfig: { thinkingLevel: GEMINI_THINKING } }
+                };
+                const singleText = await callGemini(payload, false);
+                texts[idx] = cleanText(singleText);
+            } catch (err) {
+                console.error(`Gemini Standard lỗi tại item ${items[idx].id}:`, err.message);
+            }
+        });
+    }
     return { texts, usedFallback };
 }
 export function registerGaReport(router, groq) {
@@ -227,7 +337,8 @@ export function registerGaReport(router, groq) {
                 console.error("Review error:", e);
                 cards.forEach(c => c.warnings.push("Chưa soát được đoạn này"));
             }
-            if (usedFallback) cards.forEach(c => c.warnings.push("Gemini lỗi, đoạn này do gpt-oss viết"));
+            // if (usedFallback) cards.forEach(c => c.warnings.push("Gemini lỗi, đoạn này do gpt-oss viết"));
+            if (usedFallback) cards.forEach(c => c.warnings.push("Gemini Flex quá tải, hệ thống đã tự động xử lý qua Gemini Standard"));
             res.json({ cards });
         } catch (error) {
             console.error("GA report error:", error);
