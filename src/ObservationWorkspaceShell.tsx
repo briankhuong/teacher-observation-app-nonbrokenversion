@@ -30,7 +30,19 @@ type IndicatorState = BaseIndicatorState & {
   prep?: PrepEntry[];
   adminDone?: AdminDoneEntry[];
 };
-import { Pin, ArrowUpToLine, Download } from 'lucide-react';
+import {
+  Pin,
+  ArrowUpToLine,
+  Download,
+  Save,
+  Sparkles,
+  ClipboardList,
+  FileSpreadsheet,
+  ScanText,
+  StickyNote,
+  Loader2,
+  ArrowLeft,
+} from 'lucide-react';
 import { stitchHandwritingBatches } from "./utils/imageStitcher";
 import { transcribeWithGroq } from "./utils/transcribe";
 import { GlossaryTool, loadGlossary } from "./GlossaryTool";
@@ -1851,29 +1863,47 @@ export const ObservationWorkspaceShell: React.FC<
   return (
     <div className="workspace-root">
       <GlossaryTool />
-      <div className="workspace-top-bar"
+      <style>{`@keyframes ws-spin { to { transform: rotate(360deg); } }`}</style>
+      <div
+        className="workspace-top-bar"
         style={{
           zIndex: 100,
           position: 'sticky',
           top: headerVisible ? 'var(--header-height, 60px)' : '0',
-          backgroundColor: '#1a202c', /* Solid dark background */
+          backgroundColor: '#1a202c',
           borderBottom: '1px solid #334155',
           transition: 'top 0.2s ease-out',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.3)' /* Optional: adds depth */
+          boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
+          alignItems: 'flex-start',
+          gap: 12,
         }}
       >
-        <div className="workspace-top-meta">
-          <div className="workspace-top-line">
-            <button className="btn" onClick={handleBackToDashboard} type="button">
-              ← Back to Dashboard
-            </button>
+        <div
+          className="workspace-top-meta"
+          style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}
+        >
+          <div className="workspace-top-line" style={{ marginBottom: 0 }}>
             <button
-              className="btn"
               type="button"
-              onClick={() => setIsDesktopMode(!isDesktopMode)}
-              style={{ background: isDesktopMode ? "#0ea5e9" : "#64748b", color: 'white' }}
+              onClick={handleBackToDashboard}
+              title="Back to Dashboard"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 5,
+                background: "transparent",
+                border: "none",
+                padding: "2px 0",
+                color: "#94a3b8",
+                fontSize: 12,
+                fontWeight: 500,
+                cursor: "pointer",
+                lineHeight: 1.2,
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.color = "#f8fafc")}
+              onMouseLeave={(e) => (e.currentTarget.style.color = "#94a3b8")}
             >
-              {isDesktopMode ? "💻 PC Mode" : "📱 iPad Mode"}
+              <ArrowLeft size={14} /> Back to Dashboard
             </button>
           </div>
           <div className="workspace-top-line">
@@ -1883,143 +1913,199 @@ export const ObservationWorkspaceShell: React.FC<
             Unit {unit} – Lesson {lesson} • Support type: {supportType}
           </div>
         </div>
-        <div className="workspace-btn-group">
-          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            <div style={{ display: "flex", gap: 6 }}>
-              {/* 🆕 Export JSON button */}
-              <button
-                className="btn"
-                type="button"
-                onClick={handleExportObservation}
-                style={{ background: "transparent", border: "1px solid var(--accent)", color: "var(--accent)", display: "flex", alignItems: "center", gap: 4 }}
-              >
-                <Download size={16} /> Export JSON
-              </button>
-              <button
-                className="btn"
-                type="button"
-                onClick={handleManualSave}
-                disabled={isLocked}
-              >
-                Save
-              </button>
-              <button
-                className="btn"
-                type="button"
-                onClick={handleBatchPolishClick}
-                disabled={isLocked || isAiPolishing}
-                style={{
-                  background: "linear-gradient(135deg, #6366f1, #a855f7)",
-                  border: "none",
-                  color: "white",
-                  marginLeft: 8,
-                  fontWeight: 500
-                }}
-              >
-                {isAiPolishing ? "✨ Polishing..." : "✨ Polish All"}
-              </button>
-              {!isDesktopMode && (
-                <button
-                  className="btn"
-                  type="button"
-                  onClick={handleConvertAllInk}
-                  disabled={isLocked || isBatchOcrRunning || isAiPolishing}
+        <div className="workspace-btn-group" style={{ flexShrink: 0 }}>
+          {(() => {
+            const iconBtn = (disabled = false): React.CSSProperties => ({
+              width: 34,
+              height: 34,
+              minWidth: 34,
+              padding: 0,
+              flexShrink: 0,
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              background: "transparent",
+              border: "none",
+              borderRadius: 6,
+              color: "#94a3b8",
+              opacity: disabled ? 0.4 : 1,
+              cursor: disabled ? "not-allowed" : "pointer",
+              transition: "color 0.15s ease, background-color 0.15s ease",
+            });
+            const hoverIn = (e: React.MouseEvent<HTMLButtonElement>) => {
+              if (e.currentTarget.disabled) return;
+              e.currentTarget.style.color = "#f8fafc";
+              e.currentTarget.style.backgroundColor = "rgba(148, 163, 184, 0.12)";
+            };
+            const hoverOut = (e: React.MouseEvent<HTMLButtonElement>) => {
+              e.currentTarget.style.color = "#94a3b8";
+              e.currentTarget.style.backgroundColor = "transparent";
+            };
+            const spinStyle: React.CSSProperties = { animation: "ws-spin 1s linear infinite" };
+            return (
+              <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                  <button
+                    type="button"
+                    onClick={handleExportObservation}
+                    title="Export JSON"
+                    aria-label="Export JSON"
+                    style={iconBtn()}
+                    onMouseEnter={hoverIn}
+                    onMouseLeave={hoverOut}
+                  >
+                    <Download size={18} strokeWidth={1.8} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleManualSave}
+                    disabled={isLocked}
+                    title="Save"
+                    aria-label="Save"
+                    style={iconBtn(isLocked)}
+                    onMouseEnter={hoverIn}
+                    onMouseLeave={hoverOut}
+                  >
+                    <Save size={18} strokeWidth={1.8} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleBatchPolishClick}
+                    disabled={isLocked || isAiPolishing}
+                    title={isAiPolishing ? "Polishing..." : "Polish All"}
+                    aria-label="Polish All"
+                    style={iconBtn(isLocked || isAiPolishing)}
+                    onMouseEnter={hoverIn}
+                    onMouseLeave={hoverOut}
+                  >
+                    {isAiPolishing
+                      ? <Loader2 size={18} strokeWidth={1.8} style={spinStyle} />
+                      : <Sparkles size={18} strokeWidth={1.8} />}
+                  </button>
+                  {!isDesktopMode && (
+                    <button
+                      type="button"
+                      onClick={handleConvertAllInk}
+                      disabled={isLocked || isBatchOcrRunning || isAiPolishing}
+                      title={isBatchOcrRunning ? (batchOcrProgress || "Converting...") : "Convert All Handwriting"}
+                      aria-label="Convert All Handwriting"
+                      style={iconBtn(isLocked || isBatchOcrRunning || isAiPolishing)}
+                      onMouseEnter={hoverIn}
+                      onMouseLeave={hoverOut}
+                    >
+                      {isBatchOcrRunning
+                        ? <Loader2 size={18} strokeWidth={1.8} style={spinStyle} />
+                        : <ScanText size={18} strokeWidth={1.8} />}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handlePrepareNotes}
+                    disabled={isPreparing}
+                    title={isPreparing ? "Preparing..." : "Prepare notes"}
+                    aria-label="Prepare notes"
+                    style={iconBtn(isPreparing)}
+                    onMouseEnter={hoverIn}
+                    onMouseLeave={hoverOut}
+                  >
+                    {isPreparing
+                      ? <Loader2 size={18} strokeWidth={1.8} style={spinStyle} />
+                      : <ClipboardList size={18} strokeWidth={1.8} />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleAdminPreview}
+                    title="Preview (admin)"
+                    aria-label="Preview (admin)"
+                    style={iconBtn()}
+                    onMouseEnter={hoverIn}
+                    onMouseLeave={hoverOut}
+                  >
+                    <FileSpreadsheet size={18} strokeWidth={1.8} />
+                  </button>
+                  {!isDesktopMode ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowScratchpad(true)}
+                      title="Scratchpad"
+                      aria-label="Scratchpad"
+                      style={iconBtn()}
+                      onMouseEnter={hoverIn}
+                      onMouseLeave={hoverOut}
+                    >
+                      <StickyNote size={18} strokeWidth={1.8} />
+                    </button>
+                  ) : (
+                    <select
+                      className="select"
+                      title="Overall Performance Rating"
+                      aria-label="Overall Performance Rating"
+                      value={indicators[0]?.performance_rating || ""}
+                      disabled={isLocked}
+                      onChange={(e) => {
+                        const val = (e.target.value === "" ? null : e.target.value) as PerformanceRating;
+                        setIndicators(prev => prev.map(ind => ({ ...ind, performance_rating: val })));
+                        isDirtyRef.current = true;
+                      }}
+                      style={{
+                        height: 32,
+                        width: "auto",
+                        minWidth: 110,
+                        maxWidth: 135,
+                        flexShrink: 0,
+                        marginLeft: 6,
+                        padding: "0 24px 0 10px",
+                        fontSize: 12,
+                        fontWeight: 600,
+                        background: "#0f172a",
+                        color: indicators[0]?.performance_rating ? "#f8fafc" : "#cbd5e1",
+                        border: indicators[0]?.performance_rating
+                          ? "1px solid #475569"
+                          : "1px solid rgba(245, 158, 11, 0.65)",
+                        borderRadius: 8,
+                        cursor: isLocked ? "not-allowed" : "pointer",
+                      }}
+                    >
+                      <option value="">Rating *</option>
+                      <option value="Developing">Developing</option>
+                      <option value="Functioning">Functioning</option>
+                      <option value="Thriving">Thriving</option>
+                    </select>
+                  )}
+                </div>
+                <div
                   style={{
-                    background: isBatchOcrRunning
-                      ? "#d97706"
-                      : "linear-gradient(135deg, #f59e0b, #b45309)",
-                    border: "none",
-                    color: "white",
-                    marginLeft: 8,
-                    fontWeight: 500,
-                    minWidth: 100
+                    fontSize: 11,
+                    color: syncError ? "#ef4444" : "var(--text-muted)",
+                    fontWeight: syncError ? "bold" : "normal",
+                    textAlign: "right",
+                    cursor: syncError && syncError.includes("Storage") ? "pointer" : "default",
+                    textDecoration: syncError && syncError.includes("Storage") ? "underline" : "none"
+                  }}
+                  onClick={() => {
+                    if (syncError && syncError.includes("Storage")) {
+                      if (window.confirm("Storage is full. Clear all temporary data to fix this? (Your saved data is safe on the server).")) {
+                        localStorage.clear();
+                        window.location.reload();
+                      }
+                    }
                   }}
                 >
-                  {isBatchOcrRunning ? (
-                    <span>⌛ {batchOcrProgress || "Processing..."}</span>
+                  {syncError ? (
+                    <span>{syncError}</span>
+                  ) : lastSavedAt ? (
+                    saveStatus === "saved" ? (
+                      `Saved ✔ at ${new Date(lastSavedAt).toLocaleTimeString()}`
+                    ) : (
+                      `Saved locally at ${new Date(lastSavedAt).toLocaleTimeString()} (Pending Sync...)`
+                    )
                   ) : (
-                    "📝 Convert All"
+                    "Auto-save enabled"
                   )}
-                </button>
-              )}
-              {/* 
-              <button
-                className="btn"
-                type="button"
-                onClick={handleToggleLock}
-                style={{ fontWeight: 600 }}
-              >
-                {isLocked ? "Reopen as Draft" : "Mark Completed"}
-              </button> */}
-              <button className="btn" type="button" onClick={handlePrepareNotes} disabled={isPreparing}>
-                {isPreparing ? "Preparing..." : "Prepare notes"}
-              </button>
-              <button className="btn" type="button" onClick={handleAdminPreview}>
-                Preview (admin)
-              </button>
-              {!isDesktopMode ? (
-                <>
-                  <button
-                    className="btn"
-                    type="button"
-                    onClick={() => setShowScratchpad(true)}
-                  >
-                    Scratchpad
-                  </button>
-                </>
-              ) : (
-                <div style={{ display: "flex", alignItems: "center", gap: 8, background: "rgba(30, 41, 59, 0.5)", padding: "4px 12px", borderRadius: "8px", border: "1px solid #334155" }}>
-                  <label style={{ fontSize: 11, fontWeight: 700, color: "var(--accent)", whiteSpace: "nowrap" }}>
-                    OVERALL PERFORMANCE {!indicators[0]?.performance_rating && " *"}
-                  </label>
-                  <select
-                    className="select"
-                    value={indicators[0]?.performance_rating || ""}
-                    onChange={(e) => {
-                      const val = (e.target.value === "" ? null : e.target.value) as PerformanceRating;
-                      setIndicators(prev => prev.map(ind => ({ ...ind, performance_rating: val })));
-                    }}
-                    style={{ height: "32px", fontSize: 12, background: "#0f172a", border: "1px solid #475569", color: "white", borderRadius: "6px" }}
-                  >
-                    <option value="">[ Select Rating ]</option>
-                    <option value="Developing">Developing</option>
-                    <option value="Functioning">Functioning</option>
-                    <option value="Thriving">Thriving</option>
-                  </select>
                 </div>
-              )}
-            </div>
-            <div
-              style={{
-                fontSize: 11,
-                color: syncError ? "#ef4444" : "var(--text-muted)",
-                fontWeight: syncError ? "bold" : "normal",
-                textAlign: "right",
-                cursor: syncError && syncError.includes("Storage") ? "pointer" : "default",
-                textDecoration: syncError && syncError.includes("Storage") ? "underline" : "none"
-              }}
-              onClick={() => {
-                if (syncError && syncError.includes("Storage")) {
-                  if (window.confirm("Storage is full. Clear all temporary data to fix this? (Your saved data is safe on the server).")) {
-                    localStorage.clear();
-                    window.location.reload();
-                  }
-                }
-              }}
-            >
-              {syncError ? (
-                <span>{syncError}</span>
-              ) : lastSavedAt ? (
-                saveStatus === "saved" ? (
-                  `Saved ✔ at ${new Date(lastSavedAt).toLocaleTimeString()}`
-                ) : (
-                  `Saved locally at ${new Date(lastSavedAt).toLocaleTimeString()} (Pending Sync...)`
-                )
-              ) : (
-                "Auto-save enabled"
-              )}
-            </div>
-          </div>
+              </div>
+            );
+          })()}
         </div>
       </div>
       <section className="main-layout">
