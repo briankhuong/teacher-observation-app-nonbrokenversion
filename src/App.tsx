@@ -15,7 +15,8 @@ import { INITIAL_INDICATORS } from "./constants"; // 🟢 NEW (Correct)
 // ... existing imports
 import { flattenText } from "./utils/textUtils";
 import PlanningGrid from './pages/Planning/PlanningGrid';
-type Screen = "dashboard" | "workspace" | "teachers" | "schools" | "planning"; // 🟢 Add "planning"
+import RecordingReview, { speechFetch } from "./RecordingReview";
+type Screen = "dashboard" | "workspace" | "teachers" | "schools" | "planning" | "speech"; // 🟢 Add "planning"
 type SupportType = "Training" | "LVA" | "Visit";
 interface NewObservationMeta {
   teacherName: string;
@@ -83,6 +84,11 @@ const App: React.FC = () => {
   const [isOnline, setIsOnline] = useState(navigator.onLine); // 🟢 New state
   const [session, setSession] = useState<any>(null);
   const [isSyncing, setIsSyncing] = useState(false); // 🟢 NEW
+  const [canGrade, setCanGrade] = useState(false);
+  useEffect(() => {
+    if (!session?.user?.id) { setCanGrade(false); return; }
+    speechFetch("access").then(() => setCanGrade(true)).catch(() => setCanGrade(false));
+  }, [session?.user?.id]);
   useEffect(() => {
     // --- Auth Logic ---
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -224,6 +230,13 @@ const App: React.FC = () => {
           </button><button className="btn-ghost" onClick={goToPlanning}>
             Planning
           </button>
+          <button
+            className="btn-ghost"
+            style={{ opacity: canGrade ? 1 : 0.4 }}
+            onClick={() => canGrade ? setScreen("speech") : alert("Tính năng chưa mở cho tài khoản này")}
+          >
+            🎙 Recording
+          </button>
           <button className="btn-ghost" onClick={goToTeachers}>
             Teachers
           </button>
@@ -264,6 +277,11 @@ const App: React.FC = () => {
         {screen === "teachers" && <TeachersScreen />}
         {screen === "schools" && <SchoolsScreen />}
         {screen === "planning" && <PlanningGrid />}
+        {canGrade && (
+          <div style={{ display: screen === "speech" ? "block" : "none" }}>
+            <RecordingReview isActive={screen === "speech"} />
+          </div>
+        )}
       </main>
       {showNewObservationForm && (
         <NewObservationForm

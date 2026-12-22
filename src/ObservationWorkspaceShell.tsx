@@ -445,14 +445,6 @@ export const ObservationWorkspaceShell: React.FC<
   const [toneModalTarget, setToneModalTarget] = useState<{ id: string; index: number } | null>(null);
   const storageKey = `${STORAGE_PREFIX}${observationMeta.id}`;
   const [isCanvasVisible, setIsCanvasVisible] = useState(true);
-  const [isDesktopMode, setIsDesktopMode] = useState(() => window.innerWidth >= 768);
-  useEffect(() => {
-    const handleResize = () => {
-      setIsDesktopMode(window.innerWidth >= 768);
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
   const [textAreaHeight, setTextAreaHeight] = useState(getPersistedTextareaHeight);
   const [isTextareaResizing, setIsTextareaResizing] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -1982,22 +1974,6 @@ export const ObservationWorkspaceShell: React.FC<
                       ? <Loader2 size={18} strokeWidth={1.8} style={spinStyle} />
                       : <Sparkles size={18} strokeWidth={1.8} />}
                   </button>
-                  {!isDesktopMode && (
-                    <button
-                      type="button"
-                      onClick={handleConvertAllInk}
-                      disabled={isLocked || isBatchOcrRunning || isAiPolishing}
-                      title={isBatchOcrRunning ? (batchOcrProgress || "Converting...") : "Convert All Handwriting"}
-                      aria-label="Convert All Handwriting"
-                      style={iconBtn(isLocked || isBatchOcrRunning || isAiPolishing)}
-                      onMouseEnter={hoverIn}
-                      onMouseLeave={hoverOut}
-                    >
-                      {isBatchOcrRunning
-                        ? <Loader2 size={18} strokeWidth={1.8} style={spinStyle} />
-                        : <ScanText size={18} strokeWidth={1.8} />}
-                    </button>
-                  )}
                   <button
                     type="button"
                     onClick={handlePrepareNotes}
@@ -2023,55 +1999,41 @@ export const ObservationWorkspaceShell: React.FC<
                   >
                     <FileSpreadsheet size={18} strokeWidth={1.8} />
                   </button>
-                  {!isDesktopMode ? (
-                    <button
-                      type="button"
-                      onClick={() => setShowScratchpad(true)}
-                      title="Scratchpad"
-                      aria-label="Scratchpad"
-                      style={iconBtn()}
-                      onMouseEnter={hoverIn}
-                      onMouseLeave={hoverOut}
-                    >
-                      <StickyNote size={18} strokeWidth={1.8} />
-                    </button>
-                  ) : (
-                    <select
-                      className="select"
-                      title="Overall Performance Rating"
-                      aria-label="Overall Performance Rating"
-                      value={indicators[0]?.performance_rating || ""}
-                      disabled={isLocked}
-                      onChange={(e) => {
-                        const val = (e.target.value === "" ? null : e.target.value) as PerformanceRating;
-                        setIndicators(prev => prev.map(ind => ({ ...ind, performance_rating: val })));
-                        isDirtyRef.current = true;
-                      }}
-                      style={{
-                        height: 32,
-                        width: "auto",
-                        minWidth: 110,
-                        maxWidth: 135,
-                        flexShrink: 0,
-                        marginLeft: 6,
-                        padding: "0 24px 0 10px",
-                        fontSize: 12,
-                        fontWeight: 600,
-                        background: "#0f172a",
-                        color: indicators[0]?.performance_rating ? "#f8fafc" : "#cbd5e1",
-                        border: indicators[0]?.performance_rating
-                          ? "1px solid #475569"
-                          : "1px solid rgba(245, 158, 11, 0.65)",
-                        borderRadius: 8,
-                        cursor: isLocked ? "not-allowed" : "pointer",
-                      }}
-                    >
-                      <option value="">Rating *</option>
-                      <option value="Developing">Developing</option>
-                      <option value="Functioning">Functioning</option>
-                      <option value="Thriving">Thriving</option>
-                    </select>
-                  )}
+                  <select
+                    className="select"
+                    title="Overall Performance Rating"
+                    aria-label="Overall Performance Rating"
+                    value={indicators[0]?.performance_rating || ""}
+                    disabled={isLocked}
+                    onChange={(e) => {
+                      const val = (e.target.value === "" ? null : e.target.value) as PerformanceRating;
+                      setIndicators(prev => prev.map(ind => ({ ...ind, performance_rating: val })));
+                      isDirtyRef.current = true;
+                    }}
+                    style={{
+                      height: 32,
+                      width: "auto",
+                      minWidth: 110,
+                      maxWidth: 135,
+                      flexShrink: 0,
+                      marginLeft: 6,
+                      padding: "0 24px 0 10px",
+                      fontSize: 12,
+                      fontWeight: 600,
+                      background: "#0f172a",
+                      color: indicators[0]?.performance_rating ? "#f8fafc" : "#cbd5e1",
+                      border: indicators[0]?.performance_rating
+                        ? "1px solid #475569"
+                        : "1px solid rgba(245, 158, 11, 0.65)",
+                      borderRadius: 8,
+                      cursor: isLocked ? "not-allowed" : "pointer",
+                    }}
+                  >
+                    <option value="">Rating *</option>
+                    <option value="Developing">Developing</option>
+                    <option value="Functioning">Functioning</option>
+                    <option value="Thriving">Thriving</option>
+                  </select>
                 </div>
                 <div
                   style={{
@@ -2109,326 +2071,6 @@ export const ObservationWorkspaceShell: React.FC<
         </div>
       </div>
       <section className="main-layout">
-        {!isDesktopMode && (
-          <>
-            {sidebarCollapsed ? (
-              <div className="indicator-collapse-toggle">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSidebarCollapsed(false);
-                    window.dispatchEvent(new Event("resize"));
-                  }}
-                  title="Expand indicators"
-                >
-                  Indicators ▸
-                </button>
-              </div>
-            ) : (
-              <>
-                {/* 1. THE RESIZABLE PANEL */}
-                <div
-                  className="indicator-panel"
-                  style={{
-                    width: sidebarWidth,
-                    flexShrink: 0,
-                    display: "flex",
-                    flexDirection: "column",
-                    transition: isSidebarResizing ? "none" : "width 0.2s ease-out"
-                  }}
-                >
-                  <div className="indicator-panel-header">
-                    <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                      {/* --- PERFORMANCE RATING DROPDOWN --- */}
-                      <div style={{
-                        padding: "10px 14px",
-                        borderBottom: "1px solid #334155",
-                        background: "rgba(15, 23, 42, 0.4)"
-                      }}>
-                        <label style={{
-                          display: "block",
-                          fontSize: 11,
-                          fontWeight: 600,
-                          color: observationStatus === "saved" ? "var(--text-muted)" : "var(--accent)",
-                          marginBottom: 6
-                        }}>
-                          OVERALL PERFORMANCE {!indicators[activeIndex]?.performance_rating && " *"}
-                        </label>
-                        <select
-                          className="select"
-                          value={indicators[0]?.performance_rating || ""}
-                          disabled={observationStatus === "saved"}
-                          onChange={(e) => {
-                            const val = (e.target.value === "" ? null : e.target.value) as PerformanceRating;
-                            setIndicators(prev => prev.map(ind => ({
-                              ...ind,
-                              performance_rating: val
-                            })));
-                            isDirtyRef.current = true;
-                          }}
-                          style={{
-                            width: "100%",
-                            fontSize: 13,
-                            borderColor: !indicators[0]?.performance_rating ? "#f59e0b" : "#334155",
-                            backgroundColor: "#0f172a"
-                          }}
-                        >
-                          <option value="">[ Select Rating ]</option>
-                          <option value="Developing">Developing</option>
-                          <option value="Functioning">Functioning</option>
-                          <option value="Thriving">Thriving</option>
-                        </select>
-                        {!indicators[activeIndex]?.performance_rating && observationStatus !== "saved" && (
-                          <div style={{ fontSize: 10, color: "#f59e0b", marginTop: 4 }}>
-                            ⚠️ Required before sync
-                          </div>
-                        )}
-                      </div>
-                      {/* 🔒 NEW LOCK BUTTON */}
-                      <button
-                        type="button"
-                        className="btn"
-                        onClick={() => setIsResizerLocked(!isResizerLocked)}
-                        title={isResizerLocked ? "Unlock width resizing" : "Lock width resizing (Palm rejection)"}
-                        style={{
-                          padding: "4px 8px",
-                          color: isResizerLocked ? "#f43f5e" : "var(--text-muted)",
-                          background: isResizerLocked ? "rgba(244, 63, 94, 0.1)" : "transparent",
-                          border: isResizerLocked ? "1px solid rgba(244, 63, 94, 0.3)" : "1px solid transparent"
-                        }}
-                      >
-                        {isResizerLocked ? (
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                        ) : (
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn"
-                        onClick={() => {
-                          setSidebarCollapsed(true);
-                          window.dispatchEvent(new Event("resize"));
-                        }}
-                        title="Collapse indicators"
-                      >
-                        ⮜
-                      </button>
-                    </div>
-                  </div>
-                  <div
-                    className="indicator-list"
-                    style={{
-                      flexGrow: 1,
-                      overflowY: 'auto', // 🟢 Allows scrolling
-                      paddingBottom: '40px',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '8px'
-                    }}
-                  >
-                    {indicators.map((ind, idx) => {
-                      if (filterMode === "good" && !ind.good) return null;
-                      if (filterMode === "growth" && !ind.growth) return null;
-                      if (filterMode === "favorites" && !ind.favorite) return null;
-                      const showDescription = sidebarWidth > 380;
-                      const showAdminLabel = sidebarWidth > 300;
-                      const isDescExpanded = expandedDesc[ind.id];
-                      return (
-                        <div
-                          key={ind.id}
-                          data-indicator-id={ind.id}
-                          className={`indicator-row ${idx === activeIndex ? "active" : ""}`}
-                          onClick={() => {
-                            if (canvasDirty) {
-                              handleStrokesChange(activeIndex, indicators[activeIndex].strokes);
-                              setCanvasDirty(false);
-                            }
-                            setActiveIndex(idx);
-                          }}
-                          style={{
-                            display: "flex",
-                            flexDirection: "column",
-                            alignItems: "flex-start",
-                            gap: 8,
-                            padding: "12px 14px"
-                          }}
-                        >
-                          {/* --- TITLE --- */}
-                          <div
-                            className="indicator-title"
-                            style={{
-                              width: "100%",
-                              whiteSpace: "normal",
-                              textAlign: "left",
-                              fontSize: 14,
-                              fontWeight: 700,
-                              lineHeight: 1.3,
-                              color: "#f8fafc"
-                            }}
-                          >
-                            <span style={{ marginRight: 6, opacity: 0.8 }}>{ind.number}</span>
-                            {ind.title}
-                          </div>
-                          {/* --- DESCRIPTION --- */}
-                          {showDescription && (
-                            <div style={{ width: "100%", paddingLeft: 0, marginTop: 2 }}>
-                              <div
-                                style={isDescExpanded ? {
-                                  display: "block",
-                                  whiteSpace: "pre-wrap",
-                                  color: "#cbd5e1",
-                                  fontSize: 12,
-                                  lineHeight: 1.5,
-                                  marginBottom: 4,
-                                  overflow: "visible"
-                                } : {
-                                  display: "-webkit-box",
-                                  WebkitLineClamp: 2,
-                                  WebkitBoxOrient: "vertical",
-                                  overflow: "hidden",
-                                  textOverflow: "ellipsis",
-                                  whiteSpace: "pre-wrap",
-                                  color: "#cbd5e1",
-                                  fontSize: 12,
-                                  lineHeight: 1.5,
-                                  marginBottom: 4
-                                }}
-                              >
-                                {ind.description}
-                              </div>
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  toggleDescription(ind.id);
-                                }}
-                                style={{
-                                  background: "none",
-                                  border: "none",
-                                  padding: "4px 0",
-                                  color: "var(--accent)",
-                                  fontSize: 12,
-                                  fontWeight: 600,
-                                  cursor: "pointer",
-                                  display: "flex",
-                                  alignItems: "center",
-                                  gap: 4
-                                }}
-                              >
-                                {isDescExpanded ? "See less" : "See more"}
-                              </button>
-                            </div>
-                          )}
-                          {/* --- RESTORED ACTIONS (Everything is back) --- */}
-                          <div
-                            className="indicator-actions"
-                            style={{
-                              marginTop: 4,
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "flex-start",
-                              gap: 10,
-                              width: "100%"
-                            }}
-                          >
-                            <div className="indicator-status-dots" onClick={(e) => e.stopPropagation()}>
-                              {ind.strokes && ind.strokes.length > 0 && <span className="indicator-dot indicator-dot-ink" />}
-                              {ind.commentText && ind.commentText.trim().length > 0 && <span className="indicator-dot indicator-dot-comment" />}
-                              {ind.ocrUsed && <span className="indicator-dot indicator-dot-ocr" />}
-                            </div>
-                            {showDescription && (
-                              <button
-                                type="button"
-                                className="btn"
-                                onClick={(e) => { e.stopPropagation(); toggleFavorite(idx); }}
-                              >
-                                {ind.favorite ? "⭐" : "☆"}
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              className={`btn rating-btn rating-good ${ind.good ? "rating-selected" : ""}`}
-                              onClick={(e) => { e.stopPropagation(); toggleGood(idx); }}
-                            >
-                              ✓
-                            </button>
-                            <button
-                              type="button"
-                              className={`btn rating-btn rating-growth ${ind.growth ? "rating-selected" : ""}`}
-                              onClick={(e) => { e.stopPropagation(); toggleGrowth(idx); }}
-                            >
-                              ✕
-                            </button>
-                            {ind.hasPreComment && (
-                              <button
-                                type="button"
-                                className="btn pre-comment-bubble"
-                                onClick={(e) => { e.stopPropagation(); insertPreComment(idx); }}
-                                title="Insert default comment"
-                              >
-                                💬
-                              </button>
-                            )}
-                            <label
-                              onClick={(e) => e.stopPropagation()}
-                              style={{
-                                marginLeft: "auto",
-                                display: "flex", alignItems: "center", gap: 6,
-                                fontSize: 10, color: "var(--text-muted)", cursor: "pointer",
-                                whiteSpace: "nowrap"
-                              }}
-                              title="Include in Admin Report"
-                            >
-                              <input
-                                type="checkbox"
-                                checked={!!ind.includeInTrainerSummary}
-                                onChange={() => toggleIncludeInTrainerSummary(idx)}
-                                style={{ width: 14, height: 14, accentColor: "var(--accent)" }}
-                              />
-                              {showAdminLabel && <span>Admin report</span>}
-                            </label>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-                {/* 2. THE VISIBLE RESIZE HANDLE (Updated visual state) */}
-                <div
-                  className="sidebar-resize-handle"
-                  onMouseDown={startSidebarResize}
-                  onTouchStart={startSidebarResize}
-                  style={{
-                    width: 12,
-                    cursor: isResizerLocked ? "not-allowed" : "col-resize",
-                    background: "transparent",
-                    flexShrink: 0,
-                    zIndex: 10,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    borderLeft: isSidebarResizing
-                      ? "2px solid var(--accent)"
-                      : (isResizerLocked ? "1px dashed rgba(71, 85, 105, 0.5)" : "1px solid #334155"),
-                    transition: "border-color 0.2s"
-                  }}
-                  onMouseEnter={(e) => !isResizerLocked && (e.currentTarget.style.borderLeft = "2px solid var(--accent)")}
-                  onMouseLeave={(e) => !isSidebarResizing && !isResizerLocked && (e.currentTarget.style.borderLeft = "1px solid #334155")}
-                >
-                  {/* Optional Grip Icon - Hide if locked to visually indicate "disabled" */}
-                  {!isResizerLocked && (
-                    <div style={{
-                      width: 4, height: 20,
-                      borderRadius: 2,
-                      background: isSidebarResizing ? "var(--accent)" : "#475569"
-                    }} />
-                  )}
-                </div>
-              </>
-            )}
-          </>
-        )}
         <div className="workspace-container">
           {showAdminPreview && adminPreview ? (
             <div className="export-preview-panel admin-preview">
@@ -2590,678 +2232,158 @@ export const ObservationWorkspaceShell: React.FC<
               </div>
             </div>
           ) : (
-            <>
-              {isDesktopMode ? (
-                <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-                  <div className="pc-scroll-feed" style={{ overflowY: 'auto', padding: '20px', height: '100%' }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-                      {/* Left side: List of indicators currently needing review (clickable, no trailing commas) */}
-                      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                        {indicators.filter(ind => ind.aiPendingReview).length > 0 && (
-                          <>
-                            <span style={{ fontSize: 12, color: "#a78bfa", fontWeight: 600, whiteSpace: "nowrap" }}>
-                              ✨ Polished:
-                            </span>
-                            {indicators
-                              .filter(ind => ind.aiPendingReview)
-                              .map((item, idx) => (
-                                <React.Fragment key={item.id}>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      const globalIndex = indicators.findIndex(ind => ind.id === item.id);
-                                      if (globalIndex === -1) return;
-                                      scrollToIndicatorRef.current = item.id;
-                                      setActiveIndex(globalIndex);
-                                      setOpenRowIds(prev => {
-                                        const next = new Set(prev);
-                                        next.add(item.id);
-                                        return next;
-                                      });
-                                      setActiveRowId(item.id);
-                                    }}
-                                    style={{
-                                      background: "rgba(167, 139, 250, 0.15)",
-                                      border: "1px solid rgba(167, 139, 250, 0.4)",
-                                      color: "#c4b5fd",
-                                      borderRadius: "4px",
-                                      padding: "2px 8px",
-                                      fontSize: 12,
-                                      cursor: "pointer",
-                                      fontWeight: 500,
-                                    }}
-                                  >
-                                    {item.number}
-                                  </button>
-                                  {idx < indicators.filter(ind => ind.aiPendingReview).length - 1 && ' '}
-                                </React.Fragment>
-                              ))}
-                          </>
-                        )}
-                      </div>
-                      {/* Right side: Action buttons */}
-                      <div style={{ display: "flex", gap: 8 }}>
-                        {indicators.filter(ind => ind.aiPendingReview).length > 2 && (
-                          <>
-                            <button
-                              type="button"
-                              className="btn"
-                              onClick={() => {
-                                setIndicators(prev => prev.map(ind =>
-                                  ind.aiPendingReview ? { ...ind, aiPendingReview: false, originalCommentText: null } : ind
-                                ));
-                              }}
-                              style={{
-                                background: "rgba(34, 197, 94, 0.1)",
-                                border: "1px solid rgba(34, 197, 94, 0.4)",
-                                color: "#4ade80",
-                                fontSize: 12,
-                                padding: "4px 12px"
-                              }}
-                            >
-                              ✅ Approve All
-                            </button>
-                            <button
-                              type="button"
-                              className="btn"
-                              onClick={() => {
-                                setIndicators(prev => prev.map(ind => {
-                                  if (!ind.aiPendingReview) return ind;
-                                  if (ind.originalCommentText != null) {
-                                    return {
-                                      ...ind,
-                                      commentText: ind.originalCommentText,
-                                      aiPendingReview: false,
-                                      originalCommentText: null
-                                    };
-                                  }
-                                  return { ...ind, aiPendingReview: false };
-                                }));
-                              }}
-                              style={{
-                                background: "rgba(239, 68, 68, 0.1)",
-                                border: "1px solid rgba(239, 68, 68, 0.4)",
-                                color: "#f87171",
-                                fontSize: 12,
-                                padding: "4px 12px"
-                              }}
-                            >
-                              ↩️ Reject All
-                            </button>
-                          </>
-                        )}
+            <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+              <div className="pc-scroll-feed" style={{ overflowY: 'auto', padding: '20px', height: '100%' }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+                  {/* Left side: List of indicators currently needing review (clickable, no trailing commas) */}
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                    {indicators.filter(ind => ind.aiPendingReview).length > 0 && (
+                      <>
+                        <span style={{ fontSize: 12, color: "#a78bfa", fontWeight: 600, whiteSpace: "nowrap" }}>
+                          ✨ Polished:
+                        </span>
+                        {indicators
+                          .filter(ind => ind.aiPendingReview)
+                          .map((item, idx) => (
+                            <React.Fragment key={item.id}>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const globalIndex = indicators.findIndex(ind => ind.id === item.id);
+                                  if (globalIndex === -1) return;
+                                  scrollToIndicatorRef.current = item.id;
+                                  setActiveIndex(globalIndex);
+                                  setOpenRowIds(prev => {
+                                    const next = new Set(prev);
+                                    next.add(item.id);
+                                    return next;
+                                  });
+                                  setActiveRowId(item.id);
+                                }}
+                                style={{
+                                  background: "rgba(167, 139, 250, 0.15)",
+                                  border: "1px solid rgba(167, 139, 250, 0.4)",
+                                  color: "#c4b5fd",
+                                  borderRadius: "4px",
+                                  padding: "2px 8px",
+                                  fontSize: 12,
+                                  cursor: "pointer",
+                                  fontWeight: 500,
+                                }}
+                              >
+                                {item.number}
+                              </button>
+                              {idx < indicators.filter(ind => ind.aiPendingReview).length - 1 && ' '}
+                            </React.Fragment>
+                          ))}
+                      </>
+                    )}
+                  </div>
+                  {/* Right side: Action buttons */}
+                  <div style={{ display: "flex", gap: 8 }}>
+                    {indicators.filter(ind => ind.aiPendingReview).length > 2 && (
+                      <>
                         <button
                           type="button"
                           className="btn"
-                          onClick={handleToggleAll}
-                          style={{ background: "rgba(30, 41, 59, 0.5)", border: "1px solid #334155", color: "#94a3b8", fontSize: 12 }}
+                          onClick={() => {
+                            setIndicators(prev => prev.map(ind =>
+                              ind.aiPendingReview ? { ...ind, aiPendingReview: false, originalCommentText: null } : ind
+                            ));
+                          }}
+                          style={{
+                            background: "rgba(34, 197, 94, 0.1)",
+                            border: "1px solid rgba(34, 197, 94, 0.4)",
+                            color: "#4ade80",
+                            fontSize: 12,
+                            padding: "4px 12px"
+                          }}
                         >
-                          {openRowIds.size === indicators.length ? "▲ Collapse All Rows" : "▼ Expand All Rows"}
+                          ✅ Approve All
                         </button>
-                      </div>
-                    </div>
-                    <SortableContext items={indicators.map(i => i.id)} strategy={verticalListSortingStrategy}>
-                      {indicators
-                        .slice()
-                        .sort((a, b) => ((a as any).sortOrder || 0) - ((b as any).sortOrder || 0))
-                        .map((ind, sortedIdx) => {
-                          const globalIndex = indicators.findIndex(x => x.id === ind.id);
-                          if (filterMode === "good" && !ind.good) return null;
-                          if (filterMode === "growth" && !ind.growth) return null;
-                          if (filterMode === "favorites" && !ind.favorite) return null;
-                          return (
-                            <IndicatorRow
-                              key={ind.id}
-                              ind={ind}
-                              idx={globalIndex}
-                              activeRowId={activeRowId}
-                              openRowIds={openRowIds}
-                              pinnedRowIds={pinnedRowIds}
-                              activeIndex={activeIndex}
-                              isAiPolishing={isAiPolishing}
-                              isRecording={isRecording}
-                              isTranscribing={isTranscribing}
-                              setActiveIndex={setActiveIndex}
-                              handleRowToggle={handleRowToggle}
-                              setActiveRowId={setActiveRowId}
-                              togglePin={togglePin}
-                              insertPreComment={insertPreComment}
-                              toggleGood={toggleGood}
-                              toggleGrowth={toggleGrowth}
-                              toggleIncludeInTrainerSummary={toggleIncludeInTrainerSummary}
-                              toggleIncludeInTeacherPrep={toggleIncludeInTeacherPrep}
-                              handlePolishWithAi={handlePolishWithAi}
-                              startRecording={startRecording}
-                              stopRecording={stopRecording}
-                              handleCommentChange={handleCommentChange}
-                              handleSendToTop={handleSendToTop}
-                              updateIndicator={updateIndicator}
-                              toneSuggestion={toneSuggestions[ind.id]}
-                              onOpenToneSuggestion={(id, i) => setToneModalTarget({ id, index: i })}
-                            />
-                          );
-                        })}
-                    </SortableContext>
-                  </div>
-                </DndContext>
-              ) : (
-                <div className="canvas-card">
-                  <>
-                    <div className="canvas-header">
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                         <button
                           type="button"
-                          className="btn btn-ghost canvas-collapse-btn"
-                          onClick={() => setIsCanvasVisible(v => !v)}
-                          title={isCanvasVisible ? "Collapse canvas and tools" : "Expand canvas and tools"}
+                          className="btn"
+                          onClick={() => {
+                            setIndicators(prev => prev.map(ind => {
+                              if (!ind.aiPendingReview) return ind;
+                              if (ind.originalCommentText != null) {
+                                return {
+                                  ...ind,
+                                  commentText: ind.originalCommentText,
+                                  aiPendingReview: false,
+                                  originalCommentText: null
+                                };
+                              }
+                              return { ...ind, aiPendingReview: false };
+                            }));
+                          }}
                           style={{
-                            width: 24,
-                            height: 24,
-                            padding: 0,
-                            flexShrink: 0,
-                            transform: isCanvasVisible ? "rotate(0deg)" : "rotate(180deg)",
-                            transition: "transform 0.2s ease",
+                            background: "rgba(239, 68, 68, 0.1)",
+                            border: "1px solid rgba(239, 68, 68, 0.4)",
+                            color: "#f87171",
                             fontSize: 12,
-                            lineHeight: 1,
-                            border: '1px solid var(--accent)',
-                            color: 'var(--accent)',
-                            background: 'transparent'
+                            padding: "4px 12px"
                           }}
                         >
-                          {isCanvasVisible ? "▼" : "▲"}
+                          ↩️ Reject All
                         </button>
-                        <div>
-                          <div className="canvas-indicator-title">
-                            {active.number} — {active.title}
-                          </div>
-                          <div
-                            className={
-                              expandedDesc[active.id]
-                                ? "canvas-indicator-desc expanded"
-                                : "canvas-indicator-desc collapsed"
-                            }
-                          >
-                            {active.description}
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => toggleDescription(active.id)}
-                            style={{
-                              background: "none",
-                              border: "none",
-                              padding: "4px 0",
-                              color: "var(--accent)",
-                              fontSize: 12,
-                              fontWeight: 600,
-                              cursor: "pointer",
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 4
-                            }}
-                          >
-                            {expandedDesc[active.id] ? (
-                              <>
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                                  <path d="M18 15l-6-6-6 6" />
-                                </svg>
-                                See less
-                              </>
-                            ) : (
-                              <>
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                                  <path d="M6 9l6 6 6-6" />
-                                </svg>
-                                See more
-                              </>
-                            )}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                    {/* 🟢 MODIFIED: Strict Alignment using Flexbox and Box-Sizing */}
-                    {sidebarCollapsed && (
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "flex-start",
-                          gap: 12,
-                          marginBottom: 10,
-                          marginTop: 4,
-                          height: "32px",
-                        }}
-                      >
-                        {/* 1. The Dropdown Group */}
-                        <div style={{ display: "flex", alignItems: "center", height: "100%" }}>
-                          <label
-                            className="quick-jump-label"
-                            style={{
-                              margin: "0 8px 0 0",
-                              whiteSpace: 'nowrap',
-                              fontSize: 13,
-                              color: "var(--text-muted)",
-                              lineHeight: 1
-                            }}
-                          >
-                            Jump to:
-                          </label>
-                          <select
-                            value={activeIndex}
-                            onChange={(e) => setActiveIndex(Number(e.target.value))}
-                            style={{
-                              height: "32px",
-                              minWidth: "220px",
-                              maxWidth: "300px",
-                              boxSizing: "border-box",
-                              margin: 0,
-                              padding: "0 24px 0 8px",
-                              background: "#0f172a",
-                              color: "#e2e8f0",
-                              border: "1px solid #334155",
-                              borderRadius: "6px",
-                              fontSize: "13px",
-                              outline: "none",
-                              cursor: "pointer"
-                            }}
-                          >
-                            {indicators.map((i, idx) => (
-                              <option key={i.id} value={idx}>
-                                {i.number} — {i.title}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                        {/* 2. The Action Buttons Group */}
-                        <div style={{ display: "flex", alignItems: "center", gap: 8, height: "100%" }}>
-                          {/* Good Button */}
-                          <button
-                            type="button"
-                            onClick={() => toggleGood(activeIndex)}
-                            title="Mark as Good"
-                            style={{
-                              appearance: "none",
-                              margin: 0,
-                              padding: 0,
-                              height: "32px",
-                              width: "32px",
-                              minWidth: "32px",
-                              boxSizing: "border-box",
-                              borderRadius: "50%",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              border: active.good ? "1px solid transparent" : "1px solid #334155",
-                              background: active.good ? "var(--color-good, #22c55e)" : "transparent",
-                              color: active.good ? "#fff" : "#94a3b8",
-                              cursor: "pointer",
-                              fontSize: "14px",
-                              transition: "all 0.1s"
-                            }}
-                          >
-                            ✓
-                          </button>
-                          {/* Growth Button */}
-                          <button
-                            type="button"
-                            onClick={() => toggleGrowth(activeIndex)}
-                            title="Mark as Growth"
-                            style={{
-                              appearance: "none",
-                              margin: 0,
-                              padding: 0,
-                              height: "32px",
-                              width: "32px",
-                              minWidth: "32px",
-                              boxSizing: "border-box",
-                              borderRadius: "50%",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              border: active.growth ? "1px solid transparent" : "1px solid #334155",
-                              background: active.growth ? "var(--color-growth, #ef4444)" : "transparent",
-                              color: active.growth ? "#fff" : "#94a3b8",
-                              cursor: "pointer",
-                              fontSize: "14px",
-                              transition: "all 0.1s"
-                            }}
-                          >
-                            ✕
-                          </button>
-                          {/* Pre-comment Button */}
-                          {active.hasPreComment && (
-                            <button
-                              type="button"
-                              onClick={() => insertPreComment(activeIndex)}
-                              title="Insert default comment"
-                              style={{
-                                appearance: "none",
-                                margin: 0,
-                                padding: 0,
-                                height: "32px",
-                                width: "32px",
-                                minWidth: "32px",
-                                boxSizing: "border-box",
-                                borderRadius: "50%",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                background: "transparent",
-                                border: "1px solid #475569",
-                                color: "#94a3b8",
-                                cursor: "pointer",
-                                transition: "all 0.2s"
-                              }}
-                              onMouseEnter={(e) => {
-                                e.currentTarget.style.borderColor = "#60a5fa";
-                                e.currentTarget.style.color = "#60a5fa";
-                              }}
-                              onMouseLeave={(e) => {
-                                e.currentTarget.style.borderColor = "#475569";
-                                e.currentTarget.style.color = "#94a3b8";
-                              }}
-                            >
-                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-                                <circle cx="8" cy="11" r="0.5" fill="currentColor" stroke="none"></circle>
-                                <circle cx="12" cy="11" r="0.5" fill="currentColor" stroke="none"></circle>
-                                <circle cx="16" cy="11" r="0.5" fill="currentColor" stroke="none"></circle>
-                              </svg>
-                            </button>
-                          )}
-                          {/* Admin Checkbox */}
-                          <label
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 6,
-                              fontSize: 11,
-                              color: "var(--text-muted)",
-                              cursor: "pointer",
-                              whiteSpace: "nowrap",
-                              marginLeft: 6,
-                              height: "32px",
-                              margin: 0,
-                              userSelect: "none"
-                            }}
-                            title="Include in Admin Report"
-                          >
-                            <input
-                              type="checkbox"
-                              checked={!!active.includeInTrainerSummary}
-                              onChange={() => toggleIncludeInTrainerSummary(activeIndex)}
-                              style={{
-                                width: 14,
-                                height: 14,
-                                margin: 0,
-                                accentColor: "var(--accent)",
-                                cursor: "pointer"
-                              }}
-                            />
-                            <span>Admin</span>
-                          </label>
-                        </div>
-                      </div>
+                      </>
                     )}
-                    <div
-                      className={`canvas-resizable-wrapper ${isCanvasVisible ? '' : 'collapsed'}`}
-                      ref={canvasWrapperRef}
-                      style={{
-                        height: isCanvasVisible ? `${canvasHeight}px` : '0px',
-                        transition: 'height 0.2s ease-out',
-                        overflow: 'hidden'
-                      }}
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={handleToggleAll}
+                      style={{ background: "rgba(30, 41, 59, 0.5)", border: "1px solid #334155", color: "#94a3b8", fontSize: 12 }}
                     >
-                      <CanvasPad
-                        key={active.id}
-                        strokes={active.strokes}
-                        onChange={(s) => handleStrokesChange(activeIndex, s)}
-                        readOnly={isLocked || !isCanvasVisible}
-                        isResizeLocked={isCanvasLocked}
-                        onToggleResizeLock={() => setIsCanvasLocked(!isCanvasLocked)}
-                      />
-                    </div>
-                    {isCanvasVisible && (
-                      <div
-                        className="canvas-resize-handle"
-                        onMouseDown={startCanvasResize}
-                        onTouchStart={startCanvasResize}
-                        style={{
-                          cursor: isCanvasLocked ? "default" : "row-resize",
-                          opacity: isCanvasLocked ? 0.2 : 1,
-                          pointerEvents: isCanvasLocked ? "none" : "auto"
-                        }}
-                      />
-                    )}
-                    {/* 🔤 Manual OCR button / AI Polish */}
-                    <div
-                      style={{
-                        marginTop: 8,
-                        marginBottom: 8,
-                        display: "flex",
-                        justifyContent: "space-between",
-                        gap: 8,
-                      }}
-                    >
-                      <div
-                        style={{
-                          display: "flex",
-                          flexDirection: "column",
-                          gap: 4,
-                          marginTop: 6,
-                        }}
-                      >
-                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                          <button
-                            type="button"
-                            className={`btn ${isRecording ? 'pulse-red' : ''}`}
-                            onClick={() => isRecording ? stopRecording('indicator') : startRecording()}
-                            disabled={isTranscribing || isAiPolishing}
-                            style={{
-                              background: isRecording ? "#ef4444" : "var(--bg-card)",
-                              color: isRecording ? "white" : "var(--accent)",
-                              border: "1px solid var(--accent)",
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 6
-                            }}
-                          >
-                            {isTranscribing ? "⌛..." : isRecording ? "🛑 Stop" : "🎤 Rec"}
-                          </button>
-                          <button
-                            type="button"
-                            className="btn"
-                            onClick={handleConvertHandwritingToText}
-                            disabled={
-                              isOcrRunning ||
-                              !active.strokes ||
-                              !active.strokes.some(s => s.points && s.points.length > 0)
-                            }
-                          >
-                            {isOcrRunning ? "Converting…" : "Convert handwriting to text (OCR)"}
-                          </button>
-                          {/* ✨ NEW: AI Polish Button */}
-                          <button
-                            type="button"
-                            className="btn"
-                            onClick={() => handlePolishWithAi(activeIndex)}
-                            disabled={isAiPolishing || active.commentText.trim().length < 5}
-                            title="Polish grammar and tone with Gemini AI"
-                            style={{ marginLeft: 8 }}
-                          >
-                            {isAiPolishing ? "✨ Polishing..." : "✨ AI Polish"}
-                          </button>
-                          {/* 🆕 "i" icon: shows once a gentler/less-leading version is ready */}
-                          {toneSuggestions[active.id]?.changed && (
-                            <button
-                              type="button"
-                              onClick={() => setToneModalTarget({ id: active.id, index: activeIndex })}
-                              title="A gentler/less-leading version is available for review"
-                              style={{
-                                width: 22, height: 22, minWidth: 22, borderRadius: "50%",
-                                border: "1px solid #38bdf8", background: "rgba(56, 189, 248, 0.15)",
-                                color: "#38bdf8", fontSize: 12, fontWeight: 700, fontStyle: "italic",
-                                display: "flex", alignItems: "center", justifyContent: "center",
-                                cursor: "pointer", marginLeft: 4, padding: 0
-                              }}
-                            >
-                              i
-                            </button>
-                          )}
-                          {active.ocrPendingReview && (
-                            <span className="ocr-pill ocr-pill-pending">Needs review</span>
-                          )}
-                          {typeof active.ocrLastConfidence === "number" &&
-                            active.ocrLastConfidence < 0.8 && (
-                              <span className="ocr-pill ocr-pill-low">
-                                Low-confidence OCR
-                              </span>
-                            )}
-                        </div>
-                        {ocrError && <div className="ocr-error">{ocrError}</div>}
-                      </div>
-                      {active.ocrUsed && (
-                        <div
-                          style={{
-                            fontSize: 11,
-                            color: "var(--text-muted)",
-                            alignSelf: "center",
-                            textAlign: "right",
-                          }}
-                        >
-                          OCR triggered on this indicator
-                        </div>
-                      )}
-                    </div>
-                    {/* 📝 Textarea and Handle */}
-                    <div
-                      style={{
-                        marginTop: 10,
-                        position: "relative",
-                        zIndex: 10,
-                        display: "flex",
-                        flexDirection: "column",
-                        flexGrow: 1
-                      }}
-                    >
-                      {/* 🟢 NEW: Track Changes (Diff) View for iPad Mode */}
-                      {active.aiPendingReview && active.originalCommentText !== null && active.originalCommentText !== undefined && (
-                        <div style={{
-                          padding: "12px",
-                          background: "#020617",
-                          border: "1px solid rgba(168, 85, 247, 0.5)",
-                          borderRadius: "10px",
-                          fontSize: "13px",
-                          marginBottom: "8px",
-                          whiteSpace: "pre-wrap",
-                          lineHeight: "1.5",
-                          color: "#e2e8f0"
-                        }}>
-                          <div style={{ fontSize: "10px", fontWeight: "bold", textTransform: "uppercase", marginBottom: "6px", color: "#c084fc" }}>Track Changes (AI Edits):</div>
-                          {getDiff((active as IndicatorState & { originalCommentText?: string }).originalCommentText, active.commentText).map((part, index) => {
-                            if (part.type === 'add') {
-                              return <span key={index} style={{ background: 'rgba(34, 197, 94, 0.2)', color: '#4ade80', fontWeight: 600, padding: '0 2px', borderRadius: '2px' }}>{part.value}</span>;
-                            } else if (part.type === 'remove') {
-                              return <span key={index} style={{ background: 'rgba(239, 68, 68, 0.2)', color: '#f87171', textDecoration: 'line-through', padding: '0 2px', borderRadius: '2px' }}>{part.value}</span>;
-                            }
-                            return <span key={index}>{part.value}</span>;
-                          })}
-                        </div>
-                      )}
-                      <div
-                        style={{
-                          fontSize: 12,
-                          marginBottom: 4,
-                          color: active.aiPendingReview
-                            ? "#c084fc"
-                            : active.ocrPendingReview
-                              ? "#facc15"
-                              : "var(--text-muted)",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 8,
-                          justifyContent: "space-between",
-                        }}
-                      >
-                        {active.aiPendingReview ? (
-                          <>
-                            <span>✨ AI polished this text. Please review.</span>
-                            <div style={{ display: "flex", gap: "6px" }}>
-                              <button
-                                type="button"
-                                className="btn"
-                                style={{ padding: "2px 8px", fontSize: 11, background: "rgba(239, 68, 68, 0.1)", color: "#ef4444", border: "1px solid rgba(239, 68, 68, 0.4)" }}
-                                onClick={() => updateIndicator(activeIndex, {
-                                  commentText: active.originalCommentText || active.commentText,
-                                  aiPendingReview: false,
-                                  originalCommentText: null
-                                })}
-                              >
-                                ↩️ Revert
-                              </button>
-                              <button
-                                type="button"
-                                className="btn"
-                                style={{ padding: "2px 8px", fontSize: 11 }}
-                                onClick={() => updateIndicator(activeIndex, {
-                                  aiPendingReview: false,
-                                  originalCommentText: null
-                                })}
-                              >
-                                ✅ Accept
-                              </button>
-                            </div>
-                          </>
-                        ) : active.ocrPendingReview ? (
-                          <>
-                            <span>OCR text added – please review.</span>
-                            <button
-                              type="button"
-                              className="btn"
-                              style={{ padding: "2px 8px", fontSize: 11 }}
-                              onClick={handleMarkOcrReviewed}
-                            >
-                              ✅ Mark as reviewed
-                            </button>
-                          </>
-                        ) : (
-                          "Comments for this indicator"
-                        )}
-                      </div>
-                      <textarea
-                        ref={textareaRef}
-                        value={active.commentText}
-                        onChange={(e) => handleCommentChange(activeIndex, e.target.value)}
-                        rows={5}
-                        readOnly={isLocked}
-                        style={{
-                          width: "100%",
-                          height: `${textAreaHeight}px`,
-                          minHeight: `${MIN_TEXTAREA_HEIGHT}px`,
-                          resize: "none",
-                          borderRadius: 10,
-                          border: active.ocrPendingReview
-                            ? "1px solid rgba(250, 204, 21, 0.9)"
-                            : "1px solid rgba(51,65,85,0.9)",
-                          background: active.ocrPendingReview ? "#3b3a1a" : "#020617",
-                          boxShadow: active.ocrPendingReview
-                            ? "0 0 0 1px rgba(250, 204, 21, 0.4)"
-                            : "none",
-                          color: "var(--text)",
-                          padding: 8,
-                          fontSize: 13,
-                          flexGrow: 1,
-                        }}
-                      />
-                      <div
-                        className="textarea-resize-handle"
-                        onMouseDown={startTextareaResize}
-                        onTouchStart={startTextareaResize}
-                      />
-                    </div>
-                  </>
+                      {openRowIds.size === indicators.length ? "▲ Collapse All Rows" : "▼ Expand All Rows"}
+                    </button>
+                  </div>
                 </div>
-              )}
-            </>
+                <SortableContext items={indicators.map(i => i.id)} strategy={verticalListSortingStrategy}>
+                  {indicators
+                    .slice()
+                    .sort((a, b) => ((a as any).sortOrder || 0) - ((b as any).sortOrder || 0))
+                    .map((ind, sortedIdx) => {
+                      const globalIndex = indicators.findIndex(x => x.id === ind.id);
+                      if (filterMode === "good" && !ind.good) return null;
+                      if (filterMode === "growth" && !ind.growth) return null;
+                      if (filterMode === "favorites" && !ind.favorite) return null;
+                      return (
+                        <IndicatorRow
+                          key={ind.id}
+                          ind={ind}
+                          idx={globalIndex}
+                          activeRowId={activeRowId}
+                          openRowIds={openRowIds}
+                          pinnedRowIds={pinnedRowIds}
+                          activeIndex={activeIndex}
+                          isAiPolishing={isAiPolishing}
+                          isRecording={isRecording}
+                          isTranscribing={isTranscribing}
+                          setActiveIndex={setActiveIndex}
+                          handleRowToggle={handleRowToggle}
+                          setActiveRowId={setActiveRowId}
+                          togglePin={togglePin}
+                          insertPreComment={insertPreComment}
+                          toggleGood={toggleGood}
+                          toggleGrowth={toggleGrowth}
+                          toggleIncludeInTrainerSummary={toggleIncludeInTrainerSummary}
+                          toggleIncludeInTeacherPrep={toggleIncludeInTeacherPrep}
+                          handlePolishWithAi={handlePolishWithAi}
+                          startRecording={startRecording}
+                          stopRecording={stopRecording}
+                          handleCommentChange={handleCommentChange}
+                          handleSendToTop={handleSendToTop}
+                          updateIndicator={updateIndicator}
+                          toneSuggestion={toneSuggestions[ind.id]}
+                          onOpenToneSuggestion={(id, i) => setToneModalTarget({ id, index: i })}
+                        />
+                      );
+                    })}
+                </SortableContext>
+              </div>
+            </DndContext>
           )}
         </div>
       </section>

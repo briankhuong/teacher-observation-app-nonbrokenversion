@@ -32,6 +32,7 @@
     "groq-sdk": "^0.37.0",
     "idb-keyval": "^6.2.2",
     "lucide-react": "^0.563.0",
+    "microsoft-cognitiveservices-speech-sdk": "^1.53.0",
     "multer": "^2.0.2",
     "node-fetch": "^3.3.2",
     "pdfmake": "^0.2.20",

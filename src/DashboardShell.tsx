@@ -1359,11 +1359,12 @@ export const DashboardShell: React.FC<DashboardProps> = ({
   const fetchSchoolEmails = async (schoolName: string, campus: string) => {
     const { data } = await supabase
       .from("schools")
-      .select("admin_email, am_email")
+      .select("admin_name, admin_email, am_email") // Đổi 'admin_name' nếu cột trên Supabase khác tên
       .eq("school_name", schoolName)
       .eq("campus_name", campus)
       .limit(1);
     return {
+      adminName: data?.[0]?.admin_name || "",
       adminEmail: data?.[0]?.admin_email || "",
       amEmail: data?.[0]?.am_email || ""
     };
@@ -2528,7 +2529,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
   };
   const handleAdminUpdateEmail = async (obs: DashboardObservationRow) => {
     // 1. Fetch Admin Email
-    const { adminEmail, amEmail } = await fetchSchoolEmails(obs.schoolName, obs.campus);
+    const { adminName, adminEmail, amEmail } = await fetchSchoolEmails(obs.schoolName, obs.campus);
     // 2. Identify the Target Month (YYYY-MM) from the clicked observation
     // obs.date is expected to be "YYYY-MM-DD"
     const targetMonthPrefix = obs.isoDate ? obs.isoDate.slice(0, 7) : ""; // "2025-12"
@@ -2550,7 +2551,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
     if (isBulk) {
       // BULK MODE
       html = buildAdminUpdateBulkHtml({
-        adminName: "School Admin",
+        adminName,
         schoolName: obs.schoolName,
         reportMonth: monthLabel,
         trainerName: trainerName, // 🟢 UPDATED
@@ -2567,7 +2568,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
     } else {
       // SINGLE MODE (Legacy)
       html = buildAdminUpdateHtml({
-        adminName: "School Admin",
+        adminName,
         schoolName: obs.schoolName,
         campus: obs.campus,
         trainerName: trainerName, // 🟢 UPDATED
@@ -2634,11 +2635,13 @@ export const DashboardShell: React.FC<DashboardProps> = ({
     }
     const selectedObs = observations.filter(o => bulkSelectedIds.has(o.id));
     // Collect unique admin emails (per campus) and unique AM emails
+    const adminNameSet = new Set<string>();
     const adminEmailSet = new Set<string>();
     const amEmailSet = new Set<string>();
     const teachersForTable: TeacherEntry[] = [];
     for (const obs of selectedObs) {
-      const { adminEmail, amEmail } = await fetchSchoolEmails(obs.schoolName, obs.campus);
+      const { adminName, adminEmail, amEmail } = await fetchSchoolEmails(obs.schoolName, obs.campus);
+      if (adminName?.trim()) adminNameSet.add(adminName.trim());
       if (adminEmail) adminEmailSet.add(adminEmail);
       if (amEmail) amEmailSet.add(amEmail);
       teachersForTable.push({
@@ -2662,8 +2665,10 @@ export const DashboardShell: React.FC<DashboardProps> = ({
     const adminWorkbookUrl = firstObs.adminWorkbookUrl;
     const viewOnlyUrl = firstObs.adminViewOnlyUrl;
     const monthLabel = bulkMonth.replace(".", "/"); // e.g. "12.2025" -> "12/2025"
+    const resolvedAdminName =
+      adminNameSet.size === 1 ? Array.from(adminNameSet)[0] : "";
     const html = buildAdminUpdateBulkHtml({
-      adminName: "School Admin", // generic, but we'll address to first admin? Or just generic
+      adminName: resolvedAdminName,
       schoolName: bulkSchool,
       reportMonth: monthLabel,
       trainerName: trainerName,
