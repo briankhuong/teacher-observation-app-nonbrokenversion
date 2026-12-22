@@ -16,7 +16,6 @@ import { INITIAL_INDICATORS } from "./constants"; // 🟢 NEW (Correct)
 import { flattenText } from "./utils/textUtils";
 import PlanningGrid from './pages/Planning/PlanningGrid';
 import RecordingReview, { speechFetch } from "./RecordingReview";
-import { PublicSchoolReport } from "./pages/PublicSchoolReport";
 type Screen = "dashboard" | "workspace" | "teachers" | "schools" | "planning" | "speech"; // 🟢 Add "planning"
 type SupportType = "Training" | "LVA" | "Visit";
 interface NewObservationMeta {
@@ -34,14 +33,8 @@ interface NewObservationMeta {
 interface SelectedObservationMeta extends NewObservationMeta {
   id: string;
 }
-// --- Main App Component ---
 const App: React.FC = () => {
-  const publicReportToken = new URLSearchParams(window.location.search).get("report");
-  if (publicReportToken) {
-    return <PublicSchoolReport token={publicReportToken} />;
-  }
   const { signOut } = useAuth();
-  // Inside src/App.tsx
   const handleLogout = async () => {
     // 1. Check for unsynced data first
     const allKeys = await keys();

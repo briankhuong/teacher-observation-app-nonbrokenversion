@@ -3,36 +3,37 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./styles.css";
-
 import { AuthProvider } from "./auth/AuthContext";
 import { AuthGate } from "./AuthGate";
-
+import { PublicSchoolReport } from "./pages/PublicSchoolReport";
 // 🟢 PWA: Import the service worker registration
 import { registerSW } from 'virtual:pwa-register';
-
-// 🟢 PWA: Register the Service Worker immediately
-const updateSW = registerSW({
-  onNeedRefresh() {
-    // This runs when you push a new update (e.g., fixed a bug).
-    // It asks the user if they want to load the new version.
-    if (confirm("New content available. Reload?")) {
-      updateSW(true);
-    }
-  },
-  onOfflineReady() {
-    // This confirms the app has finished caching and will work without Wi-Fi.
-    console.log("✅ App is ready to work offline!");
-  },
-});
-
+const publicReportToken = new URLSearchParams(window.location.search).get("report");
+// Chỉ đăng ký Service Worker khi Trainer dùng app chính (tránh popup Reload cho Admin)
+if (!publicReportToken) {
+  const updateSW = registerSW({
+    onNeedRefresh() {
+      if (confirm("New content available. Reload?")) {
+        updateSW(true);
+      }
+    },
+    onOfflineReady() {
+      console.log("✅ App is ready to work offline!");
+    },
+  });
+}
 ReactDOM.createRoot(
   document.getElementById("root") as HTMLElement
 ).render(
   <React.StrictMode>
-    <AuthProvider>
-      <AuthGate>
-        <App />
-      </AuthGate>
-    </AuthProvider>
+    {publicReportToken ? (
+      <PublicSchoolReport token={publicReportToken} />
+    ) : (
+      <AuthProvider>
+        <AuthGate>
+          <App />
+        </AuthGate>
+      </AuthProvider>
+    )}
   </React.StrictMode>
 );
