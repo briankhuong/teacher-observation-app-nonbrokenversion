@@ -14,15 +14,15 @@ export interface AdminUpdateBulkTemplateParams {
   adminWorkbookUrl?: string | null;
   viewOnlyUrl?: string | null;
   teachers: TeacherEntry[];
+  historyUrl?: string | null;
 }
 export function buildAdminUpdateBulkHtml({
   adminName,
   schoolName,
   reportMonth,
   trainerName,
-  adminWorkbookUrl,
-  viewOnlyUrl,
   teachers,
+  historyUrl,
 }: AdminUpdateBulkTemplateParams): string {
   // "GrapeSEED Pro" Theme
   const container = "max-width: 650px; margin: 0 auto; background: #ffffff; border-radius: 8px; overflow: hidden; font-family: 'Segoe UI', Helvetica, Arial, sans-serif; border: 1px solid #e5e7eb;";
@@ -30,7 +30,6 @@ export function buildAdminUpdateBulkHtml({
   const body = "padding: 30px 25px; color: #374151; line-height: 1.6;";
   const button = "display: inline-block; background-color: #4338ca; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 14px;";
   const footer = "background-color: #f9fafb; padding: 15px; text-align: center; font-size: 12px; color: #6b7280; border-top: 1px solid #e5e7eb;";
-  const urlToUse = viewOnlyUrl || adminWorkbookUrl;
   const cleanAdminName = adminName?.trim() || "";
   const lowerName = cleanAdminName.toLowerCase();
   const isInvalidName =
@@ -85,11 +84,12 @@ export function buildAdminUpdateBulkHtml({
           </tbody>
         </table>
       </div>
-      <p>${capitalizedPronoun} có thể xem chi tiết các ghi chú và đề xuất trong File tổng hợp Nhận xét trong phần đính kèm ạ.:</p>
-      ${urlToUse ? `
-      <div style="text-align: center; margin: 25px 0;">
-        <a href="${urlToUse}" style="${button}">📂 Mở File Nhận Xét</a>
+      <p>${capitalizedPronoun} có thể xem chi tiết nhận xét trong file PDF đính kèm, hoặc nhấn nút bên dưới để xem lại toàn bộ lịch sử các đợt hỗ trợ trước đó ạ:</p>
+${historyUrl ? `
+      <div style="text-align: center; margin: 24px 0;">
+        <a href="${historyUrl}" style="${button}">📜 Xem Lịch Sử Các Đợt Hỗ Trợ</a>
       </div>` : ""}
+      <p style="margin-top: 20px;">Nếu ${pronoun} cần trao đổi thêm về tình hình lớp học hoặc kế hoạch hỗ trợ sắp tới, ${pronoun} vui lòng phản hồi lại email này nhé. Rất mong tiếp tục nhận được sự đồng hành của ${pronoun} và nhà trường ạ!</p>
       <p style="margin-bottom: 0;">Trân trọng,<br><strong>${trainerName}</strong><br><span style="color: #6b7280; font-size: 13px;">GrapeSEED Trainer</span></p>
     </div>
     <div style="${footer}">

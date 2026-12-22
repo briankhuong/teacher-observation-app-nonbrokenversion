@@ -1356,6 +1356,35 @@ export const DashboardShell: React.FC<DashboardProps> = ({
       .limit(1);
     return data?.[0]?.email || "";
   };
+  const getOrCreateSchoolReportUrl = async (schoolName: string): Promise<string | null> => {
+    if (!user?.id || !schoolName) return null;
+    try {
+      const { data: existing } = await supabase
+        .from("school_report_links")
+        .select("share_token")
+        .eq("trainer_id", user.id)
+        .eq("school_name", schoolName)
+        .maybeSingle();
+      if (existing?.share_token) {
+        return `${window.location.origin}/?report=${existing.share_token}`;
+      }
+      const { data: created, error } = await supabase
+        .from("school_report_links")
+        .insert({ trainer_id: user.id, school_name: schoolName })
+        .select("share_token")
+        .single();
+      if (error || !created?.share_token) {
+        console.error("[report-link] insert failed:", error);
+        return null;
+      }
+      const url = `${window.location.origin}/?report=${created.share_token}`;
+      console.log("[report-link] created:", url);
+      return url;
+    } catch (e) {
+      console.error("[report-link] unexpected error:", e);
+      return null;
+    }
+  };
   const fetchSchoolEmails = async (schoolName: string, campus: string) => {
     const { data } = await supabase
       .from("schools")
@@ -2530,6 +2559,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
   const handleAdminUpdateEmail = async (obs: DashboardObservationRow) => {
     // 1. Fetch Admin Email
     const { adminName, adminEmail, amEmail } = await fetchSchoolEmails(obs.schoolName, obs.campus);
+    const historyUrl = await getOrCreateSchoolReportUrl(obs.schoolName);
     // 2. Identify the Target Month (YYYY-MM) from the clicked observation
     // obs.date is expected to be "YYYY-MM-DD"
     const targetMonthPrefix = obs.isoDate ? obs.isoDate.slice(0, 7) : ""; // "2025-12"
@@ -2557,6 +2587,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
         trainerName: trainerName, // 🟢 UPDATED
         adminWorkbookUrl: obs.adminWorkbookUrl,
         viewOnlyUrl: obs.adminViewOnlyUrl,
+        historyUrl,
         teachers: matches.map(m => ({
           campus: m.campus,
           teacherName: m.teacherName,
@@ -2575,7 +2606,8 @@ export const DashboardShell: React.FC<DashboardProps> = ({
         teacherName: obs.teacherName,
         adminWorkbookUrl: obs.adminWorkbookUrl,
         phoneNumber: trainerSettings?.phone_number,
-        viewOnlyUrl: obs.adminViewOnlyUrl
+        viewOnlyUrl: obs.adminViewOnlyUrl,
+        historyUrl,
       });
     }
     // 5. Open Modal
@@ -2633,6 +2665,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
       alert("Please select at least one teacher.");
       return;
     }
+    const historyUrl = await getOrCreateSchoolReportUrl(bulkSchool);
     const selectedObs = observations.filter(o => bulkSelectedIds.has(o.id));
     // Collect unique admin emails (per campus) and unique AM emails
     const adminNameSet = new Set<string>();
@@ -2674,6 +2707,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
       trainerName: trainerName,
       adminWorkbookUrl: adminWorkbookUrl,
       viewOnlyUrl: viewOnlyUrl,
+      historyUrl,
       teachers: teachersForTable,
     });
     setEmailModalState({

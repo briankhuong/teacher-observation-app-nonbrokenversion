@@ -1682,4 +1682,47 @@ router.post("/api/sync-school-status", async (req, res) => {
     res.status(500).json({ success: false, error: err.message, logs });
   }
 });
+router.get("/api/public-report/:token", async (req, res) => {
+  try {
+    const token = String(req.params.token || "").trim();
+    if (!token || token.length < 16) {
+      return res.status(400).json({ error: "Invalid link" });
+    }
+    // 1. Tra cứu trường từ share_token
+    const { data: linkRow, error: linkErr } = await supabase
+      .from("school_report_links")
+      .select("trainer_id, school_name")
+      .eq("share_token", token)
+      .maybeSingle();
+    if (linkErr || !linkRow) {
+      return res.status(404).json({ error: "Không tìm thấy báo cáo hoặc link đã bị vô hiệu hóa." });
+    }
+    // 2. Lấy toàn bộ các buổi hỗ trợ đã có nhận xét admin
+    const { data: obsRows, error: obsErr } = await supabase
+      .from("observations")
+      .select("id, campus, teacher_name, support_type, observation_date, admin_summary_vn")
+      .eq("trainer_id", linkRow.trainer_id)
+      .eq("school_name", linkRow.school_name)
+      .not("admin_summary_vn", "is", null)
+      .order("observation_date", { ascending: false });
+    if (obsErr) throw obsErr;
+    const entries = (obsRows || [])
+      .filter((r) => String(r.admin_summary_vn || "").trim().length > 0)
+      .map((r) => ({
+        id: r.id,
+        campus: r.campus || "",
+        teacherName: r.teacher_name || "",
+        supportType: r.support_type || "Visit",
+        date: r.observation_date || "",
+        summaryVn: String(r.admin_summary_vn).trim(),
+      }));
+    return res.json({
+      schoolName: linkRow.school_name,
+      entries,
+    });
+  } catch (err) {
+    console.error("[public-report] error:", err);
+    return res.status(500).json({ error: "Không tải được báo cáo." });
+  }
+});
 export default router;
