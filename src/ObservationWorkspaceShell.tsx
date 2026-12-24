@@ -50,6 +50,8 @@ import { GaReview } from "./GaReview";
 import { parseGaNotes, writeGaReport, clarifyGaItems, prepareTeacherNotes, prepStatus, currentSources, appendParagraph, removeParagraph } from "./utils/gaReport";
 import type { GaCard, ClarifiedItem, ParsedItem, PrepEntry, PrepDraft, AdminDoneEntry } from "./utils/gaReport";
 import { GaClarify } from "./GaClarify";
+import { NextStepTextarea } from "./NextStepTextarea";
+import { NextStepsManager } from "./NextStepsManager";
 import { PrepPanel } from "./PrepPanel";
 const CANVAS_HEIGHT_STORAGE_KEY = "canvas-pad-height";
 const DEFAULT_CANVAS_HEIGHT = 300;
@@ -433,6 +435,7 @@ export const ObservationWorkspaceShell: React.FC<
   const { teacherName, schoolName, campus, unit, lesson, supportType, date, teacher_id, grapeseed_id } = observationMeta;
   const [showBatchModal, setShowBatchModal] = useState(false);
   const [showBackupModal, setShowBackupModal] = useState(false);
+  const [showCodes, setShowCodes] = useState(false);
   const [showBatchResultModal, setShowBatchResultModal] = useState(false);
   const [batchResult, setBatchResult] = useState<{
     changed: { id: string; number: string; title: string }[];
@@ -1999,6 +2002,7 @@ export const ObservationWorkspaceShell: React.FC<
                   >
                     <FileSpreadsheet size={18} strokeWidth={1.8} />
                   </button>
+                  <button type="button" className="btn" onClick={() => setShowCodes(true)}>@</button>
                   <select
                     className="select"
                     title="Overall Performance Rating"
@@ -2387,6 +2391,7 @@ export const ObservationWorkspaceShell: React.FC<
           )}
         </div>
       </section>
+      {showCodes && <NextStepsManager onClose={() => setShowCodes(false)} />}
       {prepDrafts.length > 0 && (
         <PrepPanel
           drafts={prepDrafts}
@@ -3065,11 +3070,11 @@ const IndicatorRow = React.memo(({
                     {isTranscribing && activeIndex === idx ? "⌛..." : (isRecording && activeIndex === idx) ? "🛑 Stop" : "🎤 Rec"}
                   </button>
                 </div>
-                <textarea
+                <NextStepTextarea
                   ref={textareaRef}
                   value={ind.commentText}
-                  onChange={(e) => handleCommentChange(idx, e.target.value)}
-                  onClick={(e) => e.stopPropagation()}
+                  indicator={ind.number}
+                  onChange={(v) => handleCommentChange(idx, v)}
                   style={{
                     width: "100%", minHeight: 120, background: "#020617", color: "white", padding: 12, borderRadius: 8,
                     border: isMissingComment ? "1px solid #ef4444" : needsReview ? "1px solid #eab308" : "1px solid #475569"
