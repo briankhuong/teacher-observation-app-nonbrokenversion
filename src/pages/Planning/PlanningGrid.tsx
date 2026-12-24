@@ -41,6 +41,12 @@ const getDefaultAcademicYearStart = () => {
   const now = new Date();
   return now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
 };
+const getCurrentMonthKey = () => {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  return `${year}-${month}`;
+};
 const PlanningGrid: React.FC = () => {
   const { user } = useAuth();
   const [academicYearStart, setAcademicYearStart] = useState(getDefaultAcademicYearStart());
@@ -56,8 +62,12 @@ const PlanningGrid: React.FC = () => {
   const [isEmailMode, setIsEmailMode] = useState(false);
   const [isGeneratingDrafts, setIsGeneratingDrafts] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
+  const resolveDefaultEmailMonth = () => {
+    const currentKey = getCurrentMonthKey();
+    return months.some(m => m.key === currentKey) ? currentKey : (months[0]?.key || '');
+  };
   const [emailFilters, setEmailFilters] = useState<{ month: string; types: string[] }>({
-    month: months[0]?.key || '',
+    month: resolveDefaultEmailMonth(),
     types: ['LVA', 'Visit']
   });
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -121,7 +131,7 @@ const PlanningGrid: React.FC = () => {
     setSearchChips([]);
     setSearchQuery('');
     setMonthFilter(null);
-    setEmailFilters(prev => ({ ...prev, month: months[0]?.key || '' }));
+    setEmailFilters(prev => ({ ...prev, month: resolveDefaultEmailMonth() }));
     setHasInitializedExpand(false);
   }, [academicYearStart]);
   // Helper to check if a teacher matches the current email filters
@@ -644,7 +654,16 @@ const PlanningGrid: React.FC = () => {
         {/* EMAIL OUTREACH TOGGLE BUTTON */}
         <button
           className={`tool-btn ${isEmailMode ? 'active-lva' : ''}`} // Reusing active style for blue highlight
-          onClick={() => setIsEmailMode(!isEmailMode)}
+          onClick={() => {
+            if (!isEmailMode) {
+              const targetMonth = resolveDefaultEmailMonth();
+              setEmailFilters(prev => ({ ...prev, month: targetMonth }));
+              setMonthFilter(targetMonth);
+              setIsEmailMode(true);
+            } else {
+              setIsEmailMode(false);
+            }
+          }}
           style={{ marginRight: '12px' }}
         >
           <Calendar size={14} style={{ marginRight: '6px' }} />
@@ -715,13 +734,12 @@ const PlanningGrid: React.FC = () => {
         <div className="email-control-bar">
           <div className="control-group">
             <span className="control-label">Target:</span>
-            <select
-              className="control-select"
-              value={emailFilters.month}
-              onChange={(e) => setEmailFilters(prev => ({ ...prev, month: e.target.value }))}
-            >
-              {months.map(m => <option key={m.key} value={m.key}>{m.label} {m.year}</option>)}
-            </select>
+            <span style={{ color: '#e2e8f0', fontSize: '12px', fontWeight: 600 }}>
+              {(() => {
+                const activeMonth = months.find(m => m.key === emailFilters.month);
+                return activeMonth ? `${activeMonth.label} ${activeMonth.year}` : emailFilters.month;
+              })()}
+            </span>
           </div>
           <div className="control-group">
             <span className="control-label">Include:</span>
@@ -793,13 +811,20 @@ const PlanningGrid: React.FC = () => {
               {months.map(m => {
                 const counts = getMonthCounts(m.key);
                 const schoolViewVisit = isSchoolView ? getSchoolViewMonthVisitCount(m.key) : counts.visit;
-                const isActiveFilter = monthFilter === m.key;
+                const isActiveFilter = isEmailMode ? emailFilters.month === m.key : monthFilter === m.key;
                 return (
                   <th
                     key={m.key}
                     className={`month-header ${isActiveFilter ? 'month-filter-active' : ''}`}
-                    onClick={() => setMonthFilter(prev => (prev === m.key ? null : m.key))}
-                    title="Click to show only schools with activity this month"
+                    onClick={() => {
+                      if (isEmailMode) {
+                        setEmailFilters(prev => ({ ...prev, month: m.key }));
+                        setMonthFilter(m.key);
+                      } else {
+                        setMonthFilter(prev => (prev === m.key ? null : m.key));
+                      }
+                    }}
+                    title={isEmailMode ? "Click to switch Email Outreach month" : "Click to show only schools with activity this month"}
                     style={{ cursor: 'pointer' }}
                   >
                     <div className="month-label">{m.label}</div>
