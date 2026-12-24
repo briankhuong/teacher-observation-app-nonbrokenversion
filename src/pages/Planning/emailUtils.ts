@@ -3,6 +3,7 @@ export interface EmailBatch {
   schoolName: string;
   officialCode?: string;
   campusId?: string;
+  campusName?: string;
   visitationLink?: string;
   type: 'LVA' | 'Visit';
   supportSequence?: number;
@@ -55,9 +56,12 @@ export const groupSelectedToBatches = (
         planId: plan.id,
         meta: { classTime: plan.meta?.visitTime || '' }
       };
-      // 🔍 Find if a batch already exists for the same School and Support Type
+      // 🔍 Find if a batch already exists (Visit splits by campus, LVA groups by school)
       const existingBatch = batches.find(
-        b => b.schoolName === teacher.school_name && b.type === currentType
+        b =>
+          b.schoolName === teacher.school_name &&
+          b.type === currentType &&
+          (currentType === 'Visit' ? b.campusName === teacher.campus : true)
       );
       if (existingBatch) {
         // ✅ Add the teacher (or additional plan) to the existing school email batch
@@ -69,6 +73,7 @@ export const groupSelectedToBatches = (
           schoolName: teacher.school_name,
           officialCode: schoolData.official_code,
           campusId: schoolData.campus_id,
+          campusName: currentType === 'Visit' ? teacher.campus : undefined,
           type: currentType,
           supportSequence: plan.support_sequence || 1,
           monthName,

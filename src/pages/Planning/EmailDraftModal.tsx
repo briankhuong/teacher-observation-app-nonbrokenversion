@@ -8,6 +8,7 @@ export interface EmailBatch {
   id: string;
   schoolName: string;
   officialCode?: string;
+  campusName?: string;
   editableBody?: string;
   type: 'LVA' | 'Visit';
   supportSequence?: number;
@@ -62,9 +63,10 @@ const EmailDraftModal: React.FC<EmailDraftModalProps> = ({ isOpen, onClose, init
         // 2. Resolve Month (Default to current month if missing)
         const month = d.monthName || new Date().toLocaleString('default', { month: 'long' });
         // 3. Generate Subject Template
+        const displaySchoolName = d.type === 'Visit' && d.campusName ? `${d.schoolName} (${d.campusName})` : d.schoolName;
         let subject = "";
         if (d.type === 'Visit') {
-          subject = `[GrapeSEED] - Onsite visit at ${d.schoolName} in ${month}`;
+          subject = `[GrapeSEED] - Onsite visit at ${displaySchoolName} in ${month}`;
         } else {
           const teacherText = d.teachers.length > 1 ? "teachers" : "teacher";
           subject = `[GrapeSEED] - Lesson video analysis for ${teacherText} at ${d.schoolName} in ${month}`;
@@ -74,7 +76,7 @@ const EmailDraftModal: React.FC<EmailDraftModalProps> = ({ isOpen, onClose, init
         if (d.type === 'LVA') {
           initialBody += `To better assess the progress of the students in your GrapeSEED class, I’d like to request a lesson video, due by {{DATE}}.\n\nPlease also take a few minutes to complete the questionnaire on the GrapeSEED portal using the button below, as this will provide me with a clearer understanding of the class dynamics and support my feedback.\n\nFor the video, please ensure it is at least 20 minutes long and recorded in a single take so I can observe the full flow of your lesson. Ideally, place the camera at the back of the classroom to capture your teaching moves and, at the same time, allow me to see whether the students are engaged.`;
         } else {
-          initialBody += `To better assess the progress of the students in your class at ${d.schoolName}, I’d like to visit your class on {{DATE}}.\n\nPlease take a few minutes to complete the questionnaire on the GrapeSEED portal using the button below, as this will provide me with a clearer understanding of the class dynamics and support my feedback.`;
+          initialBody += `To better assess the progress of the students in your class at ${displaySchoolName}, I’d like to visit your class on {{DATE}}.\n\nPlease take a few minutes to complete the questionnaire on the GrapeSEED portal using the button below, as this will provide me with a clearer understanding of the class dynamics and support my feedback.`;
         }
         return {
           ...d,
@@ -216,7 +218,7 @@ const EmailDraftModal: React.FC<EmailDraftModalProps> = ({ isOpen, onClose, init
   <div style="${container}">
     <div style="${headerStyle}">
       <h2 style="margin: 0; color: #ffffff; font-size: 18px; letter-spacing: 0.5px;">${isLVA ? 'LESSON VIDEO ANALYSIS' : 'CLASS VISIT'}</h2>
-      <p style="margin: 5px 0 0; color: #a7f3d0; font-size: 13px;">${activeDraft.schoolName}</p>
+      <p style="margin: 5px 0 0; color: #a7f3d0; font-size: 13px;">${activeDraft.type === 'Visit' && activeDraft.campusName ? `${activeDraft.schoolName} (${activeDraft.campusName})` : activeDraft.schoolName}</p>
     </div>
     <div style="${bodyStyle}">
       ${content}
@@ -299,7 +301,7 @@ const EmailDraftModal: React.FC<EmailDraftModalProps> = ({ isOpen, onClose, init
                   <Mail size={14} color={draft.type === 'LVA' ? '#3b82f6' : '#8b5cf6'} />
                 </div>
                 <div className="batch-info">
-                  <span className="batch-school">{draft.schoolName}</span>
+                  <span className="batch-school">{draft.type === 'Visit' && draft.campusName ? `${draft.schoolName} (${draft.campusName})` : draft.schoolName}</span>
                   <span className="batch-type">
                     {draft.type}{draft.supportSequence ? ` #${draft.supportSequence}` : ''} • {draft.teachers[0]?.name}
                   </span>
