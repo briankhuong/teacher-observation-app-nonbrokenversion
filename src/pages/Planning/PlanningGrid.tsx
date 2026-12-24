@@ -764,15 +764,45 @@ const PlanningGrid: React.FC = () => {
             <span className="selection-count">
               {selectedIds.size} Selected
             </span>
-            <button
-              className="tool-btn"
-              onClick={() => {
-                const visibleIds = teachers.filter(matchesEmailFilter).map(t => t.id);
-                setSelectedIds(new Set(visibleIds));
-              }}
-            >
-              Select All
-            </button>
+            {(() => {
+              const visibleIds = teachers
+                .filter(t =>
+                  matchesEmailFilter(t) &&
+                  matchesSearch(t, t.school_name || '', t.campus || '') &&
+                  matchesMonthFilter(t)
+                )
+                .map(t => t.id);
+              const allVisibleSelected = visibleIds.length > 0 && visibleIds.every(id => selectedIds.has(id));
+              return (
+                <label
+                  className="control-checkbox"
+                  style={{
+                    marginRight: '8px',
+                    opacity: visibleIds.length === 0 ? 0.5 : 1,
+                    cursor: visibleIds.length === 0 ? 'not-allowed' : 'pointer'
+                  }}
+                  title="Select or deselect all currently visible teachers"
+                >
+                  <input
+                    type="checkbox"
+                    checked={allVisibleSelected}
+                    disabled={visibleIds.length === 0}
+                    onChange={(e) => {
+                      setSelectedIds(prev => {
+                        const next = new Set(prev);
+                        if (e.target.checked) {
+                          visibleIds.forEach(id => next.add(id));
+                        } else {
+                          visibleIds.forEach(id => next.delete(id));
+                        }
+                        return next;
+                      });
+                    }}
+                  />
+                  Select All ({visibleIds.length})
+                </label>
+              );
+            })()}
             <button
               className="tool-btn"
               onClick={() => {
