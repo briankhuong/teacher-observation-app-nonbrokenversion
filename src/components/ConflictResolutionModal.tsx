@@ -1,3 +1,4 @@
+import { toMs } from "../db/localObservation";
 import React, { useState, useEffect, useRef } from "react";
 import ReactDOM from "react-dom";
 interface Props {
@@ -184,12 +185,13 @@ export const ConflictResolutionModal: React.FC<Props> = ({ isOpen, onClose, onRe
           _textMismatch: isTextMismatch,
           _isConflict: isConflict,
           _selectedSource: defaultSource || 'server',
-          commentText: (defaultSource || 'server') === 'server' ? (sInd?.commentText || lInd.commentText) : lInd.commentText,
+          commentText: (defaultSource || 'server') === 'server' && sInd ? (sInd.commentText ?? '') : lInd.commentText,
           good: (defaultSource || 'server') === 'server' ? (sInd?.good ?? lInd.good) : lInd.good,
           growth: (defaultSource || 'server') === 'server' ? (sInd?.growth ?? lInd.growth) : lInd.growth,
         };
       });
-      setResolvedIndicators([...allItems, ...mergedInds]);
+      const serverOnly = (serverData.indicators || []).filter((s: any) => !(localData.indicators || []).some((l: any) => l.id === s.id));
+      setResolvedIndicators([...allItems, ...mergedInds, ...serverOnly]);
     }
   }, [isOpen, localData, serverData, defaultSource]);
   const handleScroll = () => {
@@ -216,8 +218,17 @@ export const ConflictResolutionModal: React.FC<Props> = ({ isOpen, onClose, onRe
     });
   };
   const handleFinalize = () => {
-    const cleanIndicators = resolvedIndicators.filter(i => !i.isMeta).map(({ _localText, _serverText, _serverVersion, _isConflict, _selectedSource, _localGood, _localGrowth, _textMismatch, ...clean }) => clean);
-    onResolve({ ...localData, indicators: cleanIndicators, updatedAt: Date.now(), lastSync: Date.now() });
+    const cleanIndicators = resolvedIndicators.filter(i => !i.isMeta).map(({ _localText, _serverText, _serverVersion, _isConflict, _selectedSource, _localGood, _localGrowth, _textMismatch, ...clean }) =>
+      _selectedSource === 'server' && _serverVersion
+        ? { ...clean, ..._serverVersion, commentText: clean.commentText, good: clean.good, growth: clean.growth }
+        : clean);
+    const useServerHeader = resolvedIndicators.some(i => i.isMeta && i._selectedSource === 'server');
+    const meta = useServerHeader
+      ? { ...localData.meta, teacherName: serverData.teacher_name, schoolName: serverData.school_name }
+      : localData.meta;
+    // Mốc = bản server vừa xem; chỉ thành "Synced" sau khi push thành công
+    const serverMs = toMs(serverData.updated_at);
+    onResolve({ ...localData, meta, indicators: cleanIndicators, lastSync: serverMs, updatedAt: Math.max(Date.now(), serverMs + 1) });
   };
   if (!isOpen || !mounted) return null;
   return ReactDOM.createPortal(

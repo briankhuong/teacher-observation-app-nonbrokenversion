@@ -1,3 +1,4 @@
+import { patchServer, mergeForSave, fromServerRow } from "./db/localObservation";
 import {
   DndContext,
   closestCenter,
@@ -186,8 +187,7 @@ function cleanTextForPreview(text: string): string {
 const MERGE_SERVER_BASE = import.meta.env.VITE_MERGE_SERVER_BASE;
 import {
   loadObservationFromDb,
-  saveObservationToDb,
-  saveAdminSummaryToDb
+  saveObservationToDb
 } from "./db/observations";
 import type {
   ObservationMetaForExport,
@@ -837,6 +837,8 @@ export const ObservationWorkspaceShell: React.FC<
           setObservationStatus(row.status ?? 'draft');
           setAdminSummaryVN(row.admin_summary_vn ?? null);
           setLastServerVersion(new Date(row.updated_at).getTime());
+          // Lưu mốc ngay, nếu không lần autosave đầu sẽ có lastSync = 0
+          await set(storageKey, fromServerRow({ ...row, indicators: normalised.length ? normalised : INITIAL_INDICATORS }));
         } catch (err) {
           console.warn('Server fallback failed – starting fresh');
           if (!cancelled) setIndicators(INITIAL_INDICATORS);
@@ -856,19 +858,12 @@ export const ObservationWorkspaceShell: React.FC<
         const existingOnDisk = await get<SavedObservationPayload>(storageKey);
         const safeTeacherId = payload.teacher_id || rescuedIds.teacher_id || existingOnDisk?.teacher_id || existingOnDisk?.meta?.teacher_id;
         const safeGrapeSeedId = payload.grapeseed_id || rescuedIds.grapeseed_id || existingOnDisk?.grapeseed_id || existingOnDisk?.meta?.grapeseed_id;
-        const safePayload: SavedObservationPayload = {
+        const safePayload = mergeForSave(existingOnDisk, {
           ...payload,
           teacher_id: safeTeacherId,
           grapeseed_id: safeGrapeSeedId,
-          meta: {
-            ...payload.meta,
-            teacher_id: safeTeacherId,
-            grapeseed_id: safeGrapeSeedId
-          },
-          updatedAt: Date.now(),
-          lastSync: payload.lastSync || existingOnDisk?.lastSync || 0
-        };
-        safePayload.hasLocalEdits = true;
+          meta: { ...payload.meta, teacher_id: safeTeacherId, grapeseed_id: safeGrapeSeedId },
+        }) as SavedObservationPayload;
         await set(storageKey, safePayload);
         setLastSavedAt(safePayload.updatedAt);
         setSaveStatus("saved");
@@ -1019,7 +1014,10 @@ export const ObservationWorkspaceShell: React.FC<
     if (!adminPreview) return;
     const translatedSummary = adminPreview.trainerSummary;
     try {
-      await saveAdminSummaryToDb(observationMeta.id, translatedSummary);
+      await patchServer(observationMeta.id, {
+        columns: { admin_summary_vn: translatedSummary },
+        local: { adminSummaryVN: translatedSummary },
+      });
       setAdminSummaryVN(translatedSummary);
       const payload: SavedObservationPayload = {
         id: observationMeta.id,
@@ -2291,6 +2289,7 @@ export const ObservationWorkspaceShell: React.FC<
                           type="button"
                           className="btn"
                           onClick={() => {
+                            isDirtyRef.current = true;
                             setIndicators(prev => prev.map(ind =>
                               ind.aiPendingReview ? { ...ind, aiPendingReview: false, originalCommentText: null } : ind
                             ));
@@ -2309,6 +2308,7 @@ export const ObservationWorkspaceShell: React.FC<
                           type="button"
                           className="btn"
                           onClick={() => {
+                            isDirtyRef.current = true;
                             setIndicators(prev => prev.map(ind => {
                               if (!ind.aiPendingReview) return ind;
                               if (ind.originalCommentText != null) {
@@ -2421,7 +2421,7 @@ export const ObservationWorkspaceShell: React.FC<
             </div>
             <textarea
               value={scratchpadText}
-              onChange={(e) => setScratchpadText(e.target.value)}
+              onChange={(e) => { isDirtyRef.current = true; setScratchpadText(e.target.value); }}
               rows={10}
               style={{
                 width: "100%",

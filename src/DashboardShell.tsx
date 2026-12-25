@@ -1,3 +1,4 @@
+import { patchServer, signature, syncStatusOf, reconcileAndStore, fromServerRow, isDirty, toMs } from "./db/localObservation";
 // src/DashboardShell.tsx
 import React, { useState, useCallback, useRef, useEffect } from "react";
 import { useAuth } from "./auth/AuthContext";
@@ -226,79 +227,16 @@ function monthKeyFromTs(ts: number | null): string | null {
 --------------------------------- */
 // src/DashboardShell.tsx
 async function persistMergedLinkToObservationMeta(obsId: string, patch: any) {
-  let nextMeta: any = {};
-  let fullLocalData: any = null;
-  // 1. Try to read from IndexedDB first (primary storage)
-  const idbKey = `${STORAGE_PREFIX}${obsId}`;
-  fullLocalData = await get(idbKey);
-  if (fullLocalData) {
-    // Update the meta in the local copy
-    fullLocalData.meta = { ...(fullLocalData.meta || {}), ...patch };
-    nextMeta = fullLocalData.meta;
-  } else {
-    // Fallback to localStorage for migration
-    const key = `${STORAGE_PREFIX}${obsId}`;
-    const rawLocal = localStorage.getItem(key);
-    if (rawLocal) {
-      const parsed = JSON.parse(rawLocal);
-      parsed.meta = { ...(parsed.meta || {}), ...patch };
-      nextMeta = parsed.meta;
-      fullLocalData = parsed;
-      localStorage.setItem(key, JSON.stringify(parsed));
-    } else {
-      // No local data, fetch from DB
-      const { data, error } = await supabase
-        .from("observations")
-        .select("id, status, meta, indicators, created_at, updated_at, observation_date, admin_summary_vn")
-        .eq("id", obsId)
-        .single();
-      if (!error && data) {
-        nextMeta = { ...(data.meta || {}), ...patch };
-        fullLocalData = {
-          id: data.id,
-          meta: nextMeta,
-          indicators: data.indicators || [],
-          status: data.status || "draft",
-          updatedAt: new Date(data.updated_at).getTime(),
-          lastSync: new Date(data.updated_at).getTime(),
-        };
-      } else {
-        console.error("[persistMerged] Could not find obs to update:", obsId);
-        return {};
-      }
-    }
-  }
-  // 2. Save to Supabase
   try {
-    const { error } = await supabase
-      .from("observations")
-      .update({ meta: nextMeta })
-      .eq("id", obsId);
-    if (error) throw error;
-    console.log("[persistMerged] Saved to DB:", patch);
+    return await patchServer(obsId, { meta: patch });
   } catch (e) {
-    console.error("[persistMerged] Supabase update failed", e);
+    console.error("[persistMerged] failed", e);
     alert("Warning: Could not save status to database. Check internet connection.");
-    return nextMeta;
+    const local: any = await get(`${STORAGE_PREFIX}${obsId}`);
+    return { ...(local?.meta || {}), ...patch };
   }
-  // 3. Fetch the server's updated_at to sync timestamps
-  const { data: updatedRow, error: fetchError } = await supabase
-    .from("observations")
-    .select("updated_at")
-    .eq("id", obsId)
-    .single();
-  const serverUpdatedAt = fetchError ? Date.now() : new Date(updatedRow.updated_at).getTime();
-  // 4. Update local IndexedDB with the correct timestamps
-  if (fullLocalData) {
-    fullLocalData.lastSync = serverUpdatedAt;
-    fullLocalData.updatedAt = serverUpdatedAt;
-    await set(idbKey, fullLocalData);
-  }
-  return nextMeta;
 }
-/* ------------------------------
-   GROUPING HELPERS
---------------------------------- */
+
 function groupBy<T>(
   items: T[],
   keyFn: (item: T) => string
@@ -879,9 +817,9 @@ export const DashboardShell: React.FC<DashboardProps> = ({
     const LAST_CHECK_KEY = 'lastServerUpdateCheck';
     const lastCheck = parseInt(localStorage.getItem(LAST_CHECK_KEY) || '0');
     if (Date.now() - lastCheck < 5 * 60 * 1000) return;
-    localStorage.setItem(LAST_CHECK_KEY, Date.now().toString());
     const ids = observations.map(o => o.id);
     if (ids.length === 0) return;
+    localStorage.setItem(LAST_CHECK_KEY, Date.now().toString());
     // Fetch only id + updated_at from Supabase
     const { data: rows, error } = await supabase
       .from('observations')
@@ -924,8 +862,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
     }
     const storageKey = `${STORAGE_PREFIX}${obsId}`;
     const localData = await get(storageKey);
-    const hasLocalEdits = localData?.hasLocalEdits
-      || (localData && localData.updatedAt > (localData.lastSync || 0));
+    const hasLocalEdits = !!localData && isDirty(localData);
     // If local is clean → silent update
     if (!hasLocalEdits) {
       const localPayload = {
@@ -943,12 +880,12 @@ export const DashboardShell: React.FC<DashboardProps> = ({
         scratchpadText: serverData.scratchpad_text || '',
         adminSummaryVN: serverData.admin_summary_vn,
       };
-      await set(storageKey, localPayload);
+      await set(storageKey, { ...localData, ...localPayload, scratchpadText: serverData.scratchpad_text || localData?.scratchpadText || '' });
       await refreshDashboard();
       return;
     }
     // Local has edits → open conflict modal
-    setConflictDefaultSource('server');
+    setConflictDefaultSource('local');
     setConflictLocalData(localData);
     setConflictServerData(serverData);
     setIsConflictModalOpen(true);
@@ -1419,7 +1356,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
         return;
       }
       // 🟢 GUARDRAIL: PERFORMANCE RATING – show modal instead of redirecting
-      if (!localData.performance_rating) {
+      if (!localData.performance_rating && !localData.indicators?.[0]?.performance_rating) {
         const obsRow = observations.find(o => o.id === id);
         setPendingSyncObs(obsRow || null);
         setShowPerformanceModal(true);
@@ -1429,13 +1366,13 @@ export const DashboardShell: React.FC<DashboardProps> = ({
       if (!force) {
         const { data: serverRows } = await supabase
           .from("observations")
-          .select("updated_at, teacher_name, school_name, indicators")
+          .select("*")
           .eq("id", id);
         const serverRow = serverRows?.[0];
         if (serverRow) {
           const serverTime = new Date(serverRow.updated_at).getTime();
           const localLastSync = localData.lastSync || 0;
-          if (serverTime > localLastSync) {
+          if (serverTime > localLastSync && signature(localData) !== signature(serverRow)) {
             console.log("⚔️ Conflict Detected! Server is newer.");
             setConflictDefaultSource('local');
             setConflictLocalData(localData);
@@ -1494,8 +1431,8 @@ export const DashboardShell: React.FC<DashboardProps> = ({
         indicators: localData.indicators,
         status: localData.status,
         updated_at: new Date(localData.updatedAt || Date.now()).toISOString(),
-        admin_summary_vn: localData.adminSummaryVN,
-        performance_rating: localData.performance_rating || null,
+        admin_summary_vn: localData.adminSummaryVN ?? undefined,
+        performance_rating: localData.performance_rating || localData.indicators?.[0]?.performance_rating || null,
       };
       const { error } = await supabase.from("observations").upsert(payload).select('id');
       if (error) {
@@ -1509,7 +1446,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
       if (finalGsId) {
         const { error: rpcError } = await supabase.rpc('sync_teacher_crm_metadata', {
           target_grapeseed_id: finalGsId,
-          new_performance: localData.performance_rating || null,
+          new_performance: localData.performance_rating || localData.indicators?.[0]?.performance_rating || null,
           flagged_indicators: flaggedIndicators
         });
         if (rpcError) console.error("CRM Broadcast failed:", rpcError);
@@ -1530,7 +1467,8 @@ export const DashboardShell: React.FC<DashboardProps> = ({
         grapeseed_id: finalGsId,
         meta: { ...localData.meta, teacher_id: finalTeacherId, grapeseed_id: finalGsId },
         lastSync: serverUpdatedAt,
-        updatedAt: serverUpdatedAt   // both equal, no drift
+        updatedAt: serverUpdatedAt,
+        hasLocalEdits: false
       };
       await set(storageKey, finalPayload);
       // 6. Refresh the whole dashboard to ensure UI matches the fresh IndexedDB data
@@ -1597,19 +1535,8 @@ export const DashboardShell: React.FC<DashboardProps> = ({
             };
           }
           // 🟢 FIX 3 (Edit Zombie): "Trust The Receipt"
-          const localUpdatedAt = parsed.updatedAt || 0;
-          const lastSync = parsed.lastSync || 0;
-          const dbUpdatedAt = dbRow.updated_at ? new Date(dbRow.updated_at).getTime() : 0;
-          // Increased to 10s to absorb Windows PC system clock drift
-          const BUFFER = 10000;
-          let syncStatus: 'synced' | 'local-changes' | 'server-newer';
-          if (lastSync > 0 && dbUpdatedAt > (lastSync + BUFFER)) {
-            syncStatus = 'server-newer';
-          } else if (localUpdatedAt > lastSync) {
-            syncStatus = 'local-changes';
-          } else {
-            syncStatus = 'synced';
-          }
+          if (isNetworkSource) parsed = await reconcileAndStore(parsed, dbRow, storageKey);
+          const syncStatus = syncStatusOf(parsed, toMs(dbRow.updated_at));
           // Stats
           const indicatorsArray = extractIndicatorsArray(parsed.indicators);
           const total = indicatorsArray.length;
@@ -1835,7 +1762,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
         try { const raw = localStorage.getItem(storageKey); if (raw) localData = JSON.parse(raw); } catch { }
       }
       // Merge: Local wins if exists
-      const finalData = localData || {
+      let finalData = localData || {
         id: row.id,
         meta: row.meta || {},
         indicators: row.indicators || [],
@@ -1844,16 +1771,8 @@ export const DashboardShell: React.FC<DashboardProps> = ({
         lastSync: row.updated_at ? new Date(row.updated_at).getTime() : Date.now(),
       };
       // Calc Sync Status (server‑newer first, so Update button always appears when server is ahead)
-      const localTime = finalData.updatedAt || 0;
-      const lastSync = finalData.lastSync || 0;
-      const serverTime = row.updated_at ? new Date(row.updated_at).getTime() : 0;
-      const BUFFER = 10000;
-      let syncStatus = 'synced';
-      if (serverTime > (lastSync + BUFFER)) {
-        syncStatus = 'server-newer';
-      } else if (localTime > lastSync) {
-        syncStatus = 'local-changes';
-      }
+      finalData = await reconcileAndStore(finalData, row, storageKey);
+      const syncStatus = syncStatusOf(finalData, toMs(row.updated_at));
       // Stats Calculation
       const inds = extractIndicatorsArray(finalData.indicators);
       let good = 0, growth = 0, progress = 0;
@@ -1924,8 +1843,8 @@ export const DashboardShell: React.FC<DashboardProps> = ({
           adminWorkbookUrl: local.meta.adminWorkbookUrl,
           adminViewOnlyUrl: null, admin_summary_vn: null,
           meta: local.meta,
-          lastSync: 0, updatedAt: local.updatedAt,
-          syncStatus: 'local-changes', // Force Blue Cloud
+          lastSync: local.lastSync || 0, updatedAt: local.updatedAt,
+          syncStatus: syncStatusOf(local, 0),
           hasLocalEdits: local.hasLocalEdits ?? false,
           lastBackupTime: local.lastBackupTime ?? 0,
           serverUpdateAvailable: false
@@ -2959,54 +2878,12 @@ export const DashboardShell: React.FC<DashboardProps> = ({
       })
     );
     // Save to DB while preserving sync state
-    await Promise.all(
-      targetIds.map(async (id) => {
-        const storageKey = `${STORAGE_PREFIX}${id}`;
-        let local = await get<any>(storageKey);
-        if (!local) {
-          // No local copy – just update Supabase
-          const { data } = await supabase
-            .from("observations")
-            .select("meta")
-            .eq("id", id)
-            .single();
-          if (data) {
-            const nextMeta = { ...(data.meta || {}), [metaKey]: timestamp };
-            await supabase.from("observations").update({ meta: nextMeta }).eq("id", id);
-          }
-          return;
-        }
-        // Check if the observation was already synced before this email
-        const obsRow = observations.find(o => o.id === id);
-        const wasSynced = obsRow?.syncStatus === 'synced';
-        // Update meta locally
-        local.meta = { ...(local.meta || {}), [metaKey]: timestamp };
-        // Update Supabase
-        const { error } = await supabase
-          .from("observations")
-          .update({ meta: local.meta })
-          .eq("id", id);
-        if (error) {
-          console.error("Failed to update meta on server", error);
-          return;
-        }
-        // If the observation was already synced, align local timestamps so it stays green
-        if (wasSynced) {
-          const { data: updatedRow } = await supabase
-            .from("observations")
-            .select("updated_at")
-            .eq("id", id)
-            .single();
-          if (updatedRow) {
-            const serverTime = new Date(updatedRow.updated_at).getTime();
-            local.lastSync = serverTime;
-            local.updatedAt = serverTime;
-          }
-        }
-        // Save the updated local copy
-        await set(storageKey, local);
-      })
-    );
+    try {
+      // Lần lượt từng cái để không ghi chồng nhau
+      for (const id of targetIds) await patchServer(id, { meta: { [metaKey]: timestamp } });
+    } catch (e) {
+      console.error("Failed to record email status", e);
+    }
     await refreshDashboard();
   };
   /* ------------------------------
@@ -4681,32 +4558,27 @@ export const DashboardShell: React.FC<DashboardProps> = ({
                   const obs = pendingSyncObs;
                   if (!obs) return;
                   const storageKey = `${STORAGE_PREFIX}${obs.id}`;
-                  let fullData = await get(storageKey);
+                  let fullData: any = await get(storageKey);
                   if (!fullData) {
-                    fullData = {
-                      id: obs.id,
-                      meta: obs.meta || {},
-                      indicators: [],
-                      status: obs.status,
-                      updatedAt: obs.updatedAt || Date.now(),
-                      lastSync: obs.lastSync || 0,
-                    };
+                    const { data, error } = await supabase.from("observations").select("*").eq("id", obs.id).single();
+                    if (error || !data) {
+                      alert("Không tải được dữ liệu observation. Hãy mở observation một lần khi có mạng rồi thử lại.");
+                      return;
+                    }
+                    fullData = fromServerRow(data);
                   }
-                  fullData.performance_rating = rating;
-                  // 🟢 Also update the first indicator so the workspace sees it
-                  if (fullData.indicators && fullData.indicators.length > 0) {
-                    fullData.indicators = [...fullData.indicators];
-                    fullData.indicators[0] = { ...fullData.indicators[0], performance_rating: rating };
-                  } else {
-                    // If no indicators, initialize with a placeholder
-                    const { INITIAL_INDICATORS } = await import("./constants");
-                    fullData.indicators = [{ ...INITIAL_INDICATORS[0], performance_rating: rating }];
-                  }
-                  fullData.updatedAt = Date.now();
+                  let list = fullData.indicators || [];
+                  if (!list.length) list = (await import("./constants")).INITIAL_INDICATORS;
+                  fullData = {
+                    ...fullData,
+                    performance_rating: rating,
+                    indicators: list.map((i: any) => ({ ...i, performance_rating: rating })),
+                    updatedAt: Math.max(Date.now(), (fullData.lastSync || 0) + 1),
+                  };
                   await set(storageKey, fullData);
                   setShowPerformanceModal(false);
                   setPendingSyncObs(null);
-                  await handlePush(obs.id, fullData, true);
+                  await handlePush(obs.id, fullData);
                 }}
               >
                 Set Rating & Sync Now

@@ -51,6 +51,7 @@ export async function loadObservationFromDb(id: string) {
     trainer_id: row.trainer_id,
     teacher_id: row.teacher_id,
     status: (row.status ?? "draft") as ObservationStatus,
+    performance_rating: row.performance_rating,
     meta: row.meta as ObservationMeta,
     indicators: (row.indicators ?? []) as any[],
     observation_date: row.observation_date as string | null,
