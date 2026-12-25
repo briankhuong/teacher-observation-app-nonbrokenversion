@@ -74,7 +74,8 @@ router.post("/api/sync-teachers", async (req, res) => {
         const { data: campusTeachers, error: teachersErr } = await supabase
           .from("teachers")
           .select("*")
-          .eq("campus_id", targetCampusId);
+          .eq("campus_id", targetCampusId)
+          .eq("trainer_id", userId);
         if (teachersErr) {
           log(`${schoolLogPrefix} ❌ Error fetching teachers: ${teachersErr.message}`);
           return;
@@ -216,6 +217,8 @@ router.post("/api/sync-teachers", async (req, res) => {
           insertPromise
         ]);
         // Add newly created IDs to the safe list
+        if (updateRes?.error) log(`${schoolLogPrefix} ❌ Update failed: ${updateRes.error.message}`);
+        if (insertRes.error) log(`${schoolLogPrefix} ❌ Insert failed: ${insertRes.error.message}`);
         if (insertRes.data) {
           insertRes.data.forEach(row => touchedTeacherIds.add(row.id));
         }
@@ -839,6 +842,7 @@ router.post("/api/sync-surgical", async (req, res) => {
       .eq("school_id", schoolRow.id)
       .eq("email", payload.email)
       .is("grapeseed_id", null)
+      .eq("trainer_id", userId)
       .maybeSingle();
     if (handshakeCandidate) {
       console.log(`[Surgical] 🔗 Linking placeholder ${handshakeCandidate.id} to ${profile.name}`);
@@ -852,6 +856,7 @@ router.post("/api/sync-surgical", async (req, res) => {
       .select("id")
       .eq("grapeseed_id", payload.grapeseed_id)
       .eq("campus_id", schoolRow.campus_id)
+      .eq("trainer_id", userId)
       .maybeSingle();
     if (existingInCampus) {
       console.log(`[Surgical] 🔄 Performing Full Repair for ${profile.name}`);
