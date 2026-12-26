@@ -1,3 +1,4 @@
+import { resolveTempTeacher } from "./db/resolveTeacher";
 import { patchServer, signature, syncStatusOf, reconcileAndStore, fromServerRow, isDirty, toMs } from "./db/localObservation";
 // src/DashboardShell.tsx
 import React, { useState, useCallback, useRef, useEffect } from "react";
@@ -939,7 +940,8 @@ export const DashboardShell: React.FC<DashboardProps> = ({
       const { data: tData } = await supabase
         .from("teachers")
         .select("name, school_name, campus, tags, needs_review, latest_performance, grapeseed_id")
-        .eq("trainer_id", user.id);
+        .eq("trainer_id", user.id)
+        .is("removed_at", null);
       if (tData) setTeachersAll(tData);
     } catch (err) {
       console.error("Fetch latest failed", err);
@@ -1053,7 +1055,8 @@ export const DashboardShell: React.FC<DashboardProps> = ({
       const { data: tData } = await supabase
         .from("teachers")
         .select("name, school_name, campus, tags, needs_review, latest_performance, grapeseed_id")
-        .eq("trainer_id", user.id);
+        .eq("trainer_id", user.id)
+        .is("removed_at", null);
       if (tData) setTeachersAll(tData);
     };
     loadResources();
@@ -1164,8 +1167,9 @@ export const DashboardShell: React.FC<DashboardProps> = ({
             .from("teachers")
             .select("id, grapeseed_id, name, school_name, campus, email, worksheet_url")
             .in("school_name", mySchoolNames) // 🟢 Only fetch teachers for MY schools
+            .is("removed_at", null)
             .order("name");
-          if (!tError) {
+            if (!tError) {
             await set("offline_teachers", teachers || []);
             console.log(`🔥 Fetched ${teachers?.length || 0} teachers.`);
           }
@@ -1397,7 +1401,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
       };
       // 🟢 FIX 1: Robust Teacher ID Extraction
       // Checks: Root -> Meta -> Legacy camelCase
-      const finalTeacherId =
+      let finalTeacherId =
         localData.teacher_id ||
         safeMeta.teacher_id ||
         localData.teacherId ||
@@ -1406,10 +1410,16 @@ export const DashboardShell: React.FC<DashboardProps> = ({
         console.warn("⚠️ Warning: Syncing observation without a valid teacher_id");
       }
       // 🟢 FIX 2: Grapeseed ID Extraction
-      const finalGsId =
+      let finalGsId =
         localData.grapeseed_id ||
         safeMeta.grapeseed_id ||
         null;
+      // Giáo viên tạo khi offline: đổi sang ID thật trước khi đẩy lên
+      if (String(finalTeacherId).startsWith("temp-teacher-")) {
+        const teacher = await resolveTempTeacher(user.id, safeMeta);
+        finalTeacherId = teacher.id;
+        finalGsId = finalGsId || teacher.grapeseed_id || null;
+      }
       const payload = {
         id: localData.id,
         trainer_id: user.id,
@@ -1528,6 +1538,8 @@ export const DashboardShell: React.FC<DashboardProps> = ({
             parsed = {
               id: dbRow.id,
               meta: dbRow.meta ?? {},
+              teacher_id: dbRow.teacher_id,
+              grapeseed_id: dbRow.grapeseed_id,
               indicators: dbRow.indicators ?? [],
               status: dbRow.status ?? "draft",
               updatedAt: dbTime,
@@ -1729,7 +1741,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
         }
         const { data, error } = await supabase
           .from("observations")
-          .select("id, status, meta, indicators, created_at, updated_at, observation_date, admin_summary_vn")
+          .select("id, teacher_id, grapeseed_id, status, meta, indicators, created_at, updated_at, observation_date, admin_summary_vn")
           .eq("trainer_id", user.id)
           .order("observation_date", { ascending: false })
           .order("created_at", { ascending: false });
@@ -1765,6 +1777,8 @@ export const DashboardShell: React.FC<DashboardProps> = ({
       let finalData = localData || {
         id: row.id,
         meta: row.meta || {},
+        teacher_id: row.teacher_id,
+        grapeseed_id: row.grapeseed_id,
         indicators: row.indicators || [],
         status: row.status || "draft",
         updatedAt: row.updated_at ? new Date(row.updated_at).getTime() : Date.now(),
@@ -1861,7 +1875,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
       const pendingDeletes = (await get<string[]>("pending_deletes")) || [];
       const { data, error } = await supabase
         .from("observations")
-        .select("id, status, meta, indicators, created_at, updated_at, observation_date, admin_summary_vn")
+        .select("id, teacher_id, grapeseed_id, status, meta, indicators, created_at, updated_at, observation_date, admin_summary_vn")
         .eq("trainer_id", user.id)
         .order("observation_date", { ascending: false })
         .order("created_at", { ascending: false });

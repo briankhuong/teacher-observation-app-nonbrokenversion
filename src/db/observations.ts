@@ -35,7 +35,7 @@ export interface ObservationRecord {
 export async function loadObservationFromDb(id: string) {
   const { data, error } = await supabase
     .from("observations")
-    .select("id, trainer_id, teacher_id, status, performance_rating, meta, indicators, updated_at, admin_summary_vn")
+    .select("id, trainer_id, teacher_id, grapeseed_id, status, performance_rating, meta, indicators, updated_at, admin_summary_vn")
     .eq("id", id)
     .single();
 
@@ -50,6 +50,7 @@ export async function loadObservationFromDb(id: string) {
     id: row.id,
     trainer_id: row.trainer_id,
     teacher_id: row.teacher_id,
+    grapeseed_id: row.grapeseed_id,
     status: (row.status ?? "draft") as ObservationStatus,
     performance_rating: row.performance_rating,
     meta: row.meta as ObservationMeta,

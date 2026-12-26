@@ -392,6 +392,7 @@ const NewObservationForm: React.FC<NewObservationFormProps> = ({
             .from("teachers")
             .select("id,grapeseed_id, name, email, school_name, campus, worksheet_url")
             .eq("trainer_id", user!.id)
+            .is("removed_at", null)
             .order("name", { ascending: true });
           if (data && !error) {
             loadedData = data as TeacherOption[];
@@ -516,6 +517,7 @@ const NewObservationForm: React.FC<NewObservationFormProps> = ({
       .select("school_name, campus, worksheet_url")
       .eq("trainer_id", user.id)
       .eq("email", teacherEmail.trim().toLowerCase())
+      .is("removed_at", null)
       .not("worksheet_url", "is", null);
     if (error) {
       setEmailSearchStatus("idle");
@@ -730,6 +732,7 @@ const NewObservationForm: React.FC<NewObservationFormProps> = ({
         id: newObsId,
         trainer_id: currentUser.id,
         teacher_id: finalTeacherId,
+        grapeseed_id: meta.grapeseed_id ?? null,
         status: "draft",
         meta: { ...meta, teacherWorkbookUrl: finalWorksheetUrl || null }, // Include workbook URL in JSON
         indicators: [],

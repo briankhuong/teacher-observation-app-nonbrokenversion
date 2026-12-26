@@ -40,6 +40,7 @@ router.post("/api/sync-teachers", async (req, res) => {
   const logs = [];
   const log = (m) => { console.log(m); logs.push(m); };
   const touchedTeacherIds = new Set();
+  const failedCampusIds = new Set();
   try {
     /* 1. TRAINER IDENTITY (Exact split logic) */
     const { data: { user: trainerUser }, error: userErr } = await supabase.auth.admin.getUserById(userId);
@@ -62,7 +63,7 @@ router.post("/api/sync-teachers", async (req, res) => {
         /* 3. FETCH CLASSES & DB TEACHERS FOR THIS CAMPUS */
         const classUrl = `https://services.grapeseed.com/admin/v1/schools/${schoolRow.official_code}/classes?campusId=${targetCampusId}&offset=0&limit=100&disabled=false`;
         const classResp = await fetch(classUrl, { headers: getHeaders(token) });
-        if (!classResp.ok) return;
+        if (!classResp.ok) { failedCampusIds.add(targetCampusId); log(`${schoolLogPrefix} ❌ Classes failed: ${classResp.status}`); return; }
         const classData = await classResp.json();
         const apiClasses = classData.schoolClasses || classData || [];
         const apiActiveIds = new Set();
@@ -78,6 +79,7 @@ router.post("/api/sync-teachers", async (req, res) => {
           .eq("trainer_id", userId);
         if (teachersErr) {
           log(`${schoolLogPrefix} ❌ Error fetching teachers: ${teachersErr.message}`);
+          failedCampusIds.add(targetCampusId);
           return;
         }
         const dbCampusTeachers = campusTeachers || [];
@@ -224,6 +226,7 @@ router.post("/api/sync-teachers", async (req, res) => {
         }
       } catch (schoolErr) {
         log(`${schoolLogPrefix} ❌ Error: ${schoolErr.message}`);
+        failedCampusIds.add(targetCampusId);
       }
     }, { concurrency: 15 });
     /* 🟢 GHOST HUNTER CLEANUP (The Purge) */
@@ -231,13 +234,15 @@ router.post("/api/sync-teachers", async (req, res) => {
       const safeListArray = Array.from(touchedTeacherIds);
       const { data: ghosts, error: ghostErr } = await supabase
         .from("teachers")
-        .select("id, tags, name, email, school_name")
+        .select("id, tags, name, email, school_name, campus_id, grapeseed_id")
         .eq("trainer_id", userId)
         .not("id", "in", `(${safeListArray.join(",")})`);
       if (ghostErr) {
         log(`👻 Ghost Hunter Query Failed: ${ghostErr.message}`);
       } else if (ghosts && ghosts.length > 0) {
         const validGhosts = ghosts.filter(t => {
+          // Không kết luận Inactive khi campus tải lỗi hoặc giáo viên chưa có ID
+          if (!t.grapeseed_id || failedCampusIds.has(t.campus_id)) return false;
           const currentTags = t.tags || [];
           return JSON.stringify(currentTags) !== JSON.stringify(["Inactive"]);
         });
@@ -630,7 +635,7 @@ router.post("/api/pulse-audit", async (req, res) => {
             // Fetch DB Teachers (SCHOOL scope for Handshake, CAMPUS scope for Diffing)
             const { data: allSchoolTeachers } = await supabase
               .from("teachers")
-              .select("id, email, grapeseed_id, tags, campus_id, campus, school_id, name")
+              .select("id, email, grapeseed_id, tags, campus_id, campus, school_id, name, removed_at")
               .eq("school_id", schoolRow.id);
             // Filter for THIS specific campus loop
             const currentCampusTeachers = (allSchoolTeachers || []).filter(t => t.campus_id === schoolRow.campus_id);
@@ -678,7 +683,7 @@ router.post("/api/pulse-audit", async (req, res) => {
             }
             // [D] AUDIT TAGS (Active & Inactive)
             // 1. Check Active Teachers for Bad Tags
-            const activeDbTeachers = currentCampusTeachers.filter(t => apiActiveIds.has((t.grapeseed_id || "").toLowerCase()));
+            const activeDbTeachers = currentCampusTeachers.filter(t => !t.removed_at && apiActiveIds.has((t.grapeseed_id || "").toLowerCase()));
             await pMap(activeDbTeachers, async (t) => {
               try {
                 const gseedId = t.grapeseed_id;
@@ -739,7 +744,7 @@ router.post("/api/pulse-audit", async (req, res) => {
               }
             }, { concurrency: 5 });
             // 2. Check Inactive Teachers (Should have "Inactive")
-            const inactiveDbTeachers = currentCampusTeachers.filter(t => !apiActiveIds.has((t.grapeseed_id || "").toLowerCase()));
+            const inactiveDbTeachers = currentCampusTeachers.filter(t => !t.removed_at && !apiActiveIds.has((t.grapeseed_id || "").toLowerCase()));
             inactiveDbTeachers.forEach(t => {
               const currentTags = Array.isArray(t.tags) ? t.tags : [];
               const hasInactive = currentTags.some(tag => tag.toLowerCase() === "inactive");

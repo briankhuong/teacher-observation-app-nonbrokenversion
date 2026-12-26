@@ -38,6 +38,7 @@ export interface TeacherRow {
   created_at: string;
   updated_at: string;
   last_visit?: string | null;
+  removed_at?: string | null;
 }
 type TeacherFormState = {
   name: string;
@@ -333,7 +334,7 @@ const TeacherViewModal: React.FC<TeacherViewModalProps> = ({
           )}
           <button type="button" className="btn" onClick={onCancel}>Close</button>
           <button type="button" className="btn btn-primary" onClick={() => onEdit(row)}>Edit</button>
-          <button type="button" className="btn btn-ghost btn-danger" onClick={() => onDelete(row)}>Delete</button>
+          <button type="button" className="btn btn-ghost btn-danger" onClick={() => onDelete(row)}>{row.removed_at ? "Khôi phục" : "Ẩn"}</button>
         </div>
       </div>
     </div>
@@ -454,6 +455,7 @@ const TeacherFormModal: React.FC<TeacherFormModalProps> = ({
       .select("school_name, campus, worksheet_url")
       .eq("trainer_id", user.id)
       .eq("email", form.email.trim().toLowerCase())
+      .is("removed_at", null)
       .not("worksheet_url", "is", null);
     if (error) {
       console.error("Lookup failed", error);
@@ -838,6 +840,7 @@ export const TeachersScreen: React.FC = () => {
   const [viewingRow, setViewingRow] = useState<TeacherRow | null>(null);
   const [showViewModal, setShowViewModal] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [showRemoved, setShowRemoved] = useState(false);
   const [filterStatus, setFilterStatus] = useState<'all' | 'new' | 'active' | 'mutual' | 'inactive'>('active');
   // 🆕 Remember which tab to restore when search is cleared
   const [preSearchTab, setPreSearchTab] = useState<typeof filterStatus | null>(null);
@@ -1028,7 +1031,7 @@ export const TeachersScreen: React.FC = () => {
   const handleReject = async (teacherId: string) => {
     const { error } = await supabase
       .from("teachers")
-      .delete()
+      .update({ removed_at: new Date().toISOString() })
       .eq("id", teacherId)
       .eq("trainer_id", user?.id);
     if (error) {
@@ -1044,11 +1047,11 @@ export const TeachersScreen: React.FC = () => {
   };
   const handleRejectSelected = async () => {
     if (selectedTeacherIds.size === 0) return;
-    if (!window.confirm(`Delete ${selectedTeacherIds.size} selected teacher(s)? This cannot be undone.`)) return;
+    if (!window.confirm(`Ẩn ${selectedTeacherIds.size} giáo viên đã chọn? Có thể khôi phục sau.`)) return;
     const ids = Array.from(selectedTeacherIds);
     const { error } = await supabase
       .from("teachers")
-      .delete()
+      .update({ removed_at: new Date().toISOString() })
       .in("id", ids)
       .eq("trainer_id", user?.id);
     if (error) {
@@ -1481,7 +1484,7 @@ export const TeachersScreen: React.FC = () => {
                   className="btn btn-ghost"
                   style={{ color: '#ef4444', padding: '0 4px' }}
                   onClick={() => {
-                    if (window.confirm(`Delete teacher "${info.row.original.name}"?`)) {
+                    if (window.confirm(`Ẩn giáo viên "${info.row.original.name}"?`)) {
                       handleReject(info.row.original.id);
                     }
                   }}
@@ -1569,10 +1572,12 @@ export const TeachersScreen: React.FC = () => {
             status,
             is_active,
             tags,
+            removed_at,
             created_at,
             updated_at
-          `)
+            `)
           .eq("trainer_id", trainerId) // Ensure we only get our teachers
+          .filter("removed_at", showRemoved ? "not.is" : "is", null)
           .order("school_name", { ascending: true })
           .order("campus", { ascending: true })
           .order("name", { ascending: true });
@@ -1618,7 +1623,7 @@ export const TeachersScreen: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [trainerId, refreshKey]);
+  }, [trainerId, refreshKey, showRemoved]);
   const openCreate = () => {
     setFormMode("create");
     setEditingRow(null);
@@ -1649,18 +1654,19 @@ export const TeachersScreen: React.FC = () => {
     setShowViewModal(false);
   };
   const handleDelete = async (row: TeacherRow) => {
-    const ok = window.confirm(
-      `Delete teacher "${row.name}"?\nThis cannot be undone.`
-    );
+    const restoring = !!row.removed_at;
+    const ok = window.confirm(restoring
+      ? `Khôi phục giáo viên "${row.name}"?`
+      : `Ẩn giáo viên "${row.name}"? Có thể khôi phục sau.`);
     if (!ok) return;
     const { error } = await supabase
       .from("teachers")
-      .delete()
+      .update({ removed_at: restoring ? null : new Date().toISOString() })
       .eq("id", row.id)
       .eq("trainer_id", trainerId);
     if (error) {
-      console.error("[DB] delete teacher error", error);
-      alert("Could not delete teacher. Please try again.");
+      console.error("[DB] hide teacher error", error);
+      alert("Could not update teacher. Please try again.");
       return;
     }
     setRows((prev) => prev.filter((t) => t.id !== row.id));
@@ -1974,6 +1980,13 @@ export const TeachersScreen: React.FC = () => {
                 title="Sync with GrapeSEED"
               >
                 <RefreshCw size={18} strokeWidth={2} />
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => { setShowRemoved(v => !v); setFilterStatus('all'); }}
+              >
+                {showRemoved ? "← Danh sách" : "Đã ẩn"}
               </button>
               <ImportTeachersBtn onUploadComplete={() => setRefreshKey(prev => prev + 1)} />
               <button
