@@ -110,7 +110,13 @@ const TeacherViewModal: React.FC<TeacherViewModalProps> = ({
         `) // 🟢 Removed the join attempt and illegal comments
           .eq('grapeseed_id', row.grapeseed_id)
           .order('observation_date', { ascending: false });
-        if (!error && data) setSupportHistory(data);
+        if (!error && data) {
+          const { data: names } = await supabase.rpc('trainer_names', { ids: [...new Set(data.map((o) => o.trainer_id))] });
+          setSupportHistory(data.map((o) => ({
+            ...o,
+            profiles: { display_name: (names as any[] | null)?.find((n) => n.id === o.trainer_id)?.name },
+          })));
+        }
         if (error) console.error("Fetch Error:", error.message);
       };
       fetchHistory();
@@ -146,7 +152,7 @@ const TeacherViewModal: React.FC<TeacherViewModalProps> = ({
     if (error) {
       console.error("Deep Dive Error:", error.message);
     } else {
-      setViewingObservation(data);
+      setViewingObservation({ ...data, profiles: supportHistory.find((o) => o.id === obsId)?.profiles });
     }
     setLoadingObs(false);
   };

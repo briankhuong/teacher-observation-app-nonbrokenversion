@@ -132,6 +132,7 @@ export const usePlanningData = (trainerId: string, academicYearStart?: number) =
       const { data } = await supabase
         .from('observations')
         .select('teacher_id, grapeseed_id, school_name, observation_date, support_type')
+        .eq('trainer_id', trainerId) // planning: chỉ tính buổi của chính mình
         .or(
           [
             teacherIds.length > 0 ? `teacher_id.in.(${teacherIds.join(',')})` : null,
