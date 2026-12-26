@@ -3,18 +3,15 @@
 // lastSync = updated_at server mà máy này đã khớp; updatedAt > lastSync = có sửa chưa đẩy.
 import { get, set } from "idb-keyval";
 import { supabase } from "../supabaseClient";
-
 const keyOf = (id: string) => `obs-v1-${id}`;
 export const toMs = (v: any): number => (v ? new Date(v).getTime() : 0);
 export const isDirty = (o: any): boolean => (o?.updatedAt || 0) > (o?.lastSync || 0);
-
 export type SyncStatus = "synced" | "local-changes" | "server-newer";
 export function syncStatusOf(local: any, serverMs: number): SyncStatus {
   const lastSync = local?.lastSync || 0;
   if (lastSync && serverMs > lastSync + 1) return "server-newer";
   return !lastSync || isDirty(local) ? "local-changes" : "synced";
 }
-
 // So nội dung quan sát (bỏ qua email, link merge, scratchpad)
 function stable(v: any): any {
   if (Array.isArray(v)) return v.map(stable);
@@ -37,7 +34,6 @@ export function signature(o: any): string {
     meta: [m.teacherName, m.schoolName, m.campus, m.unit, m.lesson, m.supportType, m.date],
   }));
 }
-
 export function fromServerRow(row: any) {
   const at = toMs(row.updated_at);
   return {
@@ -54,7 +50,6 @@ export function fromServerRow(row: any) {
     hasLocalEdits: false,
   };
 }
-
 // Tự chữa bản ghi lệch mốc: chỉ khi nội dung giống hệt server
 export async function reconcileAndStore(local: any, row: any, storageKey: string) {
   const serverMs = toMs(row.updated_at);
@@ -64,18 +59,18 @@ export async function reconcileAndStore(local: any, row: any, storageKey: string
   await set(storageKey, fixed);
   return fixed;
 }
-
 const defined = (o: any) => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v !== undefined));
-
 // Workspace lưu: gộp với bản cũ, chỉ đánh dấu "có sửa" khi nội dung thật sự đổi
 export function mergeForSave(existing: any, incoming: any) {
   const lastSync = Math.max(existing?.lastSync || 0, incoming.lastSync || 0);
+  const picked = incoming.indicators?.[0]?.performance_rating; // null = người dùng chọn để trống
   const next: any = {
     ...existing,
     ...defined(incoming),
     meta: { ...existing?.meta, ...defined(incoming.meta) },
-    performance_rating:
-      incoming.performance_rating || incoming.indicators?.[0]?.performance_rating || existing?.performance_rating || null,
+    performance_rating: picked !== undefined
+      ? picked
+      : incoming.performance_rating || existing?.performance_rating || null,
     adminSummaryVN: incoming.adminSummaryVN ?? existing?.adminSummaryVN ?? null,
     lastSync,
   };
@@ -84,7 +79,6 @@ export function mergeForSave(existing: any, incoming: any) {
   next.hasLocalEdits = isDirty(next);
   return next;
 }
-
 // Ghi vài trường lên server (email, merge, summary) mà không làm lệch trạng thái
 export async function patchServer(
   id: string,
@@ -93,7 +87,6 @@ export async function patchServer(
   const { data: before, error: readError } = await supabase
     .from("observations").select("meta, updated_at").eq("id", id).maybeSingle();
   if (readError) throw readError;
-
   let afterMs = 0;
   if (before) {
     const body: any = { ...patch.columns };
@@ -103,7 +96,6 @@ export async function patchServer(
     if (error) throw error;
     afterMs = toMs(data.updated_at);
   }
-
   // Đọc bản local SAU khi ghi server để không đè autosave vừa xảy ra
   const local: any = await get(keyOf(id));
   const meta = { ...(before?.meta || {}), ...(local?.meta || {}), ...patch.meta };

@@ -32,6 +32,7 @@ import { GrapeSeedLoginModal } from './components/GrapeSeedLoginModal';
 import type { TeacherEntry } from "./emailTemplates/adminUpdateBulk";
 import type { PerformanceRating } from "./constants";
 import { prepStatus, validPrep } from "./utils/gaReport";
+import { matchesServer, asSynced } from "./db/resolveConflict";
 // ✅ CORRECT (Matches your screenshots & Vercel settings)
 const MERGE_SERVER_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000";
 const SUMMARY_STATE_KEY = "obs-am-summary-v1";
@@ -237,7 +238,6 @@ async function persistMergedLinkToObservationMeta(obsId: string, patch: any) {
     return { ...(local?.meta || {}), ...patch };
   }
 }
-
 function groupBy<T>(
   items: T[],
   keyFn: (item: T) => string
@@ -1169,7 +1169,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
             .in("school_name", mySchoolNames) // 🟢 Only fetch teachers for MY schools
             .is("removed_at", null)
             .order("name");
-            if (!tError) {
+          if (!tError) {
             await set("offline_teachers", teachers || []);
             console.log(`🔥 Fetched ${teachers?.length || 0} teachers.`);
           }
@@ -1441,7 +1441,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
         indicators: localData.indicators,
         status: localData.status,
         updated_at: new Date(localData.updatedAt || Date.now()).toISOString(),
-        admin_summary_vn: localData.adminSummaryVN ?? undefined,
+        admin_summary_vn: localData.adminSummaryVN ?? (localData.clearSummary ? null : undefined),
         performance_rating: localData.performance_rating || localData.indicators?.[0]?.performance_rating || null,
       };
       const { error } = await supabase.from("observations").upsert(payload).select('id');
@@ -1478,7 +1478,8 @@ export const DashboardShell: React.FC<DashboardProps> = ({
         meta: { ...localData.meta, teacher_id: finalTeacherId, grapeseed_id: finalGsId },
         lastSync: serverUpdatedAt,
         updatedAt: serverUpdatedAt,
-        hasLocalEdits: false
+        hasLocalEdits: false,
+        clearSummary: undefined,
       };
       await set(storageKey, finalPayload);
       // 6. Refresh the whole dashboard to ensure UI matches the fresh IndexedDB data
@@ -1494,19 +1495,19 @@ export const DashboardShell: React.FC<DashboardProps> = ({
   };
   const handleConflictResolved = async (mergedData: any) => {
     try {
-      console.log("💾 Saving resolved data & Force Pushing...", mergedData);
-      // 1. Save to Disk
-      // 🟢 FIX: Ensure we write to the correct key
       const storageKey = `${STORAGE_PREFIX}${mergedData.id}`;
-      await set(storageKey, mergedData);
-      // 2. Close Modal
       setIsConflictModalOpen(false);
-      // 3. 🟢 FORCE PUSH
-      // Pass 'true' as the 3rd argument to skip the conflict check
-      // because we JUST resolved the conflict!
-      await handlePush(mergedData.id, mergedData, true);
+      // Giống hệt server: chỉ lưu xuống máy, không push
+      if (matchesServer(mergedData, conflictServerData)) {
+        await set(storageKey, asSynced(mergedData, conflictServerData));
+        await refreshDashboard();
+        return;
+      }
+      await set(storageKey, mergedData);
+      // Không force: server đổi tiếp trong lúc đang xem thì hỏi lại
+      await handlePush(mergedData.id, mergedData);
     } catch (err) {
-      console.error("❌ Failed to save resolved conflict:", err);
+      console.error("Failed to save resolved conflict:", err);
       alert("Error saving your changes. Please try again.");
     }
   };
