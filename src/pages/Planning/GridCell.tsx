@@ -46,6 +46,9 @@ const GridCell: React.FC<GridCellProps> = ({
     if (visitCount) return `Visit${visitCount > 1 ? ` ×${visitCount}` : ''}`;
     return null;
   }, [visiblePlans]);
+  const cancelledLabel = [...new Set(
+    visiblePlans.filter(p => p.status === 'cancelled').map(p => p.activity_type)
+  )].join('+');
   const handleClick = () => {
     if (!activeTool || allCompleted) return;
     if (activeTool === 'Eraser') {
@@ -79,7 +82,7 @@ const GridCell: React.FC<GridCellProps> = ({
   const handleContextMenu = (e: React.MouseEvent) => {
     e.preventDefault();
     if (allCompleted) return;
-    const activePlans = visiblePlans.filter(p => p.status !== 'completed' && p.status !== 'cancelled');
+    const activePlans = visiblePlans.filter(p => p.status !== 'completed');
     if (activePlans.length === 0) return;
     if (activePlans.length === 1) {
       onOpenMenu(e.clientX, e.clientY, teacher, monthKey, activePlans[0]);
@@ -103,7 +106,12 @@ const GridCell: React.FC<GridCellProps> = ({
     <>
       <td className={getCellClass()} onClick={handleClick} onContextMenu={handleContextMenu}>
         <div style={{ position: 'relative', width: '100%', height: '100%' }}>
-          {summary && <span className="activity-label">{summary}</span>}
+          {(summary || cancelledLabel) && (
+            <span className="activity-label">
+              {summary}{summary && cancelledLabel ? ' ' : ''}
+              {cancelledLabel && <span className="activity-cancelled">{cancelledLabel}</span>}
+            </span>
+          )}
           <div className="cell-icons">
             {allCompleted && <Lock className="lock-icon" />}
             {someCompleted && <CheckCircle className="partial-check-icon" />}

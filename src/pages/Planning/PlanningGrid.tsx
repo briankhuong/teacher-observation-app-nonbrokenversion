@@ -141,7 +141,8 @@ const PlanningGrid: React.FC = () => {
     // 1. STRICT PLAN CHECK: Must match the unique teacher_id for this row
     const plan = plans.find(p =>
       p.teacher_id === teacher.id &&
-      p.month_key === emailFilters.month
+      p.month_key === emailFilters.month &&
+      p.status !== 'cancelled'
     );
     // 2. STRICT OBSERVATION CHECK: Must match Grapeseed ID AND School Name
     // (Prevents an observation at School A from lighting up the row for School B)
@@ -412,6 +413,7 @@ const PlanningGrid: React.FC = () => {
           // 3. Check Drafts (Pending Updates)
           const draft = pendingUpdates[cellKey];
           if (draft) {
+            if (draft.status === 'cancelled') return;
             if (draft.activity_type === 'LVA') lvaCount++;
             else if (draft.activity_type === 'Visit') visitCount++;
             return;
@@ -465,7 +467,7 @@ const PlanningGrid: React.FC = () => {
     if (obs) return { kind: 'obs', activity_type: obs.support_type };
     const cellKey = `${teacher.id}-${monthKey}`;
     const draft = pendingUpdates[cellKey];
-    if (draft) return { kind: 'draft', activity_type: draft.activity_type, planId: draft.id };
+    if (draft?.status === 'cancelled') return { kind: 'none' };
     const plan = plans.find((p: any) => p.teacher_id === teacher.id && p.month_key === monthKey);
     if (plan && !pendingDeletes.has(plan.id) && plan.status !== 'cancelled') {
       return { kind: 'plan', activity_type: plan.activity_type, planId: plan.id };
@@ -875,7 +877,7 @@ const PlanningGrid: React.FC = () => {
               );
               if (!hasVisibleTeacherInSchool) return null; // Hides empty schools entirely
               const isExpanded = !!expandedSchools[school];
-              const schoolVisitTotal = plans.filter(p => p.school_name === school && p.activity_type === 'Visit').length;
+              const schoolVisitTotal = plans.filter(p => p.school_name === school && p.activity_type === 'Visit' && p.status !== 'cancelled').length;
               return (
                 <React.Fragment key={school}>
                   <tr className="school-row" onClick={() => toggleSchool(school)}>
