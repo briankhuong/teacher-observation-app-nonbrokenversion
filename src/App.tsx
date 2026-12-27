@@ -83,6 +83,7 @@ const App: React.FC = () => {
   const [session, setSession] = useState<any>(null);
   const [isSyncing, setIsSyncing] = useState(false); // 🟢 NEW
   const [canGrade, setCanGrade] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
     if (!session?.user?.id) { setCanGrade(false); return; }
     speechFetch("access").then(() => setCanGrade(true)).catch(() => setCanGrade(false));
@@ -198,59 +199,52 @@ const App: React.FC = () => {
     <div className="app-root">
       <header className={`top-bar ${!isHeaderVisible ? 'top-bar-hidden' : ''}`}>
         <div className="top-bar-left">
-          <div className="app-title">GSVN • Trainer Webnotes</div>
+          <div className="app-title">GSVN<span className="title-long"> • Trainer Webnotes</span></div>
         </div>
         <div className="top-bar-right">
           <span
-            className="badge"
-            onClick={() => {
-              if (trainerName) setShowSettings(true);
-            }}
-            style={{
-              cursor: trainerName ? 'pointer' : 'default',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px'
-            }}
+            className="badge nav-trainer"
+            onClick={() => { if (trainerName) setShowSettings(true); }}
+            style={{ cursor: trainerName ? 'pointer' : 'default' }}
             title="Click to open Trainer Settings"
           >
-            {trainerName ? `Trainer: ${trainerName}` : 'Not Signed In'}
-            {trainerName && <span>⚙️</span>} {/* Optional: Visual cue */}
+            {trainerName ? `Trainer: ${trainerName} ⚙️` : 'Not Signed In'}
           </span>
-          {/* 🟢 NEW: Offline/Online Indicator */}
           <span className={`badge ${isOnline ? 'badge-success' : 'badge-warning'}`}>
             {isOnline ? '🟢 Online' : '🟠 Offline Mode'}
-            {/* 🟢 NEW: Sync Spinner */}
             {isSyncing && <span className="sync-spinner"> 🔄 Syncing...</span>}
           </span>
-          <button className="btn-ghost" onClick={goToDashboard}>
-            Dashboard
-          </button><button className="btn-ghost" onClick={goToPlanning}>
-            Planning
-          </button>
-          <button
-            className="btn-ghost"
-            style={{ opacity: canGrade ? 1 : 0.4 }}
-            onClick={() => canGrade ? setScreen("speech") : alert("Tính năng chưa mở cho tài khoản này")}
-          >
-            🎙 Recording
-          </button>
-          <button className="btn-ghost" onClick={goToTeachers}>
-            Teachers
-          </button>
-          <button className="btn-ghost" onClick={goToSchools}>
-            Schools
-          </button>
-          {/* 🟢 WITH THIS: */}
-          <button className="btn-ghost" type="button" onClick={handleLogout}>
-            Sign out
-          </button>
-          <button
-            className="btn btn-primary"
-            type="button"
-            onClick={() => setShowNewObservationForm(true)}
-          >
+          <nav className={`main-nav ${menuOpen ? 'open' : ''}`} onClick={() => setMenuOpen(false)}>
+            <button type="button" className="btn-ghost" onClick={goToDashboard}>Dashboard</button>
+            <button type="button" className="btn-ghost" onClick={goToPlanning}>Planning</button>
+            <button
+              type="button"
+              className="btn-ghost"
+              style={{ opacity: canGrade ? 1 : 0.4 }}
+              onClick={() => canGrade ? setScreen("speech") : alert("Tính năng chưa mở cho tài khoản này")}
+            >
+              🎙 Recording
+            </button>
+            <button type="button" className="btn-ghost" onClick={goToTeachers}>Teachers</button>
+            <button type="button" className="btn-ghost" onClick={goToSchools}>Schools</button>
+            {trainerName && (
+              <button type="button" className="btn-ghost nav-only-narrow" onClick={() => setShowSettings(true)}>
+                Settings ({trainerName})
+              </button>
+            )}
+            <button type="button" className="btn-ghost" onClick={handleLogout}>Sign out</button>
+          </nav>
+          <button className="btn btn-primary" type="button" onClick={() => setShowNewObservationForm(true)}>
             New Observation
+          </button>
+          <button
+            type="button"
+            className="btn menu-toggle"
+            aria-label="Menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(o => !o)}
+          >
+            {menuOpen ? '✕' : '☰'}
           </button>
         </div>
       </header>

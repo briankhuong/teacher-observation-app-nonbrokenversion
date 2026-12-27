@@ -523,6 +523,8 @@ export const DashboardShell: React.FC<DashboardProps> = ({
     useState<DashboardObservationRow[]>([]);
   // Stats sidebar data
   const [schoolsAll, setSchoolsAll] = useState<any[]>([]);
+  const [showActions, setShowActions] = useState(false);
+  const [showStats, setShowStats] = useState(false);
   // Custom summary entries (inline editable)
   const defaultCustomEntries = {
     trainingDelivered: { label: "Training Delivered", values: { GSE: "", "Com-LSE": "", "Com-Nexus": "", "Com-Connect": "", LSE: "", Connect: "", Nexus: "" } as Record<string, string>, position: 1, type: "multi-number" },
@@ -3386,15 +3388,15 @@ export const DashboardShell: React.FC<DashboardProps> = ({
   return (
     <>
       <div className="card">
-        <div className="card-header">
+        <div className="card-header dash-header">
           <div>
             <div className="card-title">Observations</div>
             <div className="card-subtitle">
               Tap an observation to continue, or create a new one.
             </div>
           </div>
-          <div className="toolbar">
-            <div className="toolbar-group">
+          <div className={`toolbar dash-toolbar ${showActions ? 'open' : ''}`}>
+            <div className="toolbar-group dash-search">
               <span>Search</span>
               <input
                 className="input search-input"
@@ -3403,7 +3405,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
                 placeholder="Teacher, school, campus…"
               />
             </div>
-            <div className="toolbar-group">
+            <div className="toolbar-group dash-action">
               <button
                 type="button"
                 className="btn"
@@ -3419,7 +3421,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
                 AM Summary…
               </button>
             </div>
-            <div className="toolbar-group">
+            <div className="toolbar-group dash-action">
               <button
                 type="button"
                 className="btn"
@@ -3441,7 +3443,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
               </button>
             </div>
             {/* 🆕 Import button */}
-            <div className="toolbar-group">
+            <div className="toolbar-group dash-action">
               <button
                 type="button"
                 className="btn"
@@ -3462,7 +3464,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
             </div>
             {/* --- Bell Icon with Red Dot next to Online Badge --- */}
             {/* 🔔 LUCIDE NOTIFICATION BELL */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginLeft: '8px' }}>
+            <div className="dash-bell" style={{ display: 'flex', alignItems: 'center', gap: '16px', marginLeft: '8px' }}>
               <div
                 style={{ position: 'relative', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
                 onClick={() => setIsActionDashboardOpen(true)}
@@ -3484,7 +3486,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
               </div>
             </div>
             {/* ⚡️ MINIMALIST PULSE TRIGGER */}
-            <div className="toolbar-group" style={{ marginLeft: '4px' }}>
+            <div className="toolbar-group dash-action" style={{ marginLeft: '4px' }}>
               <button
                 type="button"
                 title="Force Sync Pulse"
@@ -3500,11 +3502,20 @@ export const DashboardShell: React.FC<DashboardProps> = ({
                 onClick={runSyncPulse}
               >
                 <Activity size={20} />
+                <span className="pulse-label">Sync Pulse</span>
               </button>
             </div>
+            <button
+              type="button"
+              className="btn dash-more"
+              aria-expanded={showActions}
+              onClick={() => setShowActions(o => !o)}
+            >
+              ⋯ Actions
+            </button>
           </div>
         </div>
-        <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
+        <div className="dash-body" style={{ display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
           <div className="obs-list" style={{ flex: 1 }}>
             {/* existing obs-list content remains exactly the same */}
             {loading && observations.length === 0 ? (
@@ -3528,20 +3539,33 @@ export const DashboardShell: React.FC<DashboardProps> = ({
           </div>
           {/* 🟢 NEW: Stats Sidebar */}
           {/* 🟢 UPDATED: Merged System + Custom Stats Sidebar */}
-          <div style={{
-            width: '260px',
-            paddingTop: '48px',
-            paddingRight: '16px',
-            paddingBottom: '16px',
-            paddingLeft: '16px',
-            position: 'sticky',
-            top: '16px',
-            background: 'var(--card-bg, #1e293b)',
-            borderRadius: '12px',
-            border: '1px solid #334155',
-            fontSize: '13px',
-            color: 'var(--text-main, #f8fafc)',
-          }}>
+          <div
+            className={`dash-stats ${showStats || isEditingCustom ? 'open' : ''}`}
+            style={{
+              width: '260px',
+              paddingTop: '48px',
+              paddingRight: '16px',
+              paddingBottom: '16px',
+              paddingLeft: '16px',
+              position: 'sticky',
+              top: '16px',
+              background: 'var(--card-bg, #1e293b)',
+              borderRadius: '12px',
+              border: '1px solid #334155',
+              fontSize: '13px',
+              color: 'var(--text-main, #f8fafc)',
+            }}
+          >
+            <div className="dash-stats-summary">
+              <span>
+                {(snapshot?.system_stats || stats).exclusiveSchools} schools,{' '}
+                {(snapshot?.system_stats || stats).activeTeachers} teachers,{' '}
+                {(snapshot?.system_stats || stats).visitedSchools} visits done
+              </span>
+              <button type="button" className="btn" onClick={() => setShowStats(o => !o)}>
+                {showStats ? 'Hide stats' : 'All stats'}
+              </button>
+            </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <button
@@ -3850,344 +3874,347 @@ export const DashboardShell: React.FC<DashboardProps> = ({
             })()}
           </div>
         </div>
-      </div>
+      </div >
       {/* ---------- TEACHER / ADMIN ACTION MODAL ---------- */}
-      {actionModal && modalObservation && (
-        <div
-          className="obs-action-modal-backdrop"
-          onClick={() => setActionModal(null)}
-        >
-          <div className="obs-action-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="obs-action-modal-header">
-              <div className="obs-action-modal-title">
-                {actionModal.role === "teacher"
-                  ? "Teacher actions"
-                  : "Admin actions"}
-              </div>
-              <div className="obs-action-modal-subtitle">
-                {modalObservation.teacherName} – {modalObservation.schoolName} •{" "}
-                {modalObservation.campus}
-              </div>
-            </div>
-            <div className="obs-action-modal-body">
-              {actionModal.role === "teacher" ? (
-                <>
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => {
-                      setActionModal(null);
-                      handlePreCallEmail(modalObservation);
-                    }}
-                  >
-                    Pre call email
-                  </button>
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => {
-                      setActionModal(null);
-                      handlePostCallEmail(modalObservation);
-                    }}
-                  >
-                    Post call email
-                  </button>
-                  {/* TEACHER BUTTON */}
-                  {/* 🟢 FIXED TEACHER BUTTON */}
-                  <button
-                    type="button"
-                    className="btn"
-                    // Disable if THIS specific observation is currently merging
-                    disabled={mergingTeacherId === modalObservation.id}
-                    onClick={() => {
-                      // 1. Close modal immediately (so user sees the progress bar on the card)
-                      setActionModal(null);
-                      // 2. Start the process
-                      handleMergeTeacherWorkbook(modalObservation);
-                    }}
-                  >
-                    {/* Show spinner only if THIS observation is merging (though modal usually closes fast) */}
-                    {mergingTeacherId === modalObservation.id ? (
-                      <>
-                        <i className="fa fa-spinner fa-spin" style={{ marginRight: '8px' }}></i>
-                        Merging...
-                      </>
-                    ) : (
-                      "Merge teacher workbook"
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => {
-                      setActionModal(null);
-                      openTeacherMessage(modalObservation);
-                    }}
-                  >
-                    Teacher message (copy)
-                  </button>
-                </>
-              ) : (
-                <>
-                  {/* ADMIN BUTTON */}
-                  {/* 🟢 FIXED ADMIN BUTTON */}
-                  <button
-                    type="button"
-                    className="btn"
-                    disabled={mergingAdminId === modalObservation.id}
-                    onClick={() => {
-                      setActionModal(null);
-                      handleMergeAdminWorkbook(modalObservation);
-                    }}
-                  >
-                    {mergingAdminId === modalObservation.id ? (
-                      <>
-                        <i className="fa fa-spinner fa-spin" style={{ marginRight: '8px' }}></i>
-                        Merging...
-                      </>
-                    ) : (
-                      "Merge admin workbook"
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => {
-                      setActionModal(null);
-                      handleAdminUpdateEmail(modalObservation);
-                    }}
-                  >
-                    Admin update email
-                  </button>
-                </>
-              )}
-            </div>
-            <div className="obs-action-modal-footer">
-              <button
-                type="button"
-                className="btn"
-                onClick={() => setActionModal(null)}
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-      {/* ---------- AM SUMMARY MODAL ---------- */}
-      {showAmSummary && (
-        <div className="am-summary-backdrop">
-          <div className="am-summary-modal">
-            <div className="am-summary-header">
-              <div>
-                <div className="am-summary-title">Monthly summary for AMs</div>
-                <div className="am-summary-sub">
-                  Choose a month and Account Manager, review the table, then copy
-                  the email body into Outlook.
+      {
+        actionModal && modalObservation && (
+          <div
+            className="obs-action-modal-backdrop"
+            onClick={() => setActionModal(null)}
+          >
+            <div className="obs-action-modal" onClick={(e) => e.stopPropagation()}>
+              <div className="obs-action-modal-header">
+                <div className="obs-action-modal-title">
+                  {actionModal.role === "teacher"
+                    ? "Teacher actions"
+                    : "Admin actions"}
+                </div>
+                <div className="obs-action-modal-subtitle">
+                  {modalObservation.teacherName} – {modalObservation.schoolName} •{" "}
+                  {modalObservation.campus}
                 </div>
               </div>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => setShowAmSummary(false)}
-              >
-                Close
-              </button>
-            </div>
-            <div className="am-summary-controls">
-              <div className="toolbar-group">
-                <span>Month</span>
-                <select
-                  className="select"
-                  value={summaryMonth}
-                  onChange={(e) => {
-                    setSummaryMonth(e.target.value);
-                    setSummaryAmKey(""); // reset AM when month changes
-                  }}
-                >
-                  <option value="">Select…</option>
-                  {availableMonths.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="toolbar-group">
-                <span>Account Manager</span>
-                <select
-                  className="select"
-                  value={summaryAmKey}
-                  onChange={(e) => setSummaryAmKey(e.target.value)}
-                  disabled={!summaryMonth}
-                >
-                  <option value="">
-                    {summaryMonth ? "Select…" : "Choose month first"}
-                  </option>
-                  {amsForSelectedMonth.map((am) => (
-                    <option key={am.key} value={am.key}>
-                      {am.name} ({am.email})
-                    </option>
-                  ))}
-                </select>
-              </div>
-              {sentInfo && (
-                <div className="am-summary-sent">Marked as sent on {sentInfo}</div>
-              )}
-            </div>
-            {summaryRows.length > 0 && (
-              <>
-                <div className="am-summary-table-wrapper">
-                  <table className="am-summary-table">
-                    <thead>
-                      <tr>
-                        <th>School</th>
-                        <th>Campus</th>
-                        <th>Teacher</th>
-                        <th style={{ width: "100px" }}>Status</th>
-                        {/* Widen this column slightly */}
-                        <th style={{ width: "40%" }}>Next steps / Key issues</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {summaryRows.map((row, idx) => (
-                        <tr key={`${row.schoolName}-${row.teacherName}-${idx}`}>
-                          <td>{row.schoolName}</td>
-                          <td>{row.campus}</td>
-                          <td>{row.teacherName}</td>
-                          <td>
-                            <select
-                              className="select select-compact"
-                              value={row.status}
-                              onChange={(e) => {
-                                const value = e.target.value as any;
-                                setSummaryRows((prev) =>
-                                  prev.map((r, i) =>
-                                    i === idx ? { ...r, status: value } : r
-                                  )
-                                );
-                              }}
-                            >
-                              <option value="none">–</option>
-                              <option value="green">Green</option>
-                              <option value="red">Red</option>
-                            </select>
-                          </td>
-                          <td>
-                            {/* 🟢 LOGIC UPDATE: Only show Blue Box if text DIFFERS from current edit */}
-                            {(row as any).adminSummaryVn &&
-                              (row as any).adminSummaryVn.trim() !== row.nextSteps.trim() && (
-                                <div
-                                  style={{
-                                    marginBottom: 8,
-                                    padding: 8,
-                                    background: "rgba(56, 189, 248, 0.1)",
-                                    borderRadius: 6,
-                                    border: "1px solid rgba(56, 189, 248, 0.3)",
-                                    fontSize: 11,
-                                  }}
-                                >
-                                  <div
-                                    style={{
-                                      display: "flex",
-                                      justifyContent: "space-between",
-                                      marginBottom: 4,
-                                    }}
-                                  >
-                                    <strong style={{ color: "#0ea5e9" }}>
-                                      Original (VN):
-                                    </strong>
-                                    <button
-                                      type="button"
-                                      style={{
-                                        background: "none",
-                                        border: "none",
-                                        cursor: "pointer",
-                                        color: "#0ea5e9",
-                                        fontSize: 10,
-                                        textDecoration: "underline",
-                                      }}
-                                      onClick={() => {
-                                        // Reset: overwrite textarea with original VN text
-                                        // (This will hide this blue box immediately)
-                                        setSummaryRows((prev) =>
-                                          prev.map((r, i) =>
-                                            i === idx
-                                              ? {
-                                                ...r,
-                                                nextSteps: (row as any).adminSummaryVn,
-                                              }
-                                              : r
-                                          )
-                                        );
-                                      }}
-                                    >
-                                      Reset to Original ↓
-                                    </button>
-                                  </div>
-                                  <div
-                                    style={{
-                                      whiteSpace: "pre-wrap",
-                                      color: "var(--text-muted)",
-                                    }}
-                                  >
-                                    {(row as any).adminSummaryVn}
-                                  </div>
-                                </div>
-                              )}
-                            <textarea
-                              className="input"
-                              style={{ width: "100%", fontSize: 12 }}
-                              placeholder="Add notes for AM..."
-                              value={row.nextSteps}
-                              onChange={(e) => {
-                                const value = e.target.value;
-                                setSummaryRows((prev) =>
-                                  prev.map((r, i) =>
-                                    i === idx ? { ...r, nextSteps: value } : r
-                                  )
-                                );
-                              }}
-                              rows={3}
-                            />
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                {/* EMAIL PREVIEW & SEND SECTION */}
-                <div className="am-summary-email-section">
-                  <div className="am-summary-email-header">
-                    <span>Final Step: Email</span>
-                  </div>
-                  <div
-                    style={{
-                      padding: 16,
-                      background: "#f3f4f6",
-                      borderRadius: 8,
-                      textAlign: "center",
-                    }}
-                  >
-                    <p
-                      style={{
-                        fontSize: 13,
-                        color: "#6b7280",
-                        marginBottom: 12,
-                      }}
-                    >
-                      Review the table above. Click below to generate the email,
-                      add your message, and send via Outlook.
-                    </p>
+              <div className="obs-action-modal-body">
+                {actionModal.role === "teacher" ? (
+                  <>
                     <button
                       type="button"
-                      className="btn btn-primary"
-                      style={{ backgroundColor: "#2563eb", color: "white" }}
-                      disabled={summaryRows.length === 0}
+                      className="btn"
                       onClick={() => {
-                        const { email, name } = parseAmKey(summaryAmKey);
-                        // Generate Table HTML for the "Sandwich"
-                        const tableHtml = `
+                        setActionModal(null);
+                        handlePreCallEmail(modalObservation);
+                      }}
+                    >
+                      Pre call email
+                    </button>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => {
+                        setActionModal(null);
+                        handlePostCallEmail(modalObservation);
+                      }}
+                    >
+                      Post call email
+                    </button>
+                    {/* TEACHER BUTTON */}
+                    {/* 🟢 FIXED TEACHER BUTTON */}
+                    <button
+                      type="button"
+                      className="btn"
+                      // Disable if THIS specific observation is currently merging
+                      disabled={mergingTeacherId === modalObservation.id}
+                      onClick={() => {
+                        // 1. Close modal immediately (so user sees the progress bar on the card)
+                        setActionModal(null);
+                        // 2. Start the process
+                        handleMergeTeacherWorkbook(modalObservation);
+                      }}
+                    >
+                      {/* Show spinner only if THIS observation is merging (though modal usually closes fast) */}
+                      {mergingTeacherId === modalObservation.id ? (
+                        <>
+                          <i className="fa fa-spinner fa-spin" style={{ marginRight: '8px' }}></i>
+                          Merging...
+                        </>
+                      ) : (
+                        "Merge teacher workbook"
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => {
+                        setActionModal(null);
+                        openTeacherMessage(modalObservation);
+                      }}
+                    >
+                      Teacher message (copy)
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    {/* ADMIN BUTTON */}
+                    {/* 🟢 FIXED ADMIN BUTTON */}
+                    <button
+                      type="button"
+                      className="btn"
+                      disabled={mergingAdminId === modalObservation.id}
+                      onClick={() => {
+                        setActionModal(null);
+                        handleMergeAdminWorkbook(modalObservation);
+                      }}
+                    >
+                      {mergingAdminId === modalObservation.id ? (
+                        <>
+                          <i className="fa fa-spinner fa-spin" style={{ marginRight: '8px' }}></i>
+                          Merging...
+                        </>
+                      ) : (
+                        "Merge admin workbook"
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => {
+                        setActionModal(null);
+                        handleAdminUpdateEmail(modalObservation);
+                      }}
+                    >
+                      Admin update email
+                    </button>
+                  </>
+                )}
+              </div>
+              <div className="obs-action-modal-footer">
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setActionModal(null)}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        )
+      }
+      {/* ---------- AM SUMMARY MODAL ---------- */}
+      {
+        showAmSummary && (
+          <div className="am-summary-backdrop">
+            <div className="am-summary-modal">
+              <div className="am-summary-header">
+                <div>
+                  <div className="am-summary-title">Monthly summary for AMs</div>
+                  <div className="am-summary-sub">
+                    Choose a month and Account Manager, review the table, then copy
+                    the email body into Outlook.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setShowAmSummary(false)}
+                >
+                  Close
+                </button>
+              </div>
+              <div className="am-summary-controls">
+                <div className="toolbar-group">
+                  <span>Month</span>
+                  <select
+                    className="select"
+                    value={summaryMonth}
+                    onChange={(e) => {
+                      setSummaryMonth(e.target.value);
+                      setSummaryAmKey(""); // reset AM when month changes
+                    }}
+                  >
+                    <option value="">Select…</option>
+                    {availableMonths.map((m) => (
+                      <option key={m} value={m}>
+                        {m}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="toolbar-group">
+                  <span>Account Manager</span>
+                  <select
+                    className="select"
+                    value={summaryAmKey}
+                    onChange={(e) => setSummaryAmKey(e.target.value)}
+                    disabled={!summaryMonth}
+                  >
+                    <option value="">
+                      {summaryMonth ? "Select…" : "Choose month first"}
+                    </option>
+                    {amsForSelectedMonth.map((am) => (
+                      <option key={am.key} value={am.key}>
+                        {am.name} ({am.email})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {sentInfo && (
+                  <div className="am-summary-sent">Marked as sent on {sentInfo}</div>
+                )}
+              </div>
+              {summaryRows.length > 0 && (
+                <>
+                  <div className="am-summary-table-wrapper">
+                    <table className="am-summary-table">
+                      <thead>
+                        <tr>
+                          <th>School</th>
+                          <th>Campus</th>
+                          <th>Teacher</th>
+                          <th style={{ width: "100px" }}>Status</th>
+                          {/* Widen this column slightly */}
+                          <th style={{ width: "40%" }}>Next steps / Key issues</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {summaryRows.map((row, idx) => (
+                          <tr key={`${row.schoolName}-${row.teacherName}-${idx}`}>
+                            <td>{row.schoolName}</td>
+                            <td>{row.campus}</td>
+                            <td>{row.teacherName}</td>
+                            <td>
+                              <select
+                                className="select select-compact"
+                                value={row.status}
+                                onChange={(e) => {
+                                  const value = e.target.value as any;
+                                  setSummaryRows((prev) =>
+                                    prev.map((r, i) =>
+                                      i === idx ? { ...r, status: value } : r
+                                    )
+                                  );
+                                }}
+                              >
+                                <option value="none">–</option>
+                                <option value="green">Green</option>
+                                <option value="red">Red</option>
+                              </select>
+                            </td>
+                            <td>
+                              {/* 🟢 LOGIC UPDATE: Only show Blue Box if text DIFFERS from current edit */}
+                              {(row as any).adminSummaryVn &&
+                                (row as any).adminSummaryVn.trim() !== row.nextSteps.trim() && (
+                                  <div
+                                    style={{
+                                      marginBottom: 8,
+                                      padding: 8,
+                                      background: "rgba(56, 189, 248, 0.1)",
+                                      borderRadius: 6,
+                                      border: "1px solid rgba(56, 189, 248, 0.3)",
+                                      fontSize: 11,
+                                    }}
+                                  >
+                                    <div
+                                      style={{
+                                        display: "flex",
+                                        justifyContent: "space-between",
+                                        marginBottom: 4,
+                                      }}
+                                    >
+                                      <strong style={{ color: "#0ea5e9" }}>
+                                        Original (VN):
+                                      </strong>
+                                      <button
+                                        type="button"
+                                        style={{
+                                          background: "none",
+                                          border: "none",
+                                          cursor: "pointer",
+                                          color: "#0ea5e9",
+                                          fontSize: 10,
+                                          textDecoration: "underline",
+                                        }}
+                                        onClick={() => {
+                                          // Reset: overwrite textarea with original VN text
+                                          // (This will hide this blue box immediately)
+                                          setSummaryRows((prev) =>
+                                            prev.map((r, i) =>
+                                              i === idx
+                                                ? {
+                                                  ...r,
+                                                  nextSteps: (row as any).adminSummaryVn,
+                                                }
+                                                : r
+                                            )
+                                          );
+                                        }}
+                                      >
+                                        Reset to Original ↓
+                                      </button>
+                                    </div>
+                                    <div
+                                      style={{
+                                        whiteSpace: "pre-wrap",
+                                        color: "var(--text-muted)",
+                                      }}
+                                    >
+                                      {(row as any).adminSummaryVn}
+                                    </div>
+                                  </div>
+                                )}
+                              <textarea
+                                className="input"
+                                style={{ width: "100%", fontSize: 12 }}
+                                placeholder="Add notes for AM..."
+                                value={row.nextSteps}
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  setSummaryRows((prev) =>
+                                    prev.map((r, i) =>
+                                      i === idx ? { ...r, nextSteps: value } : r
+                                    )
+                                  );
+                                }}
+                                rows={3}
+                              />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {/* EMAIL PREVIEW & SEND SECTION */}
+                  <div className="am-summary-email-section">
+                    <div className="am-summary-email-header">
+                      <span>Final Step: Email</span>
+                    </div>
+                    <div
+                      style={{
+                        padding: 16,
+                        background: "#f3f4f6",
+                        borderRadius: 8,
+                        textAlign: "center",
+                      }}
+                    >
+                      <p
+                        style={{
+                          fontSize: 13,
+                          color: "#6b7280",
+                          marginBottom: 12,
+                        }}
+                      >
+                        Review the table above. Click below to generate the email,
+                        add your message, and send via Outlook.
+                      </p>
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        style={{ backgroundColor: "#2563eb", color: "white" }}
+                        disabled={summaryRows.length === 0}
+                        onClick={() => {
+                          const { email, name } = parseAmKey(summaryAmKey);
+                          // Generate Table HTML for the "Sandwich"
+                          const tableHtml = `
                           <table style="border-collapse: collapse; width: 100%; font-size: 14px; border: 1px solid #d1d5db;">
                             <thead style="background-color: #f3f4f6;">
                               <tr>
@@ -4200,45 +4227,45 @@ export const DashboardShell: React.FC<DashboardProps> = ({
                             </thead>
                             <tbody>
                               ${summaryRows
-                            .map((r) => {
-                              const bg =
-                                r.status === "green"
-                                  ? "#dcfce7"
-                                  : r.status === "red"
-                                    ? "#fee2e2"
-                                    : "#ffffff";
-                              const text =
-                                r.status === "green"
-                                  ? "#166534"
-                                  : r.status === "red"
-                                    ? "#991b1b"
-                                    : "#374151";
-                              const statusLabel =
-                                r.status === "green"
-                                  ? "GREEN"
-                                  : r.status === "red"
-                                    ? "RED"
-                                    : "-";
-                              // Logic: Prefer user-edited 'nextSteps'.
-                              // If empty, fallback to 'adminSummaryVn'.
-                              // If both exist and differ, show both (optional logic).
-                              const vnSum = (r as any).adminSummaryVn || "";
-                              const notes = r.nextSteps || "";
-                              let finalContent = "";
-                              if (notes && vnSum && notes !== vnSum) {
-                                // Show editable notes first, then reference original summary below
-                                finalContent = `<div>${notes}</div><div style="margin-top:8px; padding-top:8px; border-top:1px dashed #ccc; color:#555; font-size:13px;"><em>Admin Summary:</em><br/>${vnSum}</div>`;
-                              } else if (notes) {
-                                finalContent = notes;
-                              } else {
-                                finalContent = vnSum;
-                              }
-                              // Convert newlines to breaks for HTML email
-                              finalContent = finalContent.replace(
-                                /\n/g,
-                                "<br/>"
-                              );
-                              return `
+                              .map((r) => {
+                                const bg =
+                                  r.status === "green"
+                                    ? "#dcfce7"
+                                    : r.status === "red"
+                                      ? "#fee2e2"
+                                      : "#ffffff";
+                                const text =
+                                  r.status === "green"
+                                    ? "#166534"
+                                    : r.status === "red"
+                                      ? "#991b1b"
+                                      : "#374151";
+                                const statusLabel =
+                                  r.status === "green"
+                                    ? "GREEN"
+                                    : r.status === "red"
+                                      ? "RED"
+                                      : "-";
+                                // Logic: Prefer user-edited 'nextSteps'.
+                                // If empty, fallback to 'adminSummaryVn'.
+                                // If both exist and differ, show both (optional logic).
+                                const vnSum = (r as any).adminSummaryVn || "";
+                                const notes = r.nextSteps || "";
+                                let finalContent = "";
+                                if (notes && vnSum && notes !== vnSum) {
+                                  // Show editable notes first, then reference original summary below
+                                  finalContent = `<div>${notes}</div><div style="margin-top:8px; padding-top:8px; border-top:1px dashed #ccc; color:#555; font-size:13px;"><em>Admin Summary:</em><br/>${vnSum}</div>`;
+                                } else if (notes) {
+                                  finalContent = notes;
+                                } else {
+                                  finalContent = vnSum;
+                                }
+                                // Convert newlines to breaks for HTML email
+                                finalContent = finalContent.replace(
+                                  /\n/g,
+                                  "<br/>"
+                                );
+                                return `
                                   <tr style="background-color: ${bg};">
                                     <td style="padding:8px; border:1px solid #e5e7eb;">${r.schoolName}</td>
                                     <td style="padding:8px; border:1px solid #e5e7eb;">${r.campus}</td>
@@ -4246,119 +4273,124 @@ export const DashboardShell: React.FC<DashboardProps> = ({
                                     <td style="padding:8px; border:1px solid #e5e7eb; color: ${text}; font-weight: bold;">${statusLabel}</td>
                                     <td style="padding:8px; border:1px solid #e5e7eb;">${finalContent}</td>
                                   </tr>`;
-                            })
-                            .join("")}
+                              })
+                              .join("")}
                             </tbody>
                           </table>
                         `;
-                        setEmailModalState({
-                          isOpen: true,
-                          mode: "sandwich",
-                          emailType: "am",
-                          to: email ? [email] : [],
-                          cc: [],
-                          subject: `GrapeSEED Support Summary - ${summaryMonth}`,
-                          sandwichData: {
-                            intro: `Dear ${name},\n\nHere is the GrapeSEED support summary for ${summaryMonth}. Please see the details below.`,
-                            tableHtml: tableHtml,
-                            outro:
-                              "If you have any questions, please let me know.\n\nBest regards,\nGrapeSEED Trainer",
-                          },
-                        });
-                      }}
-                    >
-                      Draft & Send Email...
-                    </button>
+                          setEmailModalState({
+                            isOpen: true,
+                            mode: "sandwich",
+                            emailType: "am",
+                            to: email ? [email] : [],
+                            cc: [],
+                            subject: `GrapeSEED Support Summary - ${summaryMonth}`,
+                            sandwichData: {
+                              intro: `Dear ${name},\n\nHere is the GrapeSEED support summary for ${summaryMonth}. Please see the details below.`,
+                              tableHtml: tableHtml,
+                              outro:
+                                "If you have any questions, please let me know.\n\nBest regards,\nGrapeSEED Trainer",
+                            },
+                          });
+                        }}
+                      >
+                        Draft & Send Email...
+                      </button>
+                    </div>
+                    <div className="am-summary-footer" style={{ marginTop: 12 }}>
+                      <button
+                        type="button"
+                        className="btn"
+                        onClick={markSummarySent}
+                        disabled={!summaryMonth || !summaryAmKey}
+                      >
+                        Mark summary as sent
+                      </button>
+                      {sentInfo && (
+                        <span className="am-summary-sent-inline">
+                          Marked: {sentInfo}
+                        </span>
+                      )}
+                    </div>
                   </div>
-                  <div className="am-summary-footer" style={{ marginTop: 12 }}>
-                    <button
-                      type="button"
-                      className="btn"
-                      onClick={markSummarySent}
-                      disabled={!summaryMonth || !summaryAmKey}
-                    >
-                      Mark summary as sent
-                    </button>
-                    {sentInfo && (
-                      <span className="am-summary-sent-inline">
-                        Marked: {sentInfo}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </>
-            )}
-            {summaryMonth && summaryAmKey && summaryRows.length === 0 && (
-              <div className="am-summary-empty">
-                No observations for this AM in {summaryMonth}.
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-      {msgModal && (
-        <div className="obs-action-modal-backdrop" onClick={() => setMsgModal(null)}>
-          <div
-            className="obs-action-modal"
-            style={{ width: 560, minWidth: 360, maxWidth: "95vw", maxHeight: "90vh", borderRadius: 4, overflow: "auto", resize: "both" }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="obs-action-modal-header">
-              <div className="obs-action-modal-title">Message to {msgModal.obs.teacherName}</div>
-              <div className="obs-action-modal-subtitle">The pre-made message is changable. Feel free to do so if necessary!</div>
-            </div>
-            <div className="obs-action-modal-body" style={{ display: "block" }}>
-              <label style={{ fontSize: 12 }}>Thank you for…</label>
-              <input
-                className="input"
-                style={{ width: "100%", marginBottom: 8, borderRadius: 4 }}
-                value={msgModal.recognition}
-                onChange={(e) => {
-                  const recognition = e.target.value;
-                  setMsgModal({ ...msgModal, recognition, text: buildTeacherMessage(msgModal.obs, recognition, msgModal.steps, trainerName) });
-                }}
-              />
-              <textarea
-                className="input"
-                style={{ width: "100%", fontSize: 13, borderRadius: 4, resize: "vertical" }}
-                rows={12}
-                value={msgModal.text}
-                onChange={(e) => setMsgModal({ ...msgModal, text: e.target.value })}
-              />
-              <div style={{ marginTop: 12, fontSize: 12, fontWeight: 600 }}>Next steps for the survey</div>
-              {msgModal.stale.length > 0 && (
-                <div style={{ color: "#b45309", fontSize: 12, margin: "4px 0" }}>
-                  Chưa chuẩn bị hoặc cần xác nhận lại: {msgModal.stale.join(", ")}. Mở observation và bấm Prepare notes.
+                </>
+              )}
+              {summaryMonth && summaryAmKey && summaryRows.length === 0 && (
+                <div className="am-summary-empty">
+                  No observations for this AM in {summaryMonth}.
                 </div>
               )}
-              <textarea
-                className="input"
-                style={{ width: "100%", fontSize: 13, borderRadius: 4, resize: "vertical" }}
-                rows={8}
-                placeholder="Chưa có next steps đã xác nhận."
-                value={msgModal.steps}
-                onChange={(e) => setMsgModal({ ...msgModal, steps: e.target.value })}
-              />
-            </div>
-            <div className="obs-action-modal-footer">
-              <button type="button" className="btn" onClick={() => setMsgModal(null)}>Close</button>
-              <button type="button" className="btn" disabled={!msgModal.steps.trim()}
-                onClick={() => copyText(msgModal.steps)}>
-                Copy next steps
-              </button>
-              <button type="button" className="btn" style={{ background: "#4f46e5", color: "white" }}
-                onClick={async () => { await copyText(msgModal.text); setMsgModal(null); }}>
-                Copy message
-              </button>
             </div>
           </div>
-        </div>
-      )}
-      {reportBusy && (
-        <div style={{ position: "fixed", bottom: 24, left: "50%", transform: "translateX(-50%)", zIndex: 10000, background: "#1e293b", color: "#fff", padding: "10px 18px", borderRadius: 4, fontSize: 13, boxShadow: "0 4px 12px rgba(0,0,0,0.3)" }}>
-          Creating PDF report...
-        </div>
-      )}
+        )
+      }
+      {
+        msgModal && (
+          <div className="obs-action-modal-backdrop" onClick={() => setMsgModal(null)}>
+            <div
+              className="obs-action-modal"
+              style={{ width: 560, minWidth: 360, maxWidth: "95vw", maxHeight: "90vh", borderRadius: 4, overflow: "auto", resize: "both" }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="obs-action-modal-header">
+                <div className="obs-action-modal-title">Message to {msgModal.obs.teacherName}</div>
+                <div className="obs-action-modal-subtitle">The pre-made message is changable. Feel free to do so if necessary!</div>
+              </div>
+              <div className="obs-action-modal-body" style={{ display: "block" }}>
+                <label style={{ fontSize: 12 }}>Thank you for…</label>
+                <input
+                  className="input"
+                  style={{ width: "100%", marginBottom: 8, borderRadius: 4 }}
+                  value={msgModal.recognition}
+                  onChange={(e) => {
+                    const recognition = e.target.value;
+                    setMsgModal({ ...msgModal, recognition, text: buildTeacherMessage(msgModal.obs, recognition, msgModal.steps, trainerName) });
+                  }}
+                />
+                <textarea
+                  className="input"
+                  style={{ width: "100%", fontSize: 13, borderRadius: 4, resize: "vertical" }}
+                  rows={12}
+                  value={msgModal.text}
+                  onChange={(e) => setMsgModal({ ...msgModal, text: e.target.value })}
+                />
+                <div style={{ marginTop: 12, fontSize: 12, fontWeight: 600 }}>Next steps for the survey</div>
+                {msgModal.stale.length > 0 && (
+                  <div style={{ color: "#b45309", fontSize: 12, margin: "4px 0" }}>
+                    Chưa chuẩn bị hoặc cần xác nhận lại: {msgModal.stale.join(", ")}. Mở observation và bấm Prepare notes.
+                  </div>
+                )}
+                <textarea
+                  className="input"
+                  style={{ width: "100%", fontSize: 13, borderRadius: 4, resize: "vertical" }}
+                  rows={8}
+                  placeholder="Chưa có next steps đã xác nhận."
+                  value={msgModal.steps}
+                  onChange={(e) => setMsgModal({ ...msgModal, steps: e.target.value })}
+                />
+              </div>
+              <div className="obs-action-modal-footer">
+                <button type="button" className="btn" onClick={() => setMsgModal(null)}>Close</button>
+                <button type="button" className="btn" disabled={!msgModal.steps.trim()}
+                  onClick={() => copyText(msgModal.steps)}>
+                  Copy next steps
+                </button>
+                <button type="button" className="btn" style={{ background: "#4f46e5", color: "white" }}
+                  onClick={async () => { await copyText(msgModal.text); setMsgModal(null); }}>
+                  Copy message
+                </button>
+              </div>
+            </div>
+          </div>
+        )
+      }
+      {
+        reportBusy && (
+          <div style={{ position: "fixed", bottom: 24, left: "50%", transform: "translateX(-50%)", zIndex: 10000, background: "#1e293b", color: "#fff", padding: "10px 18px", borderRadius: 4, fontSize: 13, boxShadow: "0 4px 12px rgba(0,0,0,0.3)" }}>
+            Creating PDF report...
+          </div>
+        )
+      }
       <EmailComposeModal
         isOpen={emailModalState.isOpen}
         onClose={() => setEmailModalState(prev => ({ ...prev, isOpen: false }))}
@@ -4388,125 +4420,127 @@ export const DashboardShell: React.FC<DashboardProps> = ({
         defaultSource={conflictDefaultSource}
       />
       {/* Bulk Admin Modal */}
-      {showBulkAdminModal && (
-        <div className="modal-backdrop" onClick={() => setShowBulkAdminModal(false)} style={{ zIndex: 1100 }}>
-          <div className="modal-panel" style={{ width: "700px", maxHeight: "80vh" }} onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <div className="modal-title">Bulk Admin Actions</div>
-              <button type="button" className="btn" onClick={() => setShowBulkAdminModal(false)}>×</button>
-            </div>
-            <div className="modal-body" style={{ overflowY: "auto" }}>
-              <div style={{ display: "flex", gap: "16px", marginBottom: "20px" }}>
-                <div className="toolbar-group" style={{ flex: 1 }}>
-                  <span>School</span>
-                  <select
-                    className="select"
-                    value={bulkSchool}
-                    onChange={(e) => {
-                      setBulkSchool(e.target.value);
-                      setBulkSelectedIds(new Set());
-                    }}
-                  >
-                    <option value="">Select school</option>
-                    {availableSchools.map(s => <option key={s} value={s}>{s}</option>)}
-                  </select>
-                </div>
-                <div className="toolbar-group" style={{ flex: 1 }}>
-                  <span>Month</span>
-                  <select
-                    className="select"
-                    value={bulkMonth}
-                    onChange={(e) => {
-                      setBulkMonth(e.target.value);
-                      setBulkSelectedIds(new Set());
-                    }}
-                    disabled={!bulkSchool}
-                  >
-                    <option value="">Select month</option>
-                    {availableMonthsForBulk.map(m => <option key={m} value={m}>{m}</option>)}
-                  </select>
-                </div>
+      {
+        showBulkAdminModal && (
+          <div className="modal-backdrop" onClick={() => setShowBulkAdminModal(false)} style={{ zIndex: 1100 }}>
+            <div className="modal-panel" style={{ width: "700px", maxHeight: "80vh" }} onClick={(e) => e.stopPropagation()}>
+              <div className="modal-header">
+                <div className="modal-title">Bulk Admin Actions</div>
+                <button type="button" className="btn" onClick={() => setShowBulkAdminModal(false)}>×</button>
               </div>
-              {bulkSchool && bulkMonth && (
-                <>
-                  <div style={{ marginBottom: "12px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                    <label style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                      <input
-                        type="checkbox"
-                        checked={filteredObservationsForBulk.length > 0 && bulkSelectedIds.size === filteredObservationsForBulk.length}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setBulkSelectedIds(new Set(filteredObservationsForBulk.map(o => o.id)));
-                          } else {
-                            setBulkSelectedIds(new Set());
-                          }
-                        }}
-                      />
-                      Select all ({filteredObservationsForBulk.length})
-                    </label>
-                    <span style={{ fontSize: "12px", color: "#666" }}>{bulkSelectedIds.size} selected</span>
+              <div className="modal-body" style={{ overflowY: "auto" }}>
+                <div style={{ display: "flex", gap: "16px", marginBottom: "20px" }}>
+                  <div className="toolbar-group" style={{ flex: 1 }}>
+                    <span>School</span>
+                    <select
+                      className="select"
+                      value={bulkSchool}
+                      onChange={(e) => {
+                        setBulkSchool(e.target.value);
+                        setBulkSelectedIds(new Set());
+                      }}
+                    >
+                      <option value="">Select school</option>
+                      {availableSchools.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
                   </div>
-                  <div style={{ border: "1px solid #e5e7eb", borderRadius: "6px", maxHeight: "400px", overflowY: "auto" }}>
-                    {filteredObservationsForBulk.map(obs => (
-                      <label key={obs.id} style={{ display: "flex", alignItems: "center", gap: "12px", padding: "10px", borderBottom: "1px solid #f3f4f6", cursor: "pointer" }}>
+                  <div className="toolbar-group" style={{ flex: 1 }}>
+                    <span>Month</span>
+                    <select
+                      className="select"
+                      value={bulkMonth}
+                      onChange={(e) => {
+                        setBulkMonth(e.target.value);
+                        setBulkSelectedIds(new Set());
+                      }}
+                      disabled={!bulkSchool}
+                    >
+                      <option value="">Select month</option>
+                      {availableMonthsForBulk.map(m => <option key={m} value={m}>{m}</option>)}
+                    </select>
+                  </div>
+                </div>
+                {bulkSchool && bulkMonth && (
+                  <>
+                    <div style={{ marginBottom: "12px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                      <label style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                         <input
                           type="checkbox"
-                          checked={bulkSelectedIds.has(obs.id)}
+                          checked={filteredObservationsForBulk.length > 0 && bulkSelectedIds.size === filteredObservationsForBulk.length}
                           onChange={(e) => {
-                            const newSet = new Set(bulkSelectedIds);
-                            if (e.target.checked) newSet.add(obs.id);
-                            else newSet.delete(obs.id);
-                            setBulkSelectedIds(newSet);
+                            if (e.target.checked) {
+                              setBulkSelectedIds(new Set(filteredObservationsForBulk.map(o => o.id)));
+                            } else {
+                              setBulkSelectedIds(new Set());
+                            }
                           }}
                         />
-                        <div>
-                          <div style={{ fontWeight: 600 }}>{obs.teacherName}</div>
-                          <div style={{ fontSize: "12px", color: "#6b7280" }}>{obs.campus} • Unit {obs.unit} – Lesson {obs.lesson} • {obs.isoDate ? new Date(obs.isoDate).toLocaleDateString() : obs.dateLabel}</div>
-                        </div>
+                        Select all ({filteredObservationsForBulk.length})
                       </label>
-                    ))}
+                      <span style={{ fontSize: "12px", color: "#666" }}>{bulkSelectedIds.size} selected</span>
+                    </div>
+                    <div style={{ border: "1px solid #e5e7eb", borderRadius: "6px", maxHeight: "400px", overflowY: "auto" }}>
+                      {filteredObservationsForBulk.map(obs => (
+                        <label key={obs.id} style={{ display: "flex", alignItems: "center", gap: "12px", padding: "10px", borderBottom: "1px solid #f3f4f6", cursor: "pointer" }}>
+                          <input
+                            type="checkbox"
+                            checked={bulkSelectedIds.has(obs.id)}
+                            onChange={(e) => {
+                              const newSet = new Set(bulkSelectedIds);
+                              if (e.target.checked) newSet.add(obs.id);
+                              else newSet.delete(obs.id);
+                              setBulkSelectedIds(newSet);
+                            }}
+                          />
+                          <div>
+                            <div style={{ fontWeight: 600 }}>{obs.teacherName}</div>
+                            <div style={{ fontSize: "12px", color: "#6b7280" }}>{obs.campus} • Unit {obs.unit} – Lesson {obs.lesson} • {obs.isoDate ? new Date(obs.isoDate).toLocaleDateString() : obs.dateLabel}</div>
+                          </div>
+                        </label>
+                      ))}
+                    </div>
+                  </>
+                )}
+                {bulkMerging && (
+                  <div style={{ marginTop: "16px", padding: "12px", background: "#f3f4f6", borderRadius: "6px" }}>
+                    <div>Merging: {bulkMergeProgress.current} of {bulkMergeProgress.total}</div>
+                    <div style={{ fontSize: "12px", color: "#4b5563" }}>Current: {bulkMergeProgress.currentTeacher}</div>
+                    <progress key={bulkMergeProgress.current} value={bulkMergeProgress.current} max={bulkMergeProgress.total} style={{ width: "100%", marginTop: "8px" }} />
                   </div>
-                </>
-              )}
-              {bulkMerging && (
-                <div style={{ marginTop: "16px", padding: "12px", background: "#f3f4f6", borderRadius: "6px" }}>
-                  <div>Merging: {bulkMergeProgress.current} of {bulkMergeProgress.total}</div>
-                  <div style={{ fontSize: "12px", color: "#4b5563" }}>Current: {bulkMergeProgress.currentTeacher}</div>
-                  <progress key={bulkMergeProgress.current} value={bulkMergeProgress.current} max={bulkMergeProgress.total} style={{ width: "100%", marginTop: "8px" }} />
-                </div>
-              )}
-            </div>
-            <div className="modal-footer" style={{ display: "flex", justifyContent: "flex-end", gap: "12px" }}>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => setShowBulkAdminModal(false)}
-                disabled={bulkMerging}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={handleBulkAdminMerge}
-                disabled={bulkSelectedIds.size === 0 || bulkMerging}
-                style={{ background: "#4f46e5", color: "white" }}
-              >
-                {bulkMerging ? "Merging..." : "Merge Admin Workbooks"}
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={handleBulkAdminEmail}
-                disabled={bulkSelectedIds.size === 0 || bulkMerging}
-                style={{ background: "#10b981", color: "white" }}
-              >
-                Send Admin Update Email
-              </button>
+                )}
+              </div>
+              <div className="modal-footer" style={{ display: "flex", justifyContent: "flex-end", gap: "12px" }}>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setShowBulkAdminModal(false)}
+                  disabled={bulkMerging}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={handleBulkAdminMerge}
+                  disabled={bulkSelectedIds.size === 0 || bulkMerging}
+                  style={{ background: "#4f46e5", color: "white" }}
+                >
+                  {bulkMerging ? "Merging..." : "Merge Admin Workbooks"}
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={handleBulkAdminEmail}
+                  disabled={bulkSelectedIds.size === 0 || bulkMerging}
+                  style={{ background: "#10b981", color: "white" }}
+                >
+                  Send Admin Update Email
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )
+      }
       <ActionDashboardModal
         isOpen={isActionDashboardOpen}
         onClose={() => setIsActionDashboardOpen(false)}
@@ -4529,79 +4563,81 @@ export const DashboardShell: React.FC<DashboardProps> = ({
         }}
       />
       {/* ---------- PERFORMANCE RATING MODAL (replaces confirm toast) ---------- */}
-      {showPerformanceModal && pendingSyncObs && (
-        <div className="modal-backdrop" onClick={() => setShowPerformanceModal(false)} style={{ zIndex: 1200 }}>
-          <div className="modal-panel" style={{ maxWidth: '450px' }} onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <div className="modal-title">Performance Rating Required</div>
-              <button className="btn" onClick={() => setShowPerformanceModal(false)}>×</button>
-            </div>
-            <div className="modal-body" style={{ padding: '20px' }}>
-              <p style={{ marginBottom: '16px', fontSize: '14px' }}>
-                Please set a performance level for <strong>{pendingSyncObs.teacherName}</strong> before syncing.
-                This helps other trainers understand the teacher's current level.
-              </p>
-              <div style={{ marginBottom: '24px' }}>
-                <label style={{ display: 'block', marginBottom: '8px', fontWeight: 600, fontSize: '13px' }}>
-                  Performance Rating
-                </label>
-                <select
-                  id="performance-select"
-                  className="select"
-                  style={{ width: '100%' }}
-                  defaultValue=""
-                >
-                  <option value="" disabled>Select rating...</option>
-                  <option value="Developing">Developing</option>
-                  <option value="Functioning">Functioning</option>
-                  <option value="Thriving">Thriving</option>
-                </select>
+      {
+        showPerformanceModal && pendingSyncObs && (
+          <div className="modal-backdrop" onClick={() => setShowPerformanceModal(false)} style={{ zIndex: 1200 }}>
+            <div className="modal-panel" style={{ maxWidth: '450px' }} onClick={(e) => e.stopPropagation()}>
+              <div className="modal-header">
+                <div className="modal-title">Performance Rating Required</div>
+                <button className="btn" onClick={() => setShowPerformanceModal(false)}>×</button>
               </div>
-            </div>
-            <div className="modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
-              <button className="btn" onClick={() => setShowPerformanceModal(false)}>Cancel</button>
-              <button
-                className="btn"
-                style={{ background: '#4f46e5', color: 'white' }}
-                onClick={async () => {
-                  const select = document.getElementById('performance-select') as HTMLSelectElement;
-                  const rating = select.value as PerformanceRating;
-                  if (!rating) {
-                    alert('Please select a performance rating.');
-                    return;
-                  }
-                  const obs = pendingSyncObs;
-                  if (!obs) return;
-                  const storageKey = `${STORAGE_PREFIX}${obs.id}`;
-                  let fullData: any = await get(storageKey);
-                  if (!fullData) {
-                    const { data, error } = await supabase.from("observations").select("*").eq("id", obs.id).single();
-                    if (error || !data) {
-                      alert("Không tải được dữ liệu observation. Hãy mở observation một lần khi có mạng rồi thử lại.");
+              <div className="modal-body" style={{ padding: '20px' }}>
+                <p style={{ marginBottom: '16px', fontSize: '14px' }}>
+                  Please set a performance level for <strong>{pendingSyncObs.teacherName}</strong> before syncing.
+                  This helps other trainers understand the teacher's current level.
+                </p>
+                <div style={{ marginBottom: '24px' }}>
+                  <label style={{ display: 'block', marginBottom: '8px', fontWeight: 600, fontSize: '13px' }}>
+                    Performance Rating
+                  </label>
+                  <select
+                    id="performance-select"
+                    className="select"
+                    style={{ width: '100%' }}
+                    defaultValue=""
+                  >
+                    <option value="" disabled>Select rating...</option>
+                    <option value="Developing">Developing</option>
+                    <option value="Functioning">Functioning</option>
+                    <option value="Thriving">Thriving</option>
+                  </select>
+                </div>
+              </div>
+              <div className="modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+                <button className="btn" onClick={() => setShowPerformanceModal(false)}>Cancel</button>
+                <button
+                  className="btn"
+                  style={{ background: '#4f46e5', color: 'white' }}
+                  onClick={async () => {
+                    const select = document.getElementById('performance-select') as HTMLSelectElement;
+                    const rating = select.value as PerformanceRating;
+                    if (!rating) {
+                      alert('Please select a performance rating.');
                       return;
                     }
-                    fullData = fromServerRow(data);
-                  }
-                  let list = fullData.indicators || [];
-                  if (!list.length) list = (await import("./constants")).INITIAL_INDICATORS;
-                  fullData = {
-                    ...fullData,
-                    performance_rating: rating,
-                    indicators: list.map((i: any) => ({ ...i, performance_rating: rating })),
-                    updatedAt: Math.max(Date.now(), (fullData.lastSync || 0) + 1),
-                  };
-                  await set(storageKey, fullData);
-                  setShowPerformanceModal(false);
-                  setPendingSyncObs(null);
-                  await handlePush(obs.id, fullData);
-                }}
-              >
-                Set Rating & Sync Now
-              </button>
+                    const obs = pendingSyncObs;
+                    if (!obs) return;
+                    const storageKey = `${STORAGE_PREFIX}${obs.id}`;
+                    let fullData: any = await get(storageKey);
+                    if (!fullData) {
+                      const { data, error } = await supabase.from("observations").select("*").eq("id", obs.id).single();
+                      if (error || !data) {
+                        alert("Không tải được dữ liệu observation. Hãy mở observation một lần khi có mạng rồi thử lại.");
+                        return;
+                      }
+                      fullData = fromServerRow(data);
+                    }
+                    let list = fullData.indicators || [];
+                    if (!list.length) list = (await import("./constants")).INITIAL_INDICATORS;
+                    fullData = {
+                      ...fullData,
+                      performance_rating: rating,
+                      indicators: list.map((i: any) => ({ ...i, performance_rating: rating })),
+                      updatedAt: Math.max(Date.now(), (fullData.lastSync || 0) + 1),
+                    };
+                    await set(storageKey, fullData);
+                    setShowPerformanceModal(false);
+                    setPendingSyncObs(null);
+                    await handlePush(obs.id, fullData);
+                  }}
+                >
+                  Set Rating & Sync Now
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )
+      }
     </>
   );
 };

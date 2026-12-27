@@ -16,7 +16,6 @@
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
     sans-serif;
 }
-
 /* Make the whole browser page dark and flush to the edges */
 html,
 body {
@@ -25,19 +24,16 @@ body {
   height: 100%;
   background: #020617;        /* same base color as your app */
 }
-
 /* Ensure the React root always fills the viewport */
 #root {
   min-height: 100vh;
   background: radial-gradient(circle at top left, #020617 0%, #020617 40%, #020617 100%);
 }
-
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
-
 /* Global text selection + tap behavior */
 * {
   -webkit-user-select: none;
@@ -45,29 +41,24 @@ body {
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
-
 /* Allow selection only where needed */
 input,
 textarea {
   -webkit-user-select: text;
   user-select: text;
 }
-
 body {
   margin: 0;
   padding: 0;
   background: radial-gradient(circle at top, #0f172a 0, #000 45%, #020617 100%);
   color: var(--text);
 }
-
 /* Generic layout */
-
 .app-root {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
-
 .app-shell {
   flex: 1;
   display: flex;
@@ -75,9 +66,7 @@ body {
   padding: 16px 20px 20px;
   gap: 12px;
 }
-
 /* Top bar */
-
 .top-bar {
   display: flex;
   align-items: center;
@@ -89,20 +78,17 @@ body {
   backdrop-filter: blur(18px);
   box-shadow: var(--shadow-soft);
 }
-
 .top-bar-left {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-
 .app-title {
   font-size: 15px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
-
 .tag-pill {
   border-radius: 999px;
   border: 1px solid rgba(56, 189, 248, 0.5);
@@ -115,15 +101,12 @@ body {
     transparent
   );
 }
-
 .top-bar-right {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-
 /* Buttons, badges, selects */
-
 .btn {
   border-radius: 999px;
   border: 1px solid rgba(51, 65, 85, 0.9);
@@ -140,30 +123,25 @@ body {
     border-color var(--transition-fast),
     transform var(--transition-fast);
 }
-
 .btn:hover {
   background: rgba(15, 23, 42, 1);
   border-color: rgba(100, 116, 139, 0.9);
   transform: translateY(-0.5px);
 }
-
 .btn-primary {
   background: linear-gradient(135deg, #22c1c3, #38bdf8);
   color: #0b1120;
   border-color: transparent;
   font-weight: 600;
 }
-
 .btn-primary:hover {
   filter: brightness(1.05);
 }
-
 .btn-ghost {
   background: transparent;
   border-color: transparent;
   color: var(--text-muted);
 }
-
 .badge {
   border-radius: 999px;
   border: 1px solid rgba(51, 65, 85, 0.9);
@@ -171,7 +149,6 @@ body {
   font-size: 11px;
   color: var(--text-muted);
 }
-
 .select {
   border-radius: 999px;
   border: 1px solid rgba(51, 65, 85, 0.9);
@@ -180,9 +157,7 @@ body {
   font-size: 12px;
   color: var(--text-muted);
 }
-
 /* Main content layout */
-
 .main-layout {
   flex: 1;
   display: flex;
@@ -190,9 +165,7 @@ body {
   margin-top: 4px;
   min-height: 0;
 }
-
 /* Dashboard */
-
 .card {
   background: radial-gradient(
     circle at top left,
@@ -208,66 +181,52 @@ body {
   gap: 10px;
   min-height: 0;
 }
-
 .card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
-
 .card-title {
   font-size: 15px;
   font-weight: 600;
 }
-
 .card-subtitle {
   font-size: 12px;
   color: var(--text-muted);
 }
-
 .toolbar {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-
 .toolbar-group {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-
 .toolbar-group span {
   font-size: 11px;
   color: var(--text-muted);
 }
-
-
 /* Observation list – centered “cards” */
 /* LIST WRAPPER: single width for all cards */
-
 /* Each observation card */
 .obs-row {
   display: flex;
   flex-direction: row;
   align-items: stretch;
   gap: 10px;
-
   width: 100%;
   max-width: 580px;
-
   padding: 14px 18px;
   /* add extra right padding so the date has space */
   padding-right: 90px;
-
   margin-bottom: 14px;
-
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 22px;
   backdrop-filter: blur(10px);
-
   cursor: pointer;
   text-align: left;
   transition:
@@ -275,11 +234,9 @@ body {
     box-shadow 0.2s ease-out,
     transform 0.2s ease-out,
     border-color 0.2s ease-out;
-
   /* NEW: so the date can be absolutely positioned inside */
   position: relative;
 }
-
 /* First line: teacher name (date is no longer part of the flex layout) */
 /* =========================
    OBSERVATION CARDS
@@ -289,21 +246,16 @@ body {
   flex-direction: row;
   align-items: stretch;
   gap: 10px;
-
   width: 100%;
   max-width: 580px;
-
   padding: 14px 18px;
   /* add extra right padding so the date has space */
   padding-right: 90px;
-
   margin-bottom: 14px;
-
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 22px;
   backdrop-filter: blur(10px);
-
   cursor: pointer;
   text-align: left;
   transition:
@@ -311,44 +263,35 @@ body {
     box-shadow 0.2s ease-out,
     transform 0.2s ease-out,
     border-color 0.2s ease-out;
-
   /* so the date can be absolutely positioned inside */
   position: relative;
 }
-
 /* Date pinned to top-right of the card, same spot for all rows */
 .obs-date {
   font-size: 11px;
   color: var(--text-muted);
   white-space: nowrap;
-
   position: absolute;
   top: 14px;      /* matches top padding of card */
   right: 18px;    /* matches horizontal padding of card */
   margin: 0;
 }
-
 .obs-list {
   display: flex;
   flex-direction: column;
-
   /* single shared width */
   width: 100%;
   max-width: 580px;
   margin: 0 auto;
-
   /* let children stretch to same width */
   align-items: stretch;
-
   padding-top: 8px;
 }
-
 /* Month group wrapper (one per month) */
 .obs-month-group {
   width: 100%;
   margin-bottom: 22px;
 }
-
 /* Month label */
 .obs-month-header {
   font-size: 11px;
@@ -357,33 +300,27 @@ body {
   color: var(--text-muted);
   margin-bottom: 8px;
 }
-
 .obs-row:hover {
   transform: translateY(-1px);
   box-shadow: 0 16px 40px rgba(15, 23, 42, 0.85);
   border-color: rgba(56, 189, 248, 0.7);
 }
-
 /* Thin vertical status strip on the left */
 .obs-status-strip {
   width: 4px;
   border-radius: 999px;
   align-self: stretch;          /* full card height */
 }
-
 /* Reuse your status colors */
 .obs-status-good {
   background: var(--safe);
 }
-
 .obs-status-mixed {
   background: var(--warning);
 }
-
 .obs-status-growth {
   background: var(--danger);
 }
-
 /* Main content column */
 .obs-row-left {
   flex: 1;
@@ -391,19 +328,16 @@ body {
   flex-direction: column;
   gap: 4px;
 }
-
 /* Teacher name */
 .obs-teacher {
   font-size: 14px;
   font-weight: 600;
 }
-
 /* Meta line under the name */
 .obs-meta {
   font-size: 11px;
   color: var(--text-muted);
 }
-
 /* Tag row: draft pill + progress */
 .obs-tags {
   display: flex;
@@ -412,7 +346,6 @@ body {
   margin-top: 2px;
   margin-bottom: 6px;
 }
-
 /* Draft pill */
 .obs-tag-draft {
   font-size: 10px;
@@ -421,7 +354,6 @@ body {
   color: rgba(148, 163, 184, 0.95);
   background: rgba(164, 167, 165, 0.18);
 }
-
 .obs-tag-completed {
   font-size: 10px;
   background: rgba(34, 197, 94, 0.18);
@@ -429,24 +361,20 @@ body {
   padding: 2px 6px;
   border-radius: 999px;
 }
-
 /* Progress text */
 .obs-progress {
   font-size: 11px;
   color: var(--text-muted);
 }
-
 /* Alias for status colors (not used for layout) */
 .obs-status-dot {
   width: 8px;
   height: 8px;
   border-radius: 999px;
 }
-
 /* =========================
    DASHBOARD HEADER / SEARCH / SORT
    ========================= */
-
 /* Title + subtitle + search on the left, controls on the right */
 .card-header {
   display: flex;
@@ -454,13 +382,11 @@ body {
   align-items: flex-start;
   gap: 16px;
 }
-
 /* Let the left block (title + search) grow */
 .card-header > div:first-child {
   flex: 1;
   min-width: 0;
 }
-
 /* Toolbar that holds "Group by" and "Sort" */
 .toolbar {
   display: flex;
@@ -468,7 +394,6 @@ body {
   gap: 12px;
   align-items: flex-end;
 }
-
 /* Each control block (label + select) */
 .toolbar-group {
   display: flex;
@@ -478,33 +403,27 @@ body {
   color: var(--text-muted);
   text-align: right;
 }
-
 .toolbar-group span {
   font-size: 11px;
 }
-
 /* Keep selects compact inside the header */
 .card-header .select {
   min-width: 140px;
   font-size: 12px;
 }
-
 /* Search input uses .select class; tweak a bit inside header only */
 .card-header input.select {
   padding: 6px 10px;
   height: auto;
   line-height: 1.3;
 }
-
 /* Workspace layout */
-
 .workspace-container {
   flex: 2;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-
 .workspace-top-bar {
   display: flex;
   align-items: center;
@@ -515,27 +434,22 @@ body {
   background: rgba(15, 23, 42, 0.95);
   border: 1px solid rgba(30, 41, 59, 0.9);
 }
-
 .workspace-top-meta {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
-
 .workspace-top-line {
   font-size: 13px;
 }
-
 .workspace-top-sub {
   font-size: 11px;
   color: var(--text-muted);
 }
-
 .workspace-btn-group {
   display: flex;
   gap: 6px;
 }
-
 .workspace-body {
   flex: 1;
   display: grid;
@@ -543,15 +457,12 @@ body {
   gap: 10px;
   min-height: 0;
 }
-
 /* Indicators sidebar */
-
 .indicator-actions {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-
 /* tiny dots row before the buttons */
 .indicator-status-hints {
   display: flex;
@@ -559,53 +470,42 @@ body {
   gap: 3px;
   margin-right: 4px;
 }
-
 .hint-dot {
   width: 6px;
   height: 6px;
   border-radius: 999px;
   opacity: 0.7;
 }
-
 .hint-ink {
   background: #38bdf8; /* cyan-ish: has handwriting */
 }
-
 .hint-ocr {
   background: #facc15; /* yellow: OCR used */
 }
-
 .hint-comment {
   background: #22c55e; /* green: has comment */
 }
-
 /* toggle-style icon buttons (favorite / good / growth / comment) */
 .icon-toggle {
   padding: 4px 8px;
   min-width: 28px;
   justify-content: center;
 }
-
 .icon-toggle.is-on {
   background: rgba(56, 189, 248, 0.18);
   border-color: rgba(56, 189, 248, 0.7);
 }
-
 /* --- Preview row emphasis --- */
-
 .export-preview-row-flagged {
   border-left: 3px solid rgba(250, 204, 21, 0.7);
   background: radial-gradient(circle at 0 0, rgba(250, 204, 21, 0.06), transparent);
 }
-
 .export-preview-row-flagged-growth {
   border-left-color: rgba(248, 113, 113, 0.9); /* more red for missing growth comments */
 }
-
 .export-preview-row-flagged-template {
   box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.4);
 }
-
 .export-preview-row-flagged-ocr {
   background-image: linear-gradient(
     90deg,
@@ -613,7 +513,6 @@ body {
     transparent
   );
 }
-
 .indicator-actions .btn {
   width: 32px;
   height: 32px;
@@ -627,21 +526,18 @@ body {
   background: rgba(15, 23, 42, 0.9);
   color: rgba(148, 163, 184, 0.9);
 }
-
 /* Good = check */
 .indicator-good-btn.indicator-active {
   background: rgba(22, 163, 74, 0.2);
   border-color: rgba(34, 197, 94, 0.9);
   color: #bbf7d0;
 }
-
 /* Growth = cross */
 .indicator-growth-btn.indicator-active {
   background: rgba(248, 113, 113, 0.15);
   border-color: rgba(248, 113, 113, 0.9);
   color: #fecaca;
 }
-
 .indicator-panel {
   border-radius: 18px;
   background: rgba(15, 23, 42, 0.95);
@@ -651,14 +547,12 @@ body {
   flex-direction: column;
   gap: 8px;
 }
-
 .indicator-panel-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 6px;
 }
-
 .indicator-list {
   margin-top: 4px;
   display: flex;
@@ -668,7 +562,6 @@ body {
   max-height: calc(100vh - 230px);
   padding-right: 4px;
 }
-
 .indicator-row {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -679,28 +572,23 @@ body {
   border: 1px solid rgba(30, 41, 59, 0.9);
   font-size: 12px;
 }
-
 .indicator-row.active {
   border-color: rgba(56, 189, 248, 0.9);
   box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.2);
 }
-
 .indicator-title {
   font-weight: 600;
   font-size: 12px;
 }
-
 .indicator-desc {
   font-size: 11px;
   color: var(--text-muted);
 }
-
 .indicator-actions {
   display: flex;
   align-items: center;
   gap: 4px;
 }
-
 .indicator-collapse-toggle {
   display: flex;
   align-items: stretch;
@@ -712,7 +600,6 @@ body {
   border: 1px solid rgba(30, 41, 59, 0.9);
   padding: 4px;
 }
-
 .indicator-collapse-toggle button {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
@@ -722,7 +609,6 @@ body {
   font-size: 11px;
   cursor: pointer;
 }
-
 /* Small dot cluster at the start of the action row */
 .indicator-status-dots {
   display: inline-flex;
@@ -730,7 +616,6 @@ body {
   gap: 4px;
   margin-right: 6px;
 }
-
 /* Base dot */
 .indicator-dot {
   width: 6px;
@@ -738,24 +623,19 @@ body {
   border-radius: 999px;
   background: rgba(148, 163, 184, 0.6);
 }
-
 /* Has handwriting */
 .indicator-dot-ink {
   background: #38bdf8; /* cyan-ish */
 }
-
 /* Has comment text */
 .indicator-dot-comment {
   background: #a855f7; /* purple-ish */
 }
-
 /* OCR has been run */
 .indicator-dot-ocr {
   background: #fbbf24; /* amber */
 }
-
 /* Canvas card + pad */
-
 .canvas-card {
   border-radius: 18px;
   background: rgba(15, 23, 42, 0.95);
@@ -765,34 +645,28 @@ body {
   flex-direction: column;
   gap: 8px;
 }
-
 .canvas-header {
   display: flex;
   justify-content: space-between;
   gap: 8px;
 }
-
 .canvas-indicator-title {
   font-size: 14px;
   font-weight: 600;
 }
-
 .canvas-indicator-desc {
   font-size: 11px;
   color: var(--text-muted);
 }
-
 .canvas-tools {
   font-size: 11px;
   color: var(--text-muted);
 }
-
 .canvas-footer {
   margin-top: 8px;
   font-size: 11px;
   color: var(--text-muted);
 }
-
 .canvas-pad-wrapper {
   display: flex;
   flex-direction: column;
@@ -803,7 +677,6 @@ body {
   padding: 6px;
   overflow: hidden; /* NEW: Prevent inner absolute canvas overflow */
 }
-
 .canvas-pad-toolbar {
   display: flex;
   justify-content: space-between;
@@ -811,19 +684,16 @@ body {
   gap: 6px;
   font-size: 11px;
 }
-
 .canvas-pad-tools-left {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
 }
-
 .canvas-pad-tools-right {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-
 /* Canvas drawing surface */
 .canvas-surface-wrapper {
   margin-top: 4px;
@@ -835,7 +705,6 @@ body {
   -ms-touch-action: none;
   overscroll-behavior: contain;
 }
-
 .canvas-surface {
   width: 100%;
   height: 100%;
@@ -843,52 +712,39 @@ body {
   cursor: crosshair;
   touch-action: none;
 }
-
-
-
-
 /* Workspace root: reinforce non-selectable behavior */
-
 .workspace-root {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
-
 /* Comments area: allow text editing/selection */
 .workspace-root textarea {
   -webkit-user-select: text;
   user-select: text;
 }
-
 /* Responsive tweaks */
-
 @media (max-width: 900px) {
   .app-shell {
     padding: 10px;
   }
-
   .main-layout {
     flex-direction: column;
   }
-
   .workspace-body {
     grid-template-columns: 1fr;
   }
 }
-
 .quick-jump {
   margin: 10px 0 14px 0;
   display: flex;
   align-items: center;
   gap: 8px;
 }
-
 .quick-jump-label {
   font-size: 12px;
   color: var(--text-muted);
 }
-
 .quick-jump-select {
   background: #020617;
   color: var(--text);
@@ -897,7 +753,6 @@ body {
   border-radius: 6px;
   font-size: 13px;
 }
-
 /* Indicator description collapse */
 .indicator-desc,
 .canvas-indicator-desc {
@@ -907,27 +762,23 @@ body {
   margin-top: 4px;
   transition: max-height 0.25s ease;
 }
-
 .indicator-desc.collapsed,
 .canvas-indicator-desc.collapsed {
   max-height: 48px; /* ~2–3 lines */
   overflow: hidden;
   position: relative;
 }
-
 /* ✅ UPDATE THIS BLOCK */
 .indicator-desc.collapsed,
 .canvas-indicator-desc.collapsed {
   /* Remove any fixed heights */
   max-height: none; 
-  
   /* Enable clean line-clamping */
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
-  
   /* Logic Fixes */
   position: relative;
   background: transparent;
@@ -945,7 +796,6 @@ body {
 /* ==========================================================================
    EXPORT PREVIEW PANEL (TEACHER & ADMIN)
    ========================================================================== */
-
 /* 🟢 MAIN PANEL CONTAINER */
 .export-preview-panel {
   margin-top: 16px;
@@ -954,13 +804,11 @@ body {
   background: rgba(15, 23, 42, 0.9);
   border: 1px solid rgba(148, 163, 184, 0.35);
   box-shadow: var(--shadow-soft);
-  
   /* FIX: Flex layout allows the container to grow properly */
   display: flex;
   flex-direction: column;
   max-height: 98vh; /* Prevents it from being taller than the screen */
 }
-
 /* 🟢 HEADER AREA */
 .export-preview-header {
   display: flex;
@@ -969,39 +817,32 @@ body {
   margin-bottom: 10px;
   flex-shrink: 0; /* Keeps header visible when scrolling */
 }
-
 .export-preview-title {
   font-size: 14px;
   font-weight: 600;
 }
-
 .export-preview-sub {
   font-size: 11px;
   color: var(--text-muted);
 }
-
 /* 🟢 SCROLLABLE & RESIZABLE TABLE LIST */
 .export-preview-table {
   display: flex;
   flex-direction: column;
   gap: 6px;
-
   /* ✨ MAGIC FIX: Tall, scrollable, and draggable ✨ */
   height: 60vh;        /* Default height (60% of screen) */
   min-height: 300px;   /* Minimum safe height */
   resize: vertical;    /* Adds the drag handle at bottom-right */
   overflow-y: auto;    /* Adds internal scrollbar */
   overflow-x: hidden;
-  
   padding-right: 4px;  /* Space for scrollbar */
   padding-bottom: 4px;
 }
-
 /* ADMIN SPECIFIC: Slightly shorter default because of the textarea above it */
 .admin-preview .export-preview-table {
   height: 45vh; 
 }
-
 /* 🟢 ROW STYLES (TEACHER) */
 .export-preview-row {
   display: flex; /* Default is Flex for Teacher view */
@@ -1012,12 +853,10 @@ body {
   border: 1px solid rgba(30, 41, 59, 0.5);
   flex-shrink: 0; /* Prevents rows from squishing */
 }
-
 .export-preview-left {
   flex: 2;
   min-width: 0;
 }
-
 .export-preview-right {
   flex: 1.3;
   min-width: 0;
@@ -1025,7 +864,6 @@ body {
   flex-direction: column;
   gap: 6px;
 }
-
 /* 🟢 ROW STYLES (ADMIN OVERRIDES) */
 /* This overrides the 'flex' above with 'grid' specifically for Admin rows */
 .admin-row {
@@ -1033,38 +871,32 @@ body {
   grid-template-columns: 260px 1fr 120px 1.2fr;
   gap: 12px;
 }
-
 .admin-main-category {
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
   color: #a0aec0;
 }
-
 .admin-aspect {
   font-size: 13px;
   font-weight: 600;
 }
-
 /* 🟢 TEXT & TAG UTILITIES */
 .export-preview-indicator {
   font-size: 12px;
   font-weight: 600;
 }
-
 .export-preview-description {
   margin-top: 2px;
   font-size: 11px;
   color: var(--text-muted);
 }
-
 .export-preview-status-line {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
-
 .export-status-pill {
   font-size: 10px;
   padding: 2px 8px;
@@ -1072,49 +904,40 @@ body {
   border: 1px solid rgba(148, 163, 184, 0.7);
   background: rgba(15, 23, 42, 0.95);
 }
-
 .export-status-done { border-color: rgba(34, 197, 94, 0.8); }
 .export-status-pending { border-color: rgba(234, 179, 8, 0.85); }
-
 .export-preview-tags {
   display: flex;
   gap: 4px;
   font-size: 10px;
 }
-
 .export-tag-good {
   padding: 1px 6px;
   border-radius: 999px;
   background: rgba(22, 163, 74, 0.15);
   color: rgba(74, 222, 128, 0.9);
 }
-
 .export-tag-growth {
   padding: 1px 6px;
   border-radius: 999px;
   background: rgba(234, 179, 8, 0.12);
   color: rgba(252, 211, 77, 0.95);
 }
-
 .export-preview-block { font-size: 11px; }
 .export-preview-label { font-weight: 600; margin-bottom: 2px; }
 .export-label-good { color: rgba(74, 222, 128, 0.95); }
 .export-label-growth { color: rgba(252, 211, 77, 0.96); }
-
 .export-preview-text {
   color: var(--text-muted);
   white-space: pre-wrap;
 }
-
 .export-preview-notes {
   font-size: 12px;
   color: var(--text-muted);
 }
-
 .export-preview-panel.admin-preview {
   margin-top: 16px;
 }
-
 /* Visual Warnings inside preview (Yellow text) */
 .export-warning-banner, .export-ocr-banner {
   margin-bottom: 12px;
@@ -1125,14 +948,10 @@ body {
   font-size: 12px;
   border-radius: 8px;
 }
-
 .export-warning-line { margin-bottom: 4px; }
-
 /* Flags for rows with missing data */
 .export-preview-row-flagged { border-left: 3px solid #facc15; }
 .export-preview-row-flagged-ocr { border-left: 3px solid #f472b6; }
-
-
 .scratchpad-backdrop {
   position: fixed;
   inset: 0;
@@ -1142,7 +961,6 @@ body {
   align-items: center;
   z-index: 40;
 }
-
 .scratchpad-modal {
   width: min(620px, 100% - 32px);
   max-height: 80vh;
@@ -1155,26 +973,21 @@ body {
   flex-direction: column;
   gap: 8px;
 }
-
 .scratchpad-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 6px;
 }
-
 .scratchpad-title {
   font-size: 14px;
   font-weight: 600;
 }
-
 .scratchpad-sub {
   font-size: 11px;
   color: var(--text-muted);
 }
-
 /* ===== New Observation Modal ===== */
-
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1185,7 +998,6 @@ body {
   justify-content: center;
   z-index: 2000;
 }
-
 .modal-panel {
   width: 100%;
   max-width: 520px;
@@ -1202,7 +1014,6 @@ body {
   flex-direction: column;
   gap: 12px;
 }
-
 .modal-header {
   display: flex;
   align-items: center;
@@ -1211,41 +1022,33 @@ body {
   padding-bottom: 4px;
   border-bottom: 1px solid rgba(30, 41, 59, 0.9);
 }
-
 .modal-title {
   font-size: 15px;
   font-weight: 600;
 }
-
 .modal-body {
   margin-top: 6px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-
 .modal-footer {
   margin-top: 8px;
   display: flex;
   justify-content: flex-end;
   gap: 8px;
 }
-
 /* Form rows inside modal */
-
 .form-row {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
-
 .form-row label {
   font-size: 12px;
   color: var(--text-muted);
 }
-
 /* Inputs & selects reused in modal */
-
 .input,
 .select {
   width: 100%;
@@ -1257,21 +1060,16 @@ body {
   padding: 6px 10px;
   outline: none;
 }
-
 .input:focus,
 .select:focus {
   border-color: rgba(56, 189, 248, 0.7);
   box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.3);
 }
-
 /* Make date input match other fields visually */
-
 input[type="date"].input {
   color-scheme: dark;
 }
-
 /* Small-screen tweak */
-
 @media (max-width: 600px) {
   .modal-panel {
     margin: 0 10px;
@@ -1296,19 +1094,16 @@ input[type="date"].input {
   color: rgba(226, 232, 240, 0.96);
   white-space: nowrap;
 }
-
 .ocr-pill-pending {
   border-color: rgba(250, 204, 21, 0.85);
   background: rgba(250, 204, 21, 0.12);
   color: #facc15;
 }
-
 .ocr-pill-low {
   border-color: rgba(248, 113, 113, 0.9);
   background: rgba(248, 113, 113, 0.14);
   color: #fecaca;
 }
-
 .export-ocr-banner {
   margin-bottom: 8px;
   padding: 6px 10px;
@@ -1318,7 +1113,6 @@ input[type="date"].input {
   border: 1px solid rgba(250, 204, 21, 0.7);
   color: #facc15;
 }
-
 .ocr-error {
   font-size: 11px;
   color: #fecaca;
@@ -1328,7 +1122,6 @@ input[type="date"].input {
   padding: 4px 8px;
   margin-top: 2px;
 }
-
 .export-warning-banner {
   margin-bottom: 8px;
   padding: 8px 10px;
@@ -1338,11 +1131,9 @@ input[type="date"].input {
   font-size: 12px;
   line-height: 1.4;
 }
-
 .export-warning-line + .export-warning-line {
   margin-top: 4px;
 }
-
 .preview-indicator-link {
   background: none;
   border: none;
@@ -1353,25 +1144,20 @@ input[type="date"].input {
   cursor: pointer;
   text-decoration: underline;
 }
-
 .preview-indicator-link:hover {
   text-decoration: none;
   opacity: 0.9;
 }
-
 /* --- toolbar search input --- */
 .search-input {
   min-width: 180px;
 }
-
 /* Compact select for status in the summary table */
 .select-compact {
   padding: 2px 6px;
   font-size: 11px;
 }
-
 /* ---------- AM SUMMARY MODAL ---------- */
-
 .am-summary-backdrop {
   position: fixed;
   inset: 0;
@@ -1381,7 +1167,6 @@ input[type="date"].input {
   justify-content: center;
   z-index: 40;
 }
-
 .am-summary-modal {
   width: min(1100px, 96vw);
   max-height: 90vh;
@@ -1394,24 +1179,20 @@ input[type="date"].input {
   gap: 12px;
   box-shadow: 0 24px 70px rgba(15, 23, 42, 0.95);
 }
-
 .am-summary-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
 }
-
 .am-summary-title {
   font-size: 16px;
   font-weight: 600;
 }
-
 .am-summary-sub {
   font-size: 12px;
   color: var(--text-muted);
 }
-
 .am-summary-controls {
   display: flex;
   gap: 16px;
@@ -1419,12 +1200,10 @@ input[type="date"].input {
   flex-wrap: wrap;
   margin-top: 4px;
 }
-
 .am-summary-sent {
   font-size: 11px;
   color: var(--text-muted);
 }
-
 /* table wrapper scrolls if needed */
 .am-summary-table-wrapper {
   border-radius: 10px;
@@ -1432,33 +1211,27 @@ input[type="date"].input {
   overflow: auto;
   background: rgba(15, 23, 42, 0.9);
 }
-
 .am-summary-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 12px;
 }
-
 .am-summary-table thead {
   background: rgba(30, 64, 175, 0.9);
 }
-
 .am-summary-table th,
 .am-summary-table td {
   padding: 6px 8px;
   border-bottom: 1px solid rgba(30, 64, 175, 0.4);
   vertical-align: top;
 }
-
 .am-summary-table th {
   text-align: left;
   font-weight: 600;
 }
-
 .am-summary-table tbody tr:last-child td {
   border-bottom: none;
 }
-
 .am-summary-table textarea {
   width: 100%;
   resize: vertical;
@@ -1469,7 +1242,6 @@ input[type="date"].input {
   font-size: 12px;
   padding: 4px 6px;
 }
-
 /* email body section */
 .am-summary-email-section {
   margin-top: 10px;
@@ -1477,14 +1249,12 @@ input[type="date"].input {
   flex-direction: column;
   gap: 6px;
 }
-
 .am-summary-email-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   font-size: 12px;
 }
-
 .am-summary-email-textarea {
   width: 100%;
   resize: vertical;
@@ -1495,7 +1265,6 @@ input[type="date"].input {
   font-size: 12px;
   padding: 6px 8px;
 }
-
 .am-summary-footer {
   display: flex;
   align-items: center;
@@ -1503,17 +1272,14 @@ input[type="date"].input {
   font-size: 11px;
   color: var(--text-muted);
 }
-
 .am-summary-sent-inline {
   font-size: 11px;
 }
-
 .am-summary-empty {
   margin-top: 10px;
   font-size: 12px;
   color: var(--text-muted);
 }
-
 /* --- Rating buttons (Good / Growth) --- */
 .rating-btn {
   width: 32px;
@@ -1534,26 +1300,22 @@ input[type="date"].input {
     color 0.15s ease-out,
     box-shadow 0.15s ease-out;
 }
-
 .rating-btn:hover {
   border-color: rgba(56, 189, 248, 0.8);
   box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.3);
 }
-
 /* Good = teal/green when selected */
 .rating-good.rating-selected {
   background: rgba(34, 197, 94, 0.18);
   border-color: rgba(34, 197, 94, 0.9);
   color: #bbf7d0;
 }
-
 /* Growth = amber/red when selected */
 .rating-growth.rating-selected {
   background: rgba(248, 113, 113, 0.22);
   border-color: rgba(248, 113, 113, 0.95);
   color: #fecaca;
 }
-
 .auth-container {
   display: flex;
   flex-direction: column;
@@ -1566,19 +1328,16 @@ input[type="date"].input {
   font-family: system-ui, sans-serif;
   text-align: center;
 }
-
 .auth-title {
   font-size: 28px;
   font-weight: 600;
   margin-bottom: 12px;
 }
-
 .auth-desc {
   opacity: 0.8;
   margin-bottom: 20px;
   max-width: 320px;
 }
-
 .auth-btn {
   background: #2563eb;
   color: white;
@@ -1588,11 +1347,9 @@ input[type="date"].input {
   font-size: 16px;
   cursor: pointer;
 }
-
 .auth-btn:hover {
   background: #1d4ed8;
 }
-
 /* Full-screen centering for auth UI */
 .auth-shell {
   min-height: 100vh;
@@ -1603,7 +1360,6 @@ input[type="date"].input {
   color: #e5e7eb;
   padding: 16px;
 }
-
 /* Login card */
 .auth-card {
   width: 100%;
@@ -1614,20 +1370,17 @@ input[type="date"].input {
   border: 1px solid rgba(148, 163, 184, 0.4);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
 }
-
 /* Title + subtitle */
 .auth-title {
   font-size: 22px;
   font-weight: 700;
   margin-bottom: 8px;
 }
-
 .auth-subtitle {
   font-size: 14px;
   color: #9ca3af;
   margin-bottom: 18px;
 }
-
 /* Button */
 .auth-btn {
   display: inline-flex;
@@ -1642,11 +1395,9 @@ input[type="date"].input {
   font-weight: 500;
   cursor: pointer;
 }
-
 .auth-btn:hover {
   background: #1d4ed8;
 }
-
 /* Hint under the button */
 .auth-hint {
   margin-top: 10px;
@@ -1661,7 +1412,6 @@ input[type="date"].input {
 .obs-merge-label { flex: 1; opacity: .8; }
 .obs-merge-actions { display:flex; gap:10px; }
 .obs-merge-time { margin-left:auto; opacity:.8; white-space:nowrap; }
-
 /* The row under the observation meta */
 .obs-bottom-row {
   display: flex;
@@ -1670,21 +1420,18 @@ input[type="date"].input {
   margin-top: 6px;
   gap: 16px;
 }
-
 /* Left side: Draft/Completed + progress */
 .obs-tags {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-
 /* Right side: Teacher / Admin pill buttons */
 .obs-pill-row {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-
 /* Pill-style buttons */
 .obs-pill-button {
   font-size: 11px;
@@ -1697,17 +1444,14 @@ input[type="date"].input {
   white-space: nowrap;
   transition: all 0.15s ease;
 }
-
 .obs-pill-button:hover {
   background: rgba(59, 130, 246, 0.30);
   border-color: rgba(148, 163, 184, 0.70);
   color: #f1f5f9;
 }
-
 /* =========================================================
    MODAL (for Teacher/Admin action dialogs)
    ========================================================= */
-
 .obs-action-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1718,7 +1462,6 @@ input[type="date"].input {
   align-items: center;
   z-index: 100;
 }
-
 .obs-action-modal {
   background: #020617;
   border-radius: 12px;
@@ -1728,7 +1471,6 @@ input[type="date"].input {
   max-width: 360px;
   color: #e2e8f0;
 }
-
 /* Header */
 .obs-action-modal-header {
   display: flex;
@@ -1736,19 +1478,16 @@ input[type="date"].input {
   align-items: flex-start;
   margin-bottom: 14px;
 }
-
 .obs-action-modal-title {
   font-size: 16px;
   font-weight: 600;
   margin-bottom: 4px;
   color: #f1f5f9;
 }
-
 .obs-action-modal-desc {
   font-size: 13px;
   color: #94a3b8;
 }
-
 /* Body */
 .obs-action-modal-body {
   display: flex;
@@ -1756,7 +1495,6 @@ input[type="date"].input {
   gap: 10px;
   margin-bottom: 10px;
 }
-
 /* Action buttons inside modal */
 .obs-action-button {
   padding: 8px 12px;
@@ -1769,13 +1507,11 @@ input[type="date"].input {
   text-align: left;
   transition: all 0.15s ease;
 }
-
 .obs-action-button:hover {
   background: rgba(59, 130, 246, 0.35);
   border-color: rgba(129, 140, 248, 0.9);
   color: #f1f5f9;
 }
-
 /* Close button */
 .obs-action-modal-close {
   padding: 6px 10px;
@@ -1790,12 +1526,10 @@ input[type="date"].input {
 .obs-action-modal-body button:last-child {
   margin-bottom: 0;
 }
-
 /* Add slight separation above the Cancel footer */
 .obs-action-modal-footer {
   margin-top: 12px;      /* ← separates Cancel from action list */
 }
-
 .obs-action-modal-close:hover {
   background: rgba(59, 130, 246, 0.4);
   color: #f1f5f9;
@@ -1804,12 +1538,10 @@ input[type="date"].input {
 .modal-action-list button {
   margin-bottom: 8px;  /* ← Adds vertical spacing between all buttons */
 }
-
 /* Remove bottom space from the last button (Cancel) */
 .modal-action-list button:last-child {
   margin-bottom: 0;
 }
-
 .obs-dialog-actions button {
   margin-bottom: 8px;
 }
@@ -1818,7 +1550,6 @@ input[type="date"].input {
 }
 /* ====== TEACHERS AND SCHOOLS ====== */
 /* ---------- Shared card shell ---------- */
-
 .entity-card {
   margin-top: 24px;
   border-radius: 16px;
@@ -1826,44 +1557,36 @@ input[type="date"].input {
   border: 1px solid rgba(148, 163, 184, 0.25);
   padding: 16px 20px;
 }
-
 .entity-card-header {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   margin-bottom: 12px;
 }
-
 .entity-card-title {
   font-size: 14px;
   font-weight: 600;
   color: #e5e7eb;
 }
-
 .entity-card-subtitle {
   font-size: 11px;
   color: #9ca3af;
 }
-
 /* ---------- Table ---------- */
-
 .entity-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 12px;
 }
-
 .entity-table thead tr {
   border-bottom: 1px solid rgba(148, 163, 184, 0.25);
 }
-
 .entity-table th,
 .entity-table td {
   padding: 8px 6px;
   text-align: left;
   white-space: nowrap;
 }
-
 .entity-table th {
   font-size: 11px;
   text-transform: uppercase;
@@ -1871,11 +1594,9 @@ input[type="date"].input {
   color: #9ca3af;
   font-weight: 600;
 }
-
 .entity-table td {
   color: #e5e7eb;
 }
-
 /* Allow long names/emails to wrap gracefully in some columns */
 .entity-table td.entity-col-name {
   white-space: normal;
@@ -1884,31 +1605,24 @@ input[type="date"].input {
   max-width: 220px;
   white-space: normal;
 }
-
 /* ---------- Row states ---------- */
-
 .entity-row {
   transition: background 120ms ease, box-shadow 120ms ease, transform 80ms ease;
 }
-
 .entity-row:nth-child(even) {
   background: rgba(15, 23, 42, 0.7);
 }
-
 .entity-row:nth-child(odd) {
   background: rgba(15, 23, 42, 0.3);
 }
-
 .entity-row:hover {
   background: radial-gradient(circle at left, rgba(56, 189, 248, 0.18), rgba(15, 23, 42, 0.95));
   box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.5);
 }
-
 .entity-row--active {
   background: radial-gradient(circle at left, rgba(56, 189, 248, 0.3), rgba(15, 23, 42, 0.98));
   box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.9);
 }
-
 /* subtle vertical accent on active row */
 .entity-row--active td:first-child {
   position: relative;
@@ -1923,9 +1637,7 @@ input[type="date"].input {
   border-radius: 999px;
   background: linear-gradient(to bottom, #22c55e, #38bdf8);
 }
-
 /* ---------- Pills / actions ---------- */
-
 .entity-pill {
   display: inline-flex;
   align-items: center;
@@ -1939,23 +1651,19 @@ input[type="date"].input {
   text-decoration: none;
   cursor: pointer;
 }
-
 .entity-pill:hover {
   background: rgba(37, 99, 235, 0.35);
   border-color: rgba(129, 140, 248, 0.9);
 }
-
 /* Special pill to indicate workbook link */
 .entity-pill--link {
   color: #a5b4fc;
 }
-
 /* Edit / Delete buttons grouped */
 .entity-actions {
   display: flex;
   gap: 6px;
 }
-
 .entity-actions button {
   border: none;
   background: rgba(15, 23, 42, 0.9);
@@ -1966,11 +1674,9 @@ input[type="date"].input {
   cursor: pointer;
   border: 1px solid rgba(148, 163, 184, 0.4);
 }
-
 .entity-actions button:hover {
   background: rgba(239, 68, 68, 0.15);
 }
-
 /* keep Delete a bit “warning-ish” */
 .entity-actions button.entity-delete {
   border-color: rgba(248, 113, 113, 0.7);
@@ -1978,7 +1684,6 @@ input[type="date"].input {
 }
 /* Base rows */
 /* ---------- TABLE WRAPPER ---------- */
-
 .table-wrapper {
   margin-top: 12px;
   border-radius: 12px;
@@ -1991,21 +1696,16 @@ input[type="date"].input {
     rgba(15, 23, 42, 0.96);
   overflow: hidden;
 }
-
 /* ---------- BASE TABLE ---------- */
-
 .simple-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 13px;
 }
-
 /* Header row */
-
 .simple-table thead {
   background: rgba(15, 23, 42, 0.96);
 }
-
 .simple-table th {
   padding: 8px 14px;
   text-align: left;
@@ -2016,54 +1716,41 @@ input[type="date"].input {
   border-bottom: 1px solid rgba(51, 65, 85, 0.9);
   white-space: nowrap;
 }
-
 /* Body cells */
-
 .simple-table td {
   padding: 6px 14px;
   vertical-align: top;
   color: #e5e7eb;
 }
-
 /* First / last cell breathing room */
-
 .simple-table th:first-child,
 .simple-table td:first-child {
   padding-left: 18px;
 }
-
 .simple-table th:last-child,
 .simple-table td:last-child {
   padding-right: 18px;
 }
-
 /* Small muted sub-text (emails etc.) */
-
 .small-muted {
   display: block;
   font-size: 11px;
   color: rgba(148, 163, 184, 0.75);
   margin-top: 2px;
 }
-
 /* ---------- ROW STATES ---------- */
-
 .simple-table-row {
   cursor: pointer;
   transition: background 0.15s ease;
 }
-
 .simple-table-row:hover {
   background: rgba(148, 163, 184, 0.06);
 }
-
 /* Selected row highlight (one smooth outline) */
-
 .simple-table-row--active {
   background: rgba(59, 130, 246, 0.14);
   position: relative; /* anchor the ::after outline */
 }
-
 .simple-table-row--active::after {
   content: "";
   position: absolute;
@@ -2072,22 +1759,17 @@ input[type="date"].input {
   border: 1px solid rgba(129, 140, 248, 0.8);
   pointer-events: none;
 }
-
 /* Keyboard focus (optional but nice) */
-
 .simple-table-row:focus-visible {
   outline: 2px solid rgba(129, 140, 248, 0.9);
   outline-offset: -2px;
 }
-
 /* ---------- ACTION BUTTONS ---------- */
-
 .table-actions {
   display: flex;
   gap: 6px;
   justify-content: flex-start;
 }
-
 .btn-ghost {
   font-size: 11px;
   padding: 3px 10px;
@@ -2097,23 +1779,19 @@ input[type="date"].input {
   color: rgba(209, 213, 219, 0.9);
   cursor: pointer;
 }
-
 .btn-ghost:hover {
   border-color: rgba(148, 163, 184, 0.7);
   background: rgba(31, 41, 55, 0.8);
 }
-
 /* Optional: make the Edit/Delete column not too wide */
 .simple-table th.actions-col,
 .simple-table td.actions-col {
   width: 130px;
   white-space: nowrap;
 }
-
 /* ----------------------------
    TABLE CELL TYPOGRAPHY
 ----------------------------- */
-
 /* Main text inside a stacked table cell */
 .entity-cell-main {
   font-size: 14px;
@@ -2121,7 +1799,6 @@ input[type="date"].input {
   color: var(--text-strong, #e5e7eb);
   line-height: 1.3;
 }
-
 /* Lighter subtext, used for email / campus / district */
 .entity-cell-sub {
   font-size: 12px;
@@ -2130,12 +1807,9 @@ input[type="date"].input {
   line-height: 1.2;
   margin-top: 2px;
 }
-
-
 /* ----------------------------
    LINK BUTTON (Open workbook)
 ----------------------------- */
-
 .link-button {
   background: none;
   border: none;
@@ -2146,75 +1820,62 @@ input[type="date"].input {
   text-decoration: none;
   transition: opacity 0.15s ease, color 0.15s ease;
 }
-
 .link-button:hover {
   color: #93c5fd; /* blue-300 */
   opacity: 0.9;
 }
-
 .link-button:disabled {
   color: #475569;      /* very muted */
   cursor: not-allowed;
   opacity: 0.5;
 }
-
 /* ==== GROUPED OBSERVATIONS (stack style) ==== */
-
 .obs-group {
   margin-bottom: 14px;
 }
-
 /* clickable header row: label + count + chevron */
 .obs-group-header {
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   background: transparent;
   border: none;
   padding: 0 4px 4px 4px;
   cursor: pointer;
   color: var(--text-muted);
 }
-
 .obs-group-header-main {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
 }
-
 .obs-group-title {
   font-size: 13px;
   font-weight: 600;
   color: var(--text-strong);
 }
-
 .obs-group-meta {
   font-size: 11px;
   opacity: 0.8;
 }
-
 .obs-group-chevron {
   font-size: 11px;
   opacity: 0.9;
 }
-
 /* full list when expanded */
 .obs-group-body {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
-
 /* ==== COLLAPSED STACK PREVIEW ==== */
 /* Stack wrapper */
 .obs-group-stack {
   position: relative;
   margin-top: 8px;
 }
-
 /* The two “shadow” layers behind the card */
 .obs-group-stack-layer {
   position: absolute;
@@ -2226,37 +1887,31 @@ input[type="date"].input {
       rgba(148, 163, 184, 0.12),
       rgba(15, 23, 42, 0.9));
 }
-
 .obs-group-stack-layer--middle {
   top: 6px;
   height: 100%;
 }
-
 .obs-group-stack-layer--behind {
   top: 12px;
   height: 100%;
 }
-
 /* Foreground: holds the REAL card */
 .obs-group-stack-main {
   position: relative;
   /* push it down so layers peek out */
   margin-top: 0;
 }
-
 /* Make sure the real card sits above */
 .obs-group-stack-main .obs-row {
   position: relative;
   z-index: 1;
 }
-
 /* +N more pill in bottom-right of the card */
 .obs-stack-count-overlay {
   position: absolute;
   right: 16px;
   bottom: 14px;
   z-index: 2;
-
   padding: 2px 10px;
   border-radius: 999px;
   font-size: 11px;
@@ -2264,7 +1919,6 @@ input[type="date"].input {
   background: rgba(15, 23, 42, 0.9);
   color: rgba(209, 213, 219, 0.9);
 }
-
 /* ===========================================
    Narrow layout (iPad split view / small width)
    =========================================== */
@@ -2273,106 +1927,84 @@ input[type="date"].input {
   body {
     font-size: 14px;
   }
-
   .app-shell,
   .main-shell {
     padding: 8px;
   }
-
   /* Card layout: header + toolbar stacked instead of 1 long row */
   .card-header {
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
   }
-
   .card-header > div:first-child {
     width: 100%;
   }
-
   /* Toolbar wraps nicely, each row element uses full width when needed */
   .toolbar {
     flex-wrap: wrap;
     gap: 8px;
     width: 100%;
   }
-
   .toolbar-group {
     flex: 1 1 100%;
     justify-content: space-between;
   }
-
   .toolbar-group span {
     margin-right: 8px;
   }
-
   .search-input {
     width: 100%;
   }
-
   .select {
     max-width: 160px;
   }
-
   /* Observation list: cards get a bit more compact */
   .obs-list {
     margin-top: 8px;
     gap: 8px;
   }
-
   .obs-row {
     padding: 10px 12px;
     min-height: 64px;
   }
-
   .obs-row-left {
     margin-right: 0;
   }
-
   .obs-date {
     font-size: 12px;
     margin-left: 8px;
   }
-
   /* Group headers + stack take full width nicely */
   .obs-group-header {
     padding-inline: 10px;
   }
-
   .obs-group-stack-main {
     padding: 10px 12px;
   }
-
   .obs-stack-footer span {
     font-size: 12px;
   }
-
   .obs-stack-count-pill {
     padding: 2px 8px;
     font-size: 11px;
   }
 }
-
 /* -------------------------------
    TOP BAR – desktop style always
 ---------------------------------- */
-
 .top-bar {
   position: sticky;
   top: 0;
   z-index: 40;
-
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-
   padding: 10px 24px;
-
   background: rgba(3, 7, 18, 0.96);
   border-bottom: 1px solid rgba(148, 163, 184, 0.25);
 }
-
 /* Left: logo + “iPad • Pencil • Excel export” + Trainer pill */
 .top-bar-left {
   display: flex;
@@ -2380,7 +2012,6 @@ input[type="date"].input {
   gap: 12px;
   min-width: 0;
 }
-
 /* Your WEBNOTES • TEACHER OBSERVATION label */
 .app-title {
   font-size: 11px;
@@ -2390,7 +2021,6 @@ input[type="date"].input {
   color: var(--text-muted, #9ca3af);
   white-space: nowrap;
 }
-
 /* Middle navigation (Dashboard / Teachers / Schools / Sign out) */
 .top-nav {
   display: flex;
@@ -2398,7 +2028,6 @@ input[type="date"].input {
   gap: 8px;
   flex-shrink: 0;
 }
-
 /* Right: New Observation button etc. */
 .top-bar-right {
   display: flex;
@@ -2406,7 +2035,6 @@ input[type="date"].input {
   gap: 8px;
   margin-left: auto;  /* pushes nav + buttons to the right */
 }
-
 /* Pills in the header (you likely already have something like this) */
 .top-pill {
   border-radius: 999px;
@@ -2418,19 +2046,16 @@ input[type="date"].input {
   cursor: pointer;
   white-space: nowrap;
 }
-
 .top-pill:hover {
   border-color: rgba(129, 140, 248, 0.9);
   color: var(--text-strong, #e5e7eb);
 }
-
 /* Active nav pill (Dashboard / Teachers / Schools) */
 .top-pill--active {
   border-color: rgba(56, 189, 248, 0.9);
   background: rgba(15, 23, 42, 1);
   color: var(--text-strong, #e5e7eb);
 }
-
 /* New Observation button – if you need it */
 .top-primary-button {
   border-radius: 999px;
@@ -2442,11 +2067,9 @@ input[type="date"].input {
   border: none;
   cursor: pointer;
 }
-
 .top-primary-button:hover {
   background: #38bdf8;
 }
-
 /* Optional: only for *very* tiny widths (portrait phone),
    iPad split screen will not hit this */
 @media (max-width: 640px) {
@@ -2454,12 +2077,10 @@ input[type="date"].input {
     padding-inline: 12px;
     gap: 16px;
   }
-
   /* Hide long title so bar doesn’t explode */
   .app-title {
     display: none;
   }
-
   .top-nav {
     flex-wrap: wrap;
     justify-content: flex-end;
@@ -2473,7 +2094,6 @@ input[type="date"].input {
   align-items: center;
   gap: 8px;
 }
-
 .top-pill {
   display: inline-flex;
   align-items: center;
@@ -2489,7 +2109,6 @@ input[type="date"].input {
   cursor: pointer;
   white-space: nowrap;
 }
-
 /* Merge workbook strip inside observation card */
 .obs-merge-links {
   margin-top: 6px;
@@ -2499,7 +2118,6 @@ input[type="date"].input {
   flex-direction: column;
   gap: 4px;
 }
-
 .obs-merge-row {
   display: flex;
   align-items: center;
@@ -2507,18 +2125,15 @@ input[type="date"].input {
   gap: 12px;
   font-size: 11px;
 }
-
 .obs-merge-label {
   color: var(--text-muted);
   opacity: 0.9;
 }
-
 .obs-merge-actions {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-
 /* Pill buttons for Open / Copy */
 .obs-merge-pill {
   border-radius: 999px;
@@ -2530,38 +2145,30 @@ input[type="date"].input {
   cursor: pointer;
   white-space: nowrap;
 }
-
 .obs-merge-pill:hover {
   border-color: rgba(129, 140, 248, 0.9);
   background: rgba(30, 64, 175, 0.65);
   color: var(--text-strong, #e5e7eb);
 }
-
 /* src/styles.css */
-
 /* Green Badge (Online) */
 .badge-success {
   background-color: #064e3b; /* Dark Green */
   color: #6ee7b7;           /* Light Green Text */
   border: 1px solid #059669;
 }
-
 /* Orange Badge (Offline) */
 .badge-warning {
   background-color: #451a03; /* Dark Orange/Brown */
   color: #fcd34d;           /* Yellow Text */
   border: 1px solid #d97706;
 }
-
 .sync-spinner {
   display: inline-block;
   animation: spin 2s linear infinite;
   margin-left: 8px;
   font-size: 12px;
 }
-
-
-
 .detail-row {
   display: flex;
   flex-direction: column;
@@ -2569,29 +2176,24 @@ input[type="date"].input {
   padding: 6px 0;
   border-bottom: 1px dashed rgba(51, 65, 85, 0.5);
 }
-
 .detail-row:last-child {
   border-bottom: none;
 }
-
 .detail-row label {
   font-size: 12px;
   color: var(--text-muted);
   font-weight: 500;
 }
-
 .detail-row span,
 .detail-row a {
   font-size: 14px;
   color: var(--text);
   line-height: 1.4;
 }
-
 .detail-row--notes {
   padding-top: 10px;
   border-bottom: none;
 }
-
 .detail-row--notes pre {
   margin: 0;
   white-space: pre-wrap;
@@ -2602,22 +2204,18 @@ input[type="date"].input {
   border-radius: 6px;
   padding: 8px;
 }
-
 @keyframes spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
-
 /* =========================================================
    CANVAS RESIZING
    ========================================================= */
-
 /* The wrapper that gets the dynamic height via React state */
 .canvas-resizable-wrapper {
   /* Set by inline style: style={{ height: `${canvasHeight}px` }} */
   flex-shrink: 0;
 }
-
 /* The drag handle area */
 .canvas-resize-handle {
   width: 100%;
@@ -2634,7 +2232,6 @@ input[type="date"].input {
   position: relative; /* New: enables z-index */
   z-index: 3; /* New: ensures it is above canvas content (z-index 1/2) */
 }
-
 /* Subtle visual cue for the drag handle */
 .canvas-resize-handle::before {
   content: " ";
@@ -2643,7 +2240,6 @@ input[type="date"].input {
   background: rgba(148, 163, 184, 0.7);
   border-radius: 2px;
 }
-
 /* ----------------------------
    TEXTAREA RESIZING
    ---------------------------- */
@@ -2663,7 +2259,6 @@ input[type="date"].input {
   position: relative;
   z-index: 3;
 }
-
 /* Subtle visual cue for the drag handle */
 .textarea-resize-handle::before {
   content: " ";
@@ -2672,12 +2267,10 @@ input[type="date"].input {
   background: rgba(248, 113, 113, 0.7); /* Match border color */
   border-radius: 2px;
 }
-
 /* Ensure CanvasPad inside the wrapper fills all available space vertically */
 .canvas-resizable-wrapper > .canvas-pad-wrapper {
   height: 100%;
 }
-
 /* 🟢 Isolated Pill Styles for Schools */
 .tag-pill {
   display: inline-flex;
@@ -2692,7 +2285,6 @@ input[type="date"].input {
   border-style: solid;
   white-space: nowrap;
 }
-
 /* 🔴 No Teacher: Balanced Red Tint */
 .tag-pill-notag {
   background-color: rgba(239, 68, 68, 0.15); /* 15% Red Tint */
@@ -2705,7 +2297,6 @@ input[type="date"].input {
   border-color: #ea580c;                    /* Solid Orange Border */
   color: #c2410c;                          /* Dark Orange Text */
 }
-
 /* ⚪ Inactive: Grayish/Slate Tint */
 .tag-pill-inactive {
   background-color: rgba(100, 116, 139, 0.1); /* 10% Slate Tint */
@@ -2726,7 +2317,6 @@ input[type="date"].input {
   background: transparent;
   text-transform: none !important; /* Block the uppercase override */
 }
-
 .online-status {
   display: inline-flex !important;
   align-items: center;
@@ -2740,7 +2330,6 @@ input[type="date"].input {
   border: 1px solid rgba(34, 197, 94, 0.2);
   text-transform: none !important; /* Block the uppercase override */
 }
-
 /* 🟢 INTEGRATED INPUT GROUP */
 .input-group {
   display: flex;
@@ -2749,14 +2338,12 @@ input[type="date"].input {
   overflow: hidden;
   border: 1px solid #334155; /* Match your input border color */
 }
-
 .input-group .input {
   border: none !important; /* Remove internal border to look joined */
   border-radius: 0 !important;
   flex-grow: 1;
   background: transparent;
 }
-
 .btn-append {
   background: #334155; /* Slightly lighter than modal background */
   border: none;
@@ -2768,12 +2355,10 @@ input[type="date"].input {
   cursor: pointer;
   transition: all 0.2s;
 }
-
 .btn-append:hover:not(:disabled) {
   background: #475569;
   color: white;
 }
-
 /* 🟢 DARK THEMED LOOKUP PICKER */
 .lookup-picker {
   position: absolute;
@@ -2788,7 +2373,6 @@ input[type="date"].input {
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
   margin-top: 4px;
 }
-
 .lookup-item {
   padding: 8px 10px;
   border-radius: 4px;
@@ -2796,31 +2380,25 @@ input[type="date"].input {
   border-bottom: 1px solid #334155;
   color: #f1f5f9; /* Off-white text */
 }
-
 .lookup-item:last-child { border-bottom: none; }
-
 .lookup-item:hover { 
   background: #2563eb; /* Primary blue highlight */
   color: white; 
 }
-
 /* 🟢 UPDATED LAYOUT & LEVELING */
 .tm-header-layout { display: flex; flex-direction: column; gap: 20px; }
-
 .tm-toolbar-row { 
   display: flex; 
   justify-content: space-between; 
   align-items: center; 
   width: 100%;
 }
-
 /* 🟢 DECREASED GAP (16px) */
 .tm-actions-group {
   display: flex;
   align-items: center;
   gap: 16px; /* 🟢 Reduced from 30px to 16px */
 }
-
 /* 🟢 UNIFIED HEIGHT (36px) & WHITE ICONS */
 .tm-pure-icon {
   background: none !important;
@@ -2836,9 +2414,7 @@ input[type="date"].input {
   cursor: pointer;
   transition: opacity 0.2s;
 }
-
 .tm-pure-icon:hover { opacity: 0.6; }
-
 /* 🟢 REDUCED PRIMARY BUTTON HEIGHT */
 .tm-btn-primary { 
   height: 36px; /* 🟢 Reduced from 40px to 36px */
@@ -2855,9 +2431,7 @@ input[type="date"].input {
   cursor: pointer;
   transition: background 0.2s;
 }
-
 .tm-btn-primary:hover { background: #14b8a6; }
-
 /* 🟢 SEARCH PILL (Matches 36px Height) */
 .tm-search-wrapper { position: relative; flex: 0 1 320px; }
 .tm-search-input { 
@@ -2878,26 +2452,21 @@ input[type="date"].input {
   color: white; 
   opacity: 0.5; 
 }
-
 .tm-spin { animation: spin 2s linear infinite; }
 @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-
 /* 🟢 REFINED SCHOOLS TOOLBAR */
 .tm-header-layout { display: flex; flex-direction: column; gap: 20px; }
-
 .tm-toolbar-row { 
   display: flex; 
   justify-content: space-between; 
   align-items: center; 
   width: 100%;
 }
-
 .tm-actions-group {
   display: flex;
   align-items: center;
   gap: 16px; /* 🟢 Balanced 16px gap */
 }
-
 /* 🟢 PURE WHITE STROKE ICONS */
 .tm-pure-icon {
   background: none !important;
@@ -2913,9 +2482,7 @@ input[type="date"].input {
   cursor: pointer;
   transition: opacity 0.2s;
 }
-
 .tm-pure-icon:hover { opacity: 0.6; }
-
 /* 🟢 UNIFIED 36px HEIGHTS */
 .tm-btn-primary { 
   height: 36px;
@@ -2931,7 +2498,6 @@ input[type="date"].input {
   white-space: nowrap;
   cursor: pointer;
 }
-
 .tm-search-wrapper { position: relative; flex: 0 1 320px; }
 .tm-search-input { 
   width: 100%; 
@@ -2943,7 +2509,6 @@ input[type="date"].input {
   color: white !important; 
   font-size: 13.5px !important;
 }
-
 .tm-search-icon-svg { 
   position: absolute; 
   left: 12px; 
@@ -2952,17 +2517,14 @@ input[type="date"].input {
   color: white; 
   opacity: 0.5; 
 }
-
 /* 🟢 Pulse Animation */
 .tm-spin {
   animation: spin 1s linear infinite;
 }
-
 @keyframes spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
-
 /* Ensure tm-pure-icon button doesn't have default borders */
 .tm-pure-icon {
   background: none;
@@ -2973,13 +2535,10 @@ input[type="date"].input {
   justify-content: center;
   transition: color 0.2s;
 }
-
 .tm-pure-icon:hover:not(:disabled) {
   color: #2563eb;
 }
-
 /* Update these classes in your CSS file */
-
 .canvas-indicator-desc.collapsed {
   /* 2. Force a clean cut-off at 2 lines */
 display: -webkit-box;
@@ -2987,13 +2546,11 @@ display: -webkit-box;
   -webkit-box-orient: vertical;
   overflow: hidden;             /* Physically hides the overflow */
   text-overflow: ellipsis;      /* Adds the '...' */
-  
   /* Ensure background is solid so nothing from behind bleeds through */
   background: transparent;      /* It will use the solid background of the parent card */
   position: relative;
   opacity: 1;
 }
-
 .canvas-indicator-desc.expanded {
   /* Ensure it expands fully without limits */
   display: block;
@@ -3001,17 +2558,14 @@ display: -webkit-box;
   -webkit-line-clamp: unset;
   max-height: none;
 }
-
 @keyframes pulse-red {
   0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
   70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
   100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
 }
-
 .pulse-red {
   animation: pulse-red 1.5s infinite;
 }
-
 /* 🟢 NEW: Filter Tab Styles */
         .filter-tabs-row {
           display: flex;
@@ -3020,7 +2574,6 @@ display: -webkit-box;
           padding-bottom: 12px;
           border-bottom: 1px solid var(--border);
         }
-
         .filter-tab {
           background: transparent;
           border: 1px solid transparent;
@@ -3035,12 +2588,10 @@ display: -webkit-box;
           align-items: center;
           gap: 6px;
         }
-
         .filter-tab:hover {
           background: var(--bg-surface-hover);
           color: var(--text);
         }
-
         .count-badge {
           background: var(--bg-surface-active);
           padding: 2px 6px;
@@ -3048,21 +2599,18 @@ display: -webkit-box;
           font-size: 11px;
           opacity: 0.7;
         }
-
         .count-badge-color {
           background: rgba(255,255,255,0.2);
           padding: 2px 6px;
           border-radius: 10px;
           font-size: 11px;
         }
-
       /* 🟢 REPLACE IT WITH THIS (Slate Grey Style) */
 .filter-tab.active {
   background: #475569; /* Slate-600 */
   color: #f8fafc;      /* White text */
   box-shadow: 0 2px 5px rgba(71, 85, 105, 0.3);
 }
-
 /* Optional: Update the badge color inside the active All tab to blend in */
 .filter-tab.active .count-badge {
   background: rgba(255, 255, 255, 0.2);
@@ -3073,19 +2621,16 @@ display: -webkit-box;
           color: white;
           box-shadow: 0 2px 5px rgba(34, 197, 94, 0.3);
         }
-
         .filter-tab.active-blue {
           background: #3b82f6;
           color: white;
           box-shadow: 0 2px 5px rgba(59, 130, 246, 0.3);
         }
-
         .filter-tab.active-red {
           background: #ef4444;
           color: white;
           box-shadow: 0 2px 5px rgba(239, 68, 68, 0.3);
         }
-
         /* 🟢 NEW: Secondary Filter Styles */
         .filter-secondary-row {
           display: flex;
@@ -3097,7 +2642,6 @@ display: -webkit-box;
           border-radius: 8px;
           border: 1px solid var(--border);
         }
-
         .filter-group {
           display: flex;
           align-items: center;
@@ -3105,7 +2649,6 @@ display: -webkit-box;
           font-size: 13px;
           color: var(--text-muted);
         }
-
         .filter-select, .filter-input {
           background: var(--bg-surface);
           border: 1px solid var(--border);
@@ -3115,11 +2658,9 @@ display: -webkit-box;
           font-size: 13px;
           outline: none;
         }
-
         .filter-select:focus, .filter-input:focus {
           border-color: #3b82f6;
         }
-        
         .btn-text-danger {
           background: none;
           border: none;
@@ -3130,7 +2671,6 @@ display: -webkit-box;
         .btn-text-danger:hover {
           text-decoration: underline;
         }
-
 .obs-row-highlight {
   transition: background 0.2s ease;
   background: linear-gradient(90deg, rgba(84, 27, 134, 0.15) 0%, rgba(138, 75, 201, 0.08) 100%) !important;
@@ -3141,12 +2681,68 @@ display: -webkit-box;
     transform: rotate(360deg);
   }
 }
-
 .animate-spin {
   animation: spin 1s linear infinite;
 }
-
 .top-bar-hidden {
   transform: translateY(-100%);
   transition: transform 0.2s ease-out;
+}
+/* ===== Narrow layout: header + dashboard ===== */
+.main-nav { display: flex; align-items: center; gap: 8px; }
+.menu-toggle, .dash-more, .dash-stats-summary, .pulse-label,
+.top-bar .nav-only-narrow { display: none; }
+@media (max-width: 1199px) {
+  .top-bar { padding: 10px 12px; gap: 12px; }
+  .title-long, .top-bar .nav-trainer { display: none; }
+  .top-bar-right .badge, .top-bar-right .btn-primary { white-space: nowrap; }
+  .menu-toggle { display: inline-flex; justify-content: center; min-width: 44px; min-height: 44px; }
+  .main-nav {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 12px;
+    width: min(280px, calc(100vw - 24px));
+    max-height: calc(100vh - 90px);
+    overflow-y: auto;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 8px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 12px;
+  }
+  .main-nav.open { display: flex; }
+  .main-nav .btn-ghost { min-height: 44px; text-align: left; font-size: 14px; }
+  .top-bar .main-nav .nav-only-narrow { display: block; }
+  .dash-header { position: relative; flex-direction: column; align-items: stretch; }
+  .dash-header > div:first-child { padding-right: 180px; }
+  .dash-header .dash-toolbar { width: 100%; flex-direction: column; align-items: stretch; gap: 8px; }
+  .dash-header .dash-search { display: block; }
+  .dash-search span { display: none; }
+  .dash-search .search-input { width: 100%; min-height: 44px; }
+  .dash-bell { position: absolute; top: 10px; right: 130px; margin: 0 !important; }
+  .dash-more { display: inline-flex; position: absolute; top: 0; right: 0; min-height: 44px; }
+  .dash-header .dash-action { display: none; }
+  .dash-header .dash-toolbar.open .dash-action { display: flex; margin: 0 !important; }
+  .dash-action > button { width: 100%; min-height: 44px; justify-content: center !important; gap: 8px; }
+  .pulse-label { display: inline; font-size: 13px; }
+  .dash-body { flex-direction: column; align-items: stretch !important; }
+  .dash-body .obs-list,
+  .dash-body .obs-row { max-width: none; width: 100%; }
+  .dash-body .obs-list .obs-row { padding-right: 100px; } /* chừa chỗ cho ngày */
+  .dash-body .dash-stats {
+    order: -1;
+    position: static !important;
+    width: 100% !important;
+    padding: 12px 16px !important;
+  }
+  .dash-stats-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .dash-stats:not(.open) > :nth-child(n+3) { display: none !important; }
 }
