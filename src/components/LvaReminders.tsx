@@ -4,19 +4,28 @@ import { supabase } from '../supabaseClient';
 import { useAuth } from '../auth/AuthContext';
 import { sendGraphEmail } from '../msal/graphEmail';
 import './LvaReminders.css';
+
 type Bucket = 'overdue' | 'today' | 'soon' | 'later';
 const LABELS: Record<Bucket, string> = { overdue: 'Overdue', today: 'Due today', soon: 'Due soon', later: 'Later' };
 const BUCKETS = Object.keys(LABELS) as Bucket[];
+
 interface Item {
-  key: string; emailId: string; rows: { id: string; count: number }[];
+  key: string; sent: string; rows: { id: string; count: number }[];
   name: string; address: string; school: string; due: string; bucket: Bucket;
   cc: string[]; link: string | null; count: number; last: string | null;
 }
 interface Draft { items: Item[]; subject: string; cc: string }
+
+// One email per school, deadline and portal link
+const groupKey = (i: Item) => `${i.school}|${i.due}|${i.link || ''}`;
+const groupItems = (list: Item[]) =>
+  [...new Set(list.map(groupKey))].map(k => list.filter(i => groupKey(i) === k));
+
 const ymd = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const parse = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const fmt = (s: string) => parse(s).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+
 // Due soon = no more than 2 working days away
 const bucketOf = (due: string): Bucket => {
   const today = ymd(new Date());
@@ -31,23 +40,26 @@ const bucketOf = (due: string): Bucket => {
 };
 const remindedToday = (i: Item) => !!i.last && ymd(new Date(i.last)) === ymd(new Date());
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
 const subjectFor = (i: Item) =>
   i.bucket === 'overdue' ? `[GrapeSEED] - Follow-up: Lesson video was due ${fmt(i.due)}`
-    : i.bucket === 'today' ? `[GrapeSEED] - Reminder: Lesson video due today (${fmt(i.due)})`
-      : `[GrapeSEED] - Reminder: Lesson video due ${fmt(i.due)}`;
+  : i.bucket === 'today' ? `[GrapeSEED] - Reminder: Lesson video due today (${fmt(i.due)})`
+  : `[GrapeSEED] - Reminder: Lesson video due ${fmt(i.due)}`;
+
 const bodyFor = (items: Item[], trainer: string) => {
   const i = items[0];
   const greeting = items.length > 1 ? 'Dear Teachers,' : `Dear ${esc(i.name)},`;
   const intro =
     i.bucket === 'overdue' ? `I have not received your lesson video, which was due on <strong>${fmt(i.due)}</strong>. Please send it as soon as you can, or let me know if you need more time.`
-      : i.bucket === 'today' ? `This is a friendly reminder that your lesson video is due <strong>today, ${fmt(i.due)}</strong>.`
-        : `This is a friendly reminder that your lesson video is due on <strong>${fmt(i.due)}</strong>.`;
+    : i.bucket === 'today' ? `This is a friendly reminder that your lesson video is due <strong>today, ${fmt(i.due)}</strong>.`
+    : `This is a friendly reminder that your lesson video is due on <strong>${fmt(i.due)}</strong>.`;
   return `<div style="font-family:'Segoe UI',Arial,sans-serif;font-size:15px;line-height:1.6;color:#374151;max-width:600px">
 <p>${greeting}</p><p>${intro}</p>
 <p>Please record at least 20 minutes in a single take, and complete the questionnaire on the GrapeSEED portal.</p>
 ${i.link ? `<p><a href="${esc(i.link)}" style="display:inline-block;background:#059669;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600">Open GrapeSEED Portal</a></p>` : ''}
 <p>Thank you.<br>Best regards,<br><strong>${esc(trainer)}</strong></p></div>`;
 };
+
 export const LvaReminders: React.FC = () => {
   const { user } = useAuth();
   const trainer = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Trainer';
@@ -59,6 +71,7 @@ export const LvaReminders: React.FC = () => {
   const [sending, setSending] = useState(false);
   const [extending, setExtending] = useState<{ key: string; date: string } | null>(null);
   const [lastReceived, setLastReceived] = useState<Item | null>(null);
+
   const load = useCallback(async () => {
     const { data, error } = await supabase
       .from('outreach_recipients')
@@ -70,18 +83,29 @@ export const LvaReminders: React.FC = () => {
     (data || []).forEach((r: any) => {
       // Skip unsent emails and deleted, cancelled or completed plans
       if (!r.email.sent_at || !r.plan || ['cancelled', 'completed', 'complete'].includes(r.plan.status)) return;
-      const key = `${r.email_id}|${r.teacher_email.toLowerCase()}`;
-      const found = map.get(key);
-      if (found) { found.rows.push({ id: r.id, count: r.reminder_count }); return; }
       const due = r.deadline_override || r.email.deadline;
+      // Same teacher (not same email address), school and deadline is one item
+      const key = `${r.email.school_name}|${r.teacher_id || r.teacher_name}|${due}`;
+      const found = map.get(key);
       // CC saved with the original email, plus the school's current principal and AM
       const school = r.teacher?.school;
       const cc = [...new Set([...(r.email.cc || []), school?.admin_email, school?.am_email]
         .flatMap(v => String(v || '').split(/[;,]+/))
         .map(v => v.trim().toLowerCase())
         .filter(Boolean))];
+      if (found) {
+        found.rows.push({ id: r.id, count: r.reminder_count });
+        found.cc = [...new Set([...found.cc, ...cc])];
+        found.count = Math.max(found.count, r.reminder_count);
+        if ((r.last_reminded_at || '') > (found.last || '')) found.last = r.last_reminded_at;
+        if (r.email.sent_at > found.sent && r.email.portal_link) {
+          found.link = r.email.portal_link;
+          found.sent = r.email.sent_at;
+        }
+        return;
+      }
       map.set(key, {
-        key, emailId: r.email_id, rows: [{ id: r.id, count: r.reminder_count }],
+        key, sent: r.email.sent_at, rows: [{ id: r.id, count: r.reminder_count }],
         name: r.teacher_name, address: r.teacher_email, school: r.email.school_name,
         due, bucket: bucketOf(due), cc, link: r.email.portal_link,
         count: r.reminder_count, last: r.last_reminded_at,
@@ -90,36 +114,42 @@ export const LvaReminders: React.FC = () => {
     setItems([...map.values()].sort((a, b) => a.due.localeCompare(b.due) || a.name.localeCompare(b.name)));
     window.dispatchEvent(new Event('lva-changed')); // refreshes the menu badge
   }, []);
+
   useEffect(() => {
     if (!user?.id) return;
     load();
     window.addEventListener('focus', load);
     return () => window.removeEventListener('focus', load);
   }, [user?.id, load]);
+
   const update = async (item: Item, values: Record<string, unknown>) => {
     const { error } = await supabase.from('outreach_recipients').update(values).in('id', item.rows.map(r => r.id));
     if (error) alert(`Could not save: ${error.message}`);
     await load();
     return !error;
   };
+
   const stopTracking = async (item: Item) => {
     if (!window.confirm(`Stop tracking ${item.name} for this email?`)) return;
     const { error } = await supabase.from('outreach_recipients').delete().in('id', item.rows.map(r => r.id));
     if (error) alert(`Could not remove: ${error.message}`);
     await load();
   };
+
   const isPicked = (i: Item) => picked[i.key] ?? !remindedToday(i);
+
   const prepare = (chosen: Item[], separately: boolean) => {
-    const sets = separately ? chosen.map(i => [i]) : [chosen];
+    const sets = separately ? chosen.map(i => [i]) : groupItems(chosen);
     setDrafts(sets.map(set => ({ items: set, subject: subjectFor(set[0]), cc: [...new Set(set.flatMap(i => i.cc))].join('; ') })));
   };
+
   const sendAll = async () => {
     setSending(true);
     let left = drafts;
     try {
       for (const draft of drafts) {
         const cc = draft.cc.split(/[;,]+/).map(s => s.trim()).filter(Boolean);
-        await sendGraphEmail(draft.items.map(i => i.address), cc, draft.subject, bodyFor(draft.items, trainer));
+        await sendGraphEmail([...new Set(draft.items.map(i => i.address))], cc, draft.subject, bodyFor(draft.items, trainer));
         left = left.filter(d => d !== draft); // already sent: never send again on retry
         setDrafts(left);
         const now = new Date().toISOString();
@@ -137,12 +167,14 @@ export const LvaReminders: React.FC = () => {
       load();
     }
   };
+
   if (error) return <div className="lva-box">Lesson video reminders could not load: {error}</div>;
   if (items.length === 0 && !lastReceived) return null;
+
   const inBucket = open ? items.filter(i => i.bucket === open) : [];
-  // One card per original email and due date
-  const groups = [...new Set(inBucket.map(i => `${i.emailId}|${i.due}`))]
-    .map(g => inBucket.filter(i => `${i.emailId}|${i.due}` === g));
+  const groups = groupItems(inBucket); // one card per email that would be sent
+  const allChosen = inBucket.filter(isPicked);
+
   return (
     <div className="lva-box">
       <div className="lva-row">
@@ -157,6 +189,7 @@ export const LvaReminders: React.FC = () => {
           );
         })}
       </div>
+
       {lastReceived && (
         <div className="lva-row">
           <span className="lva-grow">Marked {lastReceived.name} as received.</span>
@@ -165,6 +198,15 @@ export const LvaReminders: React.FC = () => {
           }}>Undo</button>
         </div>
       )}
+
+      {groups.length > 1 && (
+        <div className="lva-row">
+          <button type="button" className="btn" disabled={!allChosen.length} onClick={() => prepare(allChosen, false)}>
+            Remind all ({groupItems(allChosen).length} emails)
+          </button>
+        </div>
+      )}
+
       {groups.map(group => {
         const chosen = group.filter(isPicked);
         return (
@@ -206,6 +248,7 @@ export const LvaReminders: React.FC = () => {
           </div>
         );
       })}
+
       {drafts.length > 0 && (
         <div className="modal-backdrop">
           <div className="modal-panel lva-modal">

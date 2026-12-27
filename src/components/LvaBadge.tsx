@@ -13,7 +13,7 @@ export const LvaBadge: React.FC = () => {
     const load = async () => {
       const { data, error } = await supabase
         .from('outreach_recipients')
-        .select('email_id, teacher_email, deadline_override, email:outreach_emails!inner(deadline, sent_at), plan:support_plans(status)')
+        .select('teacher_id, teacher_name, deadline_override, email:outreach_emails!inner(school_name, deadline, sent_at), plan:support_plans(status)')
         .is('received_at', null);
       if (error) return;
       const d = new Date();
@@ -22,7 +22,7 @@ export const LvaBadge: React.FC = () => {
         r.email.sent_at && r.plan &&
         !['cancelled', 'completed', 'complete'].includes(r.plan.status) &&
         (r.deadline_override || r.email.deadline) <= today);
-      setCount(new Set(due.map((r: any) => `${r.email_id}|${r.teacher_email.toLowerCase()}`)).size);
+      setCount(new Set(due.map((r: any) => `${r.email.school_name}|${r.teacher_id || r.teacher_name}|${r.deadline_override || r.email.deadline}`)).size);
     };
     load();
     window.addEventListener('focus', load);

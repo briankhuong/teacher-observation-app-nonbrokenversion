@@ -16,6 +16,7 @@ import { INITIAL_INDICATORS } from "./constants"; // 🟢 NEW (Correct)
 import { flattenText } from "./utils/textUtils";
 import PlanningGrid from './pages/Planning/PlanningGrid';
 import RecordingReview, { speechFetch } from "./RecordingReview";
+import { LvaBadge } from './components/LvaBadge';
 type Screen = "dashboard" | "workspace" | "teachers" | "schools" | "planning" | "speech"; // 🟢 Add "planning"
 type SupportType = "Training" | "LVA" | "Visit";
 interface NewObservationMeta {
@@ -215,7 +216,7 @@ const App: React.FC = () => {
             {isSyncing && <span className="sync-spinner"> 🔄 Syncing...</span>}
           </span>
           <nav className={`main-nav ${menuOpen ? 'open' : ''}`} onClick={() => setMenuOpen(false)}>
-            <button type="button" className="btn-ghost" onClick={goToDashboard}>Dashboard</button>
+            <button type="button" className="btn-ghost" onClick={goToDashboard}>Dashboard<LvaBadge /></button>
             <button type="button" className="btn-ghost" onClick={goToPlanning}>Planning</button>
             <button
               type="button"
@@ -244,7 +245,7 @@ const App: React.FC = () => {
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(o => !o)}
           >
-            {menuOpen ? '✕' : '☰'}
+            {menuOpen ? '✕' : <>☰<LvaBadge /></>}
           </button>
         </div>
       </header>
