@@ -4,6 +4,7 @@ import { X, Copy, Check, ChevronRight, Mail, ExternalLink, AlertCircle, ChevronU
 import { useAuth } from '../../auth/AuthContext';
 import './EmailDraftModal.css';
 import { sendGraphEmail } from '../../msal/graphEmail';
+import { supabase } from '../../supabaseClient';
 export interface EmailBatch {
   id: string;
   schoolName: string;
@@ -26,6 +27,7 @@ export interface EmailBatch {
     email: string;
     campus: string;
     meta?: { classTime?: string };
+    planIds?: string[];
   }[];
   visitationLink?: string;
   // Editable fields
@@ -250,8 +252,44 @@ const EmailDraftModal: React.FC<EmailDraftModalProps> = ({ isOpen, onClose, init
     }
   };
   // --- SEND VIA MS GRAPH API ---
+  // Saved BEFORE sending, so a sent email is never left without a record.
+  // Rows with sent_at = null were not confirmed as sent.
+  const recordOutreach = async (to: string[], cc: string[], subject: string) => {
+    const toSet = new Set(to.map(a => a.toLowerCase()));
+    const tracked = activeDraft.teachers.filter(t => toSet.has((t.email || '').trim().toLowerCase()));
+    if (tracked.length === 0) throw new Error("No listed teacher is in the 'To' field.");
+
+    const { data, error } = await supabase
+      .from('outreach_emails')
+      .insert({
+        school_name: activeDraft.schoolName,
+        subject,
+        cc,
+        portal_link: activeDraft.visitationLink || null,
+        deadline: activeDraft.meta.deadline,
+      })
+      .select('id')
+      .single();
+    if (error) throw error;
+
+    const rows = tracked.flatMap(t =>
+      (t.planIds?.length ? t.planIds : [null]).map(planId => ({
+        email_id: data.id,
+        teacher_id: t.id,
+        plan_id: planId,
+        teacher_name: t.name,
+        teacher_email: t.email.trim(),
+      }))
+    );
+    const { error: rowError } = await supabase.from('outreach_recipients').insert(rows);
+    if (rowError) {
+      await supabase.from('outreach_emails').delete().eq('id', data.id);
+      throw rowError;
+    }
+    return data.id as string;
+  };
+
   const handleSend = async () => {
-    // Split by either semicolon or comma, trim whitespace, and remove empty strings
     const toAddresses = (activeDraft.editableTo || '').split(/[;,]+/).map(s => s.trim()).filter(Boolean);
     const ccAddresses = (activeDraft.editableCc || '').split(/[;,]+/).map(s => s.trim()).filter(Boolean);
     const subject = activeDraft.editableSubject || '';
@@ -259,21 +297,39 @@ const EmailDraftModal: React.FC<EmailDraftModalProps> = ({ isOpen, onClose, init
       alert("Please enter at least one email address in the 'To' field.");
       return;
     }
+    const isLVA = activeDraft.type === 'LVA';
+    if (isLVA && !activeDraft.meta.deadline) {
+      alert("Please choose a video deadline before sending.");
+      return;
+    }
     setIsSending(true);
     try {
-      // 1. Generate the final HTML
       const htmlContent = generateHtmlBody();
-      // 2. Send via Office 365
-      await sendGraphEmail(toAddresses, ccAddresses, subject, htmlContent);
+      const recordId = isLVA ? await recordOutreach(toAddresses, ccAddresses, subject) : null;
+      try {
+        await sendGraphEmail(toAddresses, ccAddresses, subject, htmlContent);
+      } catch (sendError) {
+        if (recordId) await supabase.from('outreach_emails').delete().eq('id', recordId);
+        throw sendError;
+      }
+      if (recordId) {
+        const { error } = await supabase
+          .from('outreach_emails')
+          .update({ sent_at: new Date().toISOString() })
+          .eq('id', recordId);
+        if (error) {
+          console.error('Could not mark as sent', error);
+          alert("Email sent, but it could not be marked for reminders. Do not send it again.");
+        }
+      }
       alert("✅ Email sent successfully!");
-      // 3. Remove the sent draft from the queue
       const remainingDrafts = drafts.filter(d => d.id !== activeDraftId);
       if (remainingDrafts.length > 0) {
         setDrafts(remainingDrafts);
         setActiveDraftId(remainingDrafts[0].id);
         setActiveTab('edit');
       } else {
-        onClose(); // Close the modal if that was the last draft
+        onClose();
       }
     } catch (error: any) {
       console.error("Send failed", error);

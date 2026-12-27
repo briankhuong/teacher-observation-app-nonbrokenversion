@@ -33,6 +33,7 @@ import type { TeacherEntry } from "./emailTemplates/adminUpdateBulk";
 import type { PerformanceRating } from "./constants";
 import { prepStatus, validPrep } from "./utils/gaReport";
 import { matchesServer, asSynced } from "./db/resolveConflict";
+import { LvaReminders } from './components/LvaReminders';
 // ✅ CORRECT (Matches your screenshots & Vercel settings)
 const MERGE_SERVER_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000";
 const SUMMARY_STATE_KEY = "obs-am-summary-v1";
@@ -3515,6 +3516,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
             </button>
           </div>
         </div>
+        <LvaReminders />
         <div className="dash-body" style={{ display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
           <div className="obs-list" style={{ flex: 1 }}>
             {/* existing obs-list content remains exactly the same */}

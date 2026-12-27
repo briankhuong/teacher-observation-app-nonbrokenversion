@@ -1,0 +1,247 @@
+// src/components/LvaReminders.tsx
+import React, { useCallback, useEffect, useState } from 'react';
+import { supabase } from '../supabaseClient';
+import { useAuth } from '../auth/AuthContext';
+import { sendGraphEmail } from '../msal/graphEmail';
+import './LvaReminders.css';
+
+type Bucket = 'overdue' | 'today' | 'soon' | 'later';
+const LABELS: Record<Bucket, string> = { overdue: 'Overdue', today: 'Due today', soon: 'Due soon', later: 'Later' };
+const BUCKETS = Object.keys(LABELS) as Bucket[];
+
+interface Item {
+  key: string; emailId: string; rows: { id: string; count: number }[];
+  name: string; address: string; school: string; due: string; bucket: Bucket;
+  cc: string[]; link: string | null; count: number; last: string | null;
+}
+interface Draft { items: Item[]; subject: string; cc: string }
+
+const ymd = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const parse = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const fmt = (s: string) => parse(s).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+
+// Due soon = no more than 2 working days away
+const bucketOf = (due: string): Bucket => {
+  const today = ymd(new Date());
+  if (due < today) return 'overdue';
+  if (due === today) return 'today';
+  let workdays = 0;
+  for (const d = parse(today); ymd(d) < due && workdays <= 2;) {
+    d.setDate(d.getDate() + 1);
+    if (d.getDay() % 6 !== 0) workdays++;
+  }
+  return workdays <= 2 ? 'soon' : 'later';
+};
+const remindedToday = (i: Item) => !!i.last && ymd(new Date(i.last)) === ymd(new Date());
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const subjectFor = (i: Item) =>
+  i.bucket === 'overdue' ? `[GrapeSEED] - Follow-up: Lesson video was due ${fmt(i.due)}`
+  : i.bucket === 'today' ? `[GrapeSEED] - Reminder: Lesson video due today (${fmt(i.due)})`
+  : `[GrapeSEED] - Reminder: Lesson video due ${fmt(i.due)}`;
+
+const bodyFor = (items: Item[], trainer: string) => {
+  const i = items[0];
+  const greeting = items.length > 1 ? 'Dear Teachers,' : `Dear ${esc(i.name)},`;
+  const intro =
+    i.bucket === 'overdue' ? `I have not received your lesson video, which was due on <strong>${fmt(i.due)}</strong>. Please send it as soon as you can, or let me know if you need more time.`
+    : i.bucket === 'today' ? `This is a friendly reminder that your lesson video is due <strong>today, ${fmt(i.due)}</strong>.`
+    : `This is a friendly reminder that your lesson video is due on <strong>${fmt(i.due)}</strong>.`;
+  return `<div style="font-family:'Segoe UI',Arial,sans-serif;font-size:15px;line-height:1.6;color:#374151;max-width:600px">
+<p>${greeting}</p><p>${intro}</p>
+<p>Please record at least 20 minutes in a single take, and complete the questionnaire on the GrapeSEED portal.</p>
+${i.link ? `<p><a href="${esc(i.link)}" style="display:inline-block;background:#059669;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600">Open GrapeSEED Portal</a></p>` : ''}
+<p>Thank you.<br>Best regards,<br><strong>${esc(trainer)}</strong></p></div>`;
+};
+
+export const LvaReminders: React.FC = () => {
+  const { user } = useAuth();
+  const trainer = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Trainer';
+  const [items, setItems] = useState<Item[]>([]);
+  const [error, setError] = useState('');
+  const [open, setOpen] = useState<Bucket | null>(null);
+  const [picked, setPicked] = useState<Record<string, boolean>>({});
+  const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [sending, setSending] = useState(false);
+  const [extending, setExtending] = useState<{ key: string; date: string } | null>(null);
+  const [lastReceived, setLastReceived] = useState<Item | null>(null);
+
+  const load = useCallback(async () => {
+    const { data, error } = await supabase
+      .from('outreach_recipients')
+      .select('*, email:outreach_emails!inner(*), plan:support_plans(status)')
+      .is('received_at', null);
+    if (error) { setError(error.message); return; }
+    setError('');
+    const map = new Map<string, Item>();
+    (data || []).forEach((r: any) => {
+      // Skip unsent emails and deleted, cancelled or completed plans
+      if (!r.email.sent_at || !r.plan || ['cancelled', 'completed', 'complete'].includes(r.plan.status)) return;
+      const key = `${r.email_id}|${r.teacher_email.toLowerCase()}`;
+      const found = map.get(key);
+      if (found) { found.rows.push({ id: r.id, count: r.reminder_count }); return; }
+      const due = r.deadline_override || r.email.deadline;
+      map.set(key, {
+        key, emailId: r.email_id, rows: [{ id: r.id, count: r.reminder_count }],
+        name: r.teacher_name, address: r.teacher_email, school: r.email.school_name,
+        due, bucket: bucketOf(due), cc: r.email.cc || [], link: r.email.portal_link,
+        count: r.reminder_count, last: r.last_reminded_at,
+      });
+    });
+    setItems([...map.values()].sort((a, b) => a.due.localeCompare(b.due) || a.name.localeCompare(b.name)));
+  }, []);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    load();
+    window.addEventListener('focus', load);
+    return () => window.removeEventListener('focus', load);
+  }, [user?.id, load]);
+
+  const update = async (item: Item, values: Record<string, unknown>) => {
+    const { error } = await supabase.from('outreach_recipients').update(values).in('id', item.rows.map(r => r.id));
+    if (error) alert(`Could not save: ${error.message}`);
+    await load();
+    return !error;
+  };
+
+  const stopTracking = async (item: Item) => {
+    if (!window.confirm(`Stop tracking ${item.name} for this email?`)) return;
+    const { error } = await supabase.from('outreach_recipients').delete().in('id', item.rows.map(r => r.id));
+    if (error) alert(`Could not remove: ${error.message}`);
+    await load();
+  };
+
+  const isPicked = (i: Item) => picked[i.key] ?? !remindedToday(i);
+
+  const prepare = (chosen: Item[], separately: boolean) => {
+    const sets = separately ? chosen.map(i => [i]) : [chosen];
+    setDrafts(sets.map(set => ({ items: set, subject: subjectFor(set[0]), cc: set[0].cc.join('; ') })));
+  };
+
+  const sendAll = async () => {
+    setSending(true);
+    let left = drafts;
+    try {
+      for (const draft of drafts) {
+        const cc = draft.cc.split(/[;,]+/).map(s => s.trim()).filter(Boolean);
+        await sendGraphEmail(draft.items.map(i => i.address), cc, draft.subject, bodyFor(draft.items, trainer));
+        left = left.filter(d => d !== draft); // already sent: never send again on retry
+        setDrafts(left);
+        const now = new Date().toISOString();
+        const results = await Promise.all(draft.items.flatMap(i => i.rows.map(r =>
+          supabase.from('outreach_recipients')
+            .update({ reminder_count: r.count + 1, last_reminded_at: now })
+            .eq('id', r.id))));
+        if (results.some(r => r.error)) alert('Email sent, but the reminder could not be logged. Do not send it again.');
+      }
+      setPicked({});
+    } catch (e: any) {
+      alert(`Failed to send: ${e.message}. ${left.length} email(s) not sent.`);
+    } finally {
+      setSending(false);
+      load();
+    }
+  };
+
+  if (error) return <div className="lva-box">Lesson video reminders could not load: {error}</div>;
+  if (items.length === 0 && !lastReceived) return null;
+
+  const inBucket = open ? items.filter(i => i.bucket === open) : [];
+  // One card per original email and due date
+  const groups = [...new Set(inBucket.map(i => `${i.emailId}|${i.due}`))]
+    .map(g => inBucket.filter(i => `${i.emailId}|${i.due}` === g));
+
+  return (
+    <div className="lva-box">
+      <div className="lva-row">
+        <strong className="lva-grow">Lesson videos</strong>
+        {BUCKETS.map(b => {
+          const n = items.filter(i => i.bucket === b).length;
+          return n > 0 && (
+            <button key={b} type="button" className={`btn lva-${b}`} aria-expanded={open === b}
+              onClick={() => setOpen(open === b ? null : b)}>
+              {LABELS[b]} {n}
+            </button>
+          );
+        })}
+      </div>
+
+      {lastReceived && (
+        <div className="lva-row">
+          <span className="lva-grow">Marked {lastReceived.name} as received.</span>
+          <button type="button" className="btn" onClick={async () => {
+            if (await update(lastReceived, { received_at: null })) setLastReceived(null);
+          }}>Undo</button>
+        </div>
+      )}
+
+      {groups.map(group => {
+        const chosen = group.filter(isPicked);
+        return (
+          <div key={group[0].key} className="lva-group">
+            <strong>{group[0].school}, due {fmt(group[0].due)}</strong>
+            {group.map(i => (
+              <div key={i.key} className="lva-row">
+                <label className="lva-grow">
+                  <input type="checkbox" checked={isPicked(i)}
+                    onChange={e => setPicked(p => ({ ...p, [i.key]: e.target.checked }))} />{' '}
+                  {i.name}
+                  <small>{i.count ? ` reminded ${i.count}×, last ${new Date(i.last!).toLocaleDateString('en-GB')}` : ' not reminded yet'}</small>
+                </label>
+                <button type="button" className="btn" onClick={async () => {
+                  if (await update(i, { received_at: new Date().toISOString() })) setLastReceived(i);
+                }}>Received</button>
+                {extending?.key === i.key ? (
+                  <>
+                    <input type="date" className="input lva-date" min={ymd(new Date())} value={extending.date}
+                      onChange={e => setExtending({ key: i.key, date: e.target.value })} />
+                    <button type="button" className="btn" disabled={!extending.date} onClick={async () => {
+                      if (await update(i, { deadline_override: extending.date })) setExtending(null);
+                    }}>Save</button>
+                  </>
+                ) : (
+                  <button type="button" className="btn" onClick={() => setExtending({ key: i.key, date: '' })}>Extend</button>
+                )}
+                <button type="button" className="btn" onClick={() => stopTracking(i)}>Stop</button>
+              </div>
+            ))}
+            <div className="lva-row">
+              <button type="button" className="btn" disabled={!chosen.length} onClick={() => prepare(chosen, false)}>
+                Remind together ({chosen.length})
+              </button>
+              <button type="button" className="btn" disabled={!chosen.length} onClick={() => prepare(chosen, true)}>
+                Remind separately ({chosen.length})
+              </button>
+            </div>
+          </div>
+        );
+      })}
+
+      {drafts.length > 0 && (
+        <div className="modal-backdrop">
+          <div className="modal-panel lva-modal">
+            {drafts.map((d, n) => (
+              <div key={d.items[0].key} className="lva-group">
+                <small>To: {d.items.map(i => i.address).join('; ')}</small>
+                {(['cc', 'subject'] as const).map(field => (
+                  <input key={field} className="input" aria-label={field} placeholder={field} value={d[field]}
+                    onChange={e => setDrafts(all => all.map((x, k) => k === n ? { ...x, [field]: e.target.value } : x))} />
+                ))}
+                {!d.cc.trim() && <small className="lva-overdue">No principal in CC.</small>}
+                <div className="lva-preview" dangerouslySetInnerHTML={{ __html: bodyFor(d.items, trainer) }} />
+              </div>
+            ))}
+            <div className="modal-footer">
+              <button type="button" className="btn" disabled={sending} onClick={() => setDrafts([])}>Cancel</button>
+              <button type="button" className="btn btn-primary" disabled={sending} onClick={sendAll}>
+                {sending ? 'Sending...' : `Send ${drafts.length} email(s)`}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

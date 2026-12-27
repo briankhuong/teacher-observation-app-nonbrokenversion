@@ -258,33 +258,25 @@ const PlanningGrid: React.FC = () => {
   const handleSaveChanges = async () => {
     setIsSaving(true);
     try {
-      // 1. Bulk Upsert (Inserts + Updates)
-      const updatesArray = Object.values(pendingUpdates);
-      if (updatesArray.length > 0) {
-        // CLEANUP: We must strictly exclude 'id' if it's missing (New Plan)
-        // otherwise Postgres throws "null value in column id violates not-null constraint"
-        const cleanUpdates = updatesArray.map(p => {
-          // Base object with NO ID
-          const record: any = {
-            trainer_id: p.trainer_id,
-            teacher_id: p.teacher_id,
-            grapeseed_id: p.grapeseed_id,
-            month_key: p.month_key,
-            activity_type: p.activity_type,
-            status: p.status,
-            updated_at: p.updated_at
-          };
-          // Only add ID if it actually exists (Update Mode)
-          if (p.id) {
-            record.id = p.id;
-          }
-          return record;
-        });
-        const { error: upsertError } = await supabase
-          .from('support_plans')
-          .upsert(cleanUpdates, { onConflict: 'id' });
-        if (upsertError) throw upsertError;
-      }
+      // 1. Upsert one row at a time, so a column missing on one row is left untouched
+      const results = await Promise.all(Object.values(pendingUpdates).map((p: any) => {
+        p.id ||= crypto.randomUUID(); // kept on the queued item, so a retry cannot duplicate it
+        const record: any = {
+          id: p.id,
+          trainer_id: p.trainer_id,
+          teacher_id: p.teacher_id,
+          grapeseed_id: p.grapeseed_id,
+          month_key: p.month_key,
+          activity_type: p.activity_type,
+          status: p.status,
+          updated_at: p.updated_at,
+        };
+        if (p.notes !== undefined) record.notes = p.notes;
+        if (p.support_sequence !== undefined) record.support_sequence = p.support_sequence;
+        return supabase.from('support_plans').upsert(record, { onConflict: 'id' });
+      }));
+      const failed = results.find(r => r.error);
+      if (failed?.error) throw failed.error;
       // 2. Bulk Delete
       // Filter out any undefined IDs to prevent "eq.undefined" 400 errors
       const idsToDelete = Array.from(pendingDeletes).filter(id => id);

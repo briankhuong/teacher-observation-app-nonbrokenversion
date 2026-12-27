@@ -23,7 +23,7 @@ export interface EmailBatch {
     name: string;
     email: string;
     campus: string;
-    planId?: string;
+    planIds?: string[];
     meta?: {
       classTime?: string;
     };
@@ -42,7 +42,7 @@ export const groupSelectedToBatches = (
     if (!teacher) return;
     // Retrieve all plans for this teacher in the target month (supports multiple)
     const teacherPlans = plans.filter(
-      p => p.teacher_id === teacherId && p.month_key === targetMonthKey
+      p => p.teacher_id === teacherId && p.month_key === targetMonthKey && p.status !== 'cancelled'
     );
     teacherPlans.forEach(plan => {
       const schoolData = schoolMap[teacher.school_id] || schoolMap[teacher.school_name] || {};
@@ -53,7 +53,7 @@ export const groupSelectedToBatches = (
         name: teacher.name,
         email: teacher.email || '',
         campus: teacher.campus,
-        planId: plan.id,
+        planIds: [plan.id as string],
         meta: { classTime: plan.meta?.visitTime || '' }
       };
       // 🔍 Find if a batch already exists (Visit splits by campus, LVA groups by school)
@@ -65,7 +65,9 @@ export const groupSelectedToBatches = (
       );
       if (existingBatch) {
         // ✅ Add the teacher (or additional plan) to the existing school email batch
-        existingBatch.teachers.push(teacherObj);
+        const same = existingBatch.teachers.find(t => t.id === teacher.id);
+        if (same) same.planIds?.push(plan.id);
+        else existingBatch.teachers.push(teacherObj);
       } else {
         // ✅ Create a new email batch if none exists for this school/type yet
         batches.push({

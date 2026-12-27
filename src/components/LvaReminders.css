@@ -1,0 +1,15 @@
+/* src/components/LvaReminders.css */
+.lva-box { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px;
+  border: 1px solid #334155; border-radius: 12px; background: #0f172a; font-size: 13px; }
+.lva-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lva-grow { flex: 1; min-width: 180px; }
+.lva-box small, .lva-modal small { color: #94a3b8; }
+.lva-box .btn { color: #cbd5e1; min-height: 34px; }
+.lva-box .btn:disabled { opacity: 0.5; cursor: default; }
+.lva-box .btn.lva-overdue, .lva-modal .lva-overdue { color: #f87171; }
+.lva-box .btn.lva-today { color: #fbbf24; }
+.lva-box .btn.lva-soon { color: #7dd3fc; }
+.lva-group { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid #1e293b; }
+.lva-box .lva-date { width: auto; }
+.lva-modal { max-width: 640px; max-height: 90vh; overflow-y: auto; margin: 0 12px; }
+.lva-preview { background: #fff; padding: 16px; border-radius: 8px; }
