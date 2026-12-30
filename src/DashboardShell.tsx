@@ -34,6 +34,7 @@ import type { PerformanceRating } from "./constants";
 import { prepStatus, validPrep } from "./utils/gaReport";
 import { matchesServer, asSynced } from "./db/resolveConflict";
 import { LvaReminders } from './components/LvaReminders';
+import { StatsTiles } from './components/StatsTiles';
 // ✅ CORRECT (Matches your screenshots & Vercel settings)
 const MERGE_SERVER_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000";
 const SUMMARY_STATE_KEY = "obs-am-summary-v1";
@@ -3516,9 +3517,9 @@ export const DashboardShell: React.FC<DashboardProps> = ({
             </button>
           </div>
         </div>
-        <LvaReminders />
         <div className="dash-body" style={{ display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
           <div className="obs-list" style={{ flex: 1 }}>
+            <LvaReminders />
             {/* existing obs-list content remains exactly the same */}
             {loading && observations.length === 0 ? (
               <>
@@ -3541,23 +3542,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
           </div>
           {/* 🟢 NEW: Stats Sidebar */}
           {/* 🟢 UPDATED: Merged System + Custom Stats Sidebar */}
-          <div
-            className={`dash-stats ${showStats || isEditingCustom ? 'open' : ''}`}
-            style={{
-              width: '260px',
-              paddingTop: '48px',
-              paddingRight: '16px',
-              paddingBottom: '16px',
-              paddingLeft: '16px',
-              position: 'sticky',
-              top: '16px',
-              background: 'var(--card-bg, #1e293b)',
-              borderRadius: '12px',
-              border: '1px solid #334155',
-              fontSize: '13px',
-              color: 'var(--text-main, #f8fafc)',
-            }}
-          >
+          <div className={`dash-stats sp ${showStats || isEditingCustom ? 'open' : ''}`} style={{ width: 300 }}>
             <div className="dash-stats-summary">
               <span>
                 {(snapshot?.system_stats || stats).exclusiveSchools} schools,{' '}
@@ -3697,7 +3682,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
             )}
             {/* Edit panel */}
             {isEditingCustom && (
-              <div style={{ marginBottom: '16px', padding: '12px', background: 'rgba(0,0,0,0.2)', borderRadius: '8px' }}>
+              <div style={{ marginBottom: '16px', padding: '12px', background: '#fff', borderRadius: '8px' }}>
                 <div style={{ fontWeight: 600, marginBottom: '8px' }}>Edit Custom Entries</div>
                 {/* 1. Paste block for training + IR */}
                 <div style={{ marginBottom: '10px' }}>
@@ -3791,89 +3776,13 @@ export const DashboardShell: React.FC<DashboardProps> = ({
                 </button>
               </div>
             )}
-            {/* Merged stat blocks */}
-            {(() => {
-              // Define system blocks with position index
-              // Use snapshot data if viewing a past month, otherwise live stats
-              const sourceStats = (snapshot && snapshot.system_stats) ? snapshot.system_stats : stats;
-              const blocks: { key: string; label: string; value: React.ReactNode; position: number }[] = [
-                { key: 'activeSchools', label: '🏫 Active Schools', value: <><span style={{ fontSize: '24px', fontWeight: 700 }}>{sourceStats.exclusiveSchools}</span><div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Shared: {sourceStats.sharedSchools}</div></>, position: 0 },
-                { key: 'activeTeachers', label: '👩‍🏫 Active Teachers', value: <><span style={{ fontSize: '24px', fontWeight: 700 }}>{sourceStats.activeTeachers}</span><div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Mutual: {sourceStats.mutualTeachers}</div></>, position: 0.5 },
-                { key: 'visitsPerYear', label: '📅 Visits per Year', value: <><span style={{ fontSize: '24px', fontWeight: 700 }}>{sourceStats.totalVisitCount}</span><div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>planned visits (active schools)</div></>, position: 1 },
-                { key: 'trainingDelivered', label: 'Training Delivered', value: null, position: 1.5 }, // custom placeholder, will be replaced below
-                { key: 'totalTraining', label: 'Total training', value: null, position: 1.7 },
-                { key: 'visitsDone', label: '✅ Visits Done', value: <><span style={{ fontSize: '24px', fontWeight: 700 }}>{sourceStats.visitedSchools}</span><div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>unique schools this month</div></>, position: 2 },
-                { key: 'teachersVisited', label: '👤 Teachers Visited', value: <><span style={{ fontSize: '24px', fontWeight: 700 }}>{sourceStats.visitedTeachers}</span><div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>unique teachers this month</div></>, position: 2.5 },
-                { key: 'ir', label: 'IR', value: null, position: 2.7 },
-                { key: 'videosAnalyzed', label: '🎥 Videos Analyzed', value: <><span style={{ fontSize: '24px', fontWeight: 700 }}>{sourceStats.lvaCount}</span><div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>LVA this month</div></>, position: 3 },
-                { key: 'performance', label: '📈 Performance', value: <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '8px' }}><div><span style={{ color: '#22c55e', fontWeight: 700 }}>{sourceStats.thriving.count}</span> <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>({sourceStats.thriving.pct}%) Thriving</span></div><div><span style={{ color: '#3b82f6', fontWeight: 700 }}>{sourceStats.functioning.count}</span> <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>({sourceStats.functioning.pct}%) Functioning</span></div><div><span style={{ color: '#ef4444', fontWeight: 700 }}>{sourceStats.developing.count}</span> <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>({sourceStats.developing.pct}%) Developing</span></div></div>, position: 4 },
-                { key: 'otherProjects', label: 'Other Projects', value: null, position: 4.5 },
-                { key: 'specialNotes', label: 'Special Notes', value: null, position: 5 },
-              ];
-              // Replace custom placeholders with actual values (only if non-empty)
-              const customMap = customEntries as any;
-              const renderBlockValue = (block: any) => {
-                if (block.key === 'trainingDelivered') {
-                  const training = (customEntries as any).trainingDelivered?.values || {};
-                  const names = Object.entries(training)
-                    .filter(([_, val]: any) => val !== '')
-                    .map(([name]) => name);
-                  if (names.length === 0) return null;
-                  return (
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                      {names.map(name => (
-                        <span key={name} style={{ fontSize: '12px', background: 'rgba(255,255,255,0.08)', padding: '2px 8px', borderRadius: '12px', color: 'var(--text-main)' }}>
-                          {name}
-                        </span>
-                      ))}
-                    </div>
-                  );
-                }
-                if (block.key === 'totalTraining') {
-                  const trainingValues: Record<string, string> = (customEntries as any).trainingDelivered?.values || {};
-                  const numbers: number[] = Object.values(trainingValues).map(v => Number(v) || 0);
-                  const sum = numbers.reduce((a, b) => a + b, 0);
-                  const displayVal: number = customTotalTraining !== '' ? Number(customTotalTraining) : sum;
-                  if (displayVal === 0) return null;
-                  return <span style={{ fontSize: '24px', fontWeight: 700 }}>{displayVal}</span>;
-                }
-                if (block.key === 'ir') {
-                  const val = (customEntries as any).ir?.value;
-                  if (!val) return null;
-                  return <span style={{ fontSize: '24px', fontWeight: 700 }}>{val}</span>;
-                }
-                if (block.key === 'otherProjects' || block.key === 'specialNotes') {
-                  const val = (customEntries as any)[block.key]?.value;
-                  if (!val) return null;
-                  return <div style={{ fontSize: '12px', whiteSpace: 'pre-wrap', color: 'var(--text-muted)' }}>{val}</div>;
-                }
-                return block.value; // system value
-              };
-              return blocks
-                .filter(block => {
-                  // Only show if it has content
-                  if (block.key === 'trainingDelivered') {
-                    const parts = Object.entries(customMap.trainingDelivered?.values || {}).filter(([_, val]: any) => val !== '');
-                    return parts.length > 0;
-                  }
-                  if (block.key === 'totalTraining') {
-                    const trainingValues = customMap.trainingDelivered?.values || {};
-                    const hasTraining = Object.values(trainingValues).some((v: any) => v !== '');
-                    return hasTraining || customTotalTraining !== '';
-                  }
-                  if (block.key === 'ir' || block.key === 'otherProjects' || block.key === 'specialNotes') {
-                    return !!customMap[block.key]?.value;
-                  }
-                  return true; // always show system stats
-                })
-                .sort((a, b) => a.position - b.position)
-                .map(block => (
-                  <div key={block.key} style={{ marginBottom: block.key === 'specialNotes' ? '0' : '16px' }}>
-                    <div style={{ fontWeight: 600, marginBottom: '4px' }}>{block.label}</div>
-                    {renderBlockValue(block)}
-                  </div>
-                ));
-            })()}
+            {(isCurrentMonth || snapshot?.system_stats) && (
+              <StatsTiles
+                stats={isCurrentMonth ? stats : snapshot!.system_stats}
+                custom={customEntries}
+                totalOverride={customTotalTraining}
+              />
+            )}
           </div>
         </div>
       </div >
