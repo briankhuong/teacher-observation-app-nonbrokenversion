@@ -561,7 +561,7 @@ const PlanningGrid: React.FC = () => {
   };
   if (loading) {
     return (
-      <div className="planning-loader" style={{ padding: '40px', color: '#94a3b8', textAlign: 'center' }}>
+      <div className="planning-loader" style={{ padding: '40px', color: 'var(--c-text-muted)', textAlign: 'center' }}>
         <RefreshCw className="spin-icon" style={{ marginBottom: '10px' }} />
         <div>Loading Planning Matrix...</div>
       </div>
@@ -572,8 +572,8 @@ const PlanningGrid: React.FC = () => {
       {/* 1. MAIN TOOLBAR */}
       <div className="planning-toolbar">
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginRight: 'auto' }}>
-          <div className="app-title" style={{ fontSize: '14px', color: '#f8fafc', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Calendar size={16} color="#3b82f6" />
+          <div className="app-title" style={{ fontSize: '14px', color: 'var(--c-text)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Calendar size={16} color="var(--c-brand)" />
             Planning Board
           </div>
         </div>
@@ -583,8 +583,8 @@ const PlanningGrid: React.FC = () => {
           onChange={(e) => setAcademicYearStart(Number(e.target.value))}
           title="Academic Year"
           style={{
-            background: '#0f172a', border: '1px solid #334155', borderRadius: '4px',
-            color: '#e2e8f0', padding: '4px 8px', fontSize: '12px', marginLeft: '12px'
+            background: 'var(--c-surface)', border: '1px solid var(--c-line)', borderRadius: '4px',
+            color: 'var(--c-text)', padding: '4px 8px', fontSize: '12px', marginLeft: '12px'
           }}
         >
           {[academicYearStart - 1, academicYearStart, academicYearStart + 1].map(y => (
@@ -594,7 +594,7 @@ const PlanningGrid: React.FC = () => {
         {/* --- MULTI-CHIP SEARCH BAR (Excel-style filter) --- */}
         <div style={{ position: 'relative', marginLeft: '16px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
           <div style={{ position: 'relative' }}>
-            <Search size={14} style={{ position: 'absolute', left: '8px', top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
+            <Search size={14} style={{ position: 'absolute', left: '8px', top: '50%', transform: 'translateY(-50%)', color: 'var(--c-text-muted)' }} />
             <input
               type="text"
               placeholder="Search teacher, school, campus..."
@@ -606,14 +606,14 @@ const PlanningGrid: React.FC = () => {
                 }
               }}
               style={{
-                background: '#0f172a', border: '1px solid #334155', borderRadius: '4px',
-                color: '#e2e8f0', padding: '4px 8px 4px 28px', fontSize: '12px', width: '220px', outline: 'none'
+                background: 'var(--c-surface)', border: '1px solid var(--c-line)', borderRadius: '4px',
+                color: 'var(--c-text)', padding: '4px 8px 4px 28px', fontSize: '12px', width: '220px', outline: 'none'
               }}
             />
             {searchQuery && searchSuggestions.length > 0 && (
               <div style={{
                 position: 'absolute', top: '100%', left: 0, marginTop: '4px', width: '220px',
-                background: '#0f172a', border: '1px solid #334155', borderRadius: '4px',
+                background: 'var(--c-surface)', border: '1px solid var(--c-line)', borderRadius: '4px',
                 zIndex: 500, maxHeight: '180px', overflowY: 'auto',
                 boxShadow: '0 8px 16px rgba(0,0,0,0.4)'
               }}>
@@ -624,11 +624,11 @@ const PlanningGrid: React.FC = () => {
                     onClick={() => addSearchChip(s.label)}
                     style={{
                       padding: '6px 8px', fontSize: '12px', cursor: 'pointer',
-                      color: '#e2e8f0', display: 'flex', justifyContent: 'space-between'
+                      color: 'var(--c-text)', display: 'flex', justifyContent: 'space-between'
                     }}
                   >
                     <span>{s.label}</span>
-                    <span style={{ color: '#64748b', fontSize: '10px' }}>{s.type}</span>
+                    <span style={{ color: 'var(--c-text-muted)', fontSize: '10px' }}>{s.type}</span>
                   </div>
                 ))}
               </div>
@@ -637,8 +637,8 @@ const PlanningGrid: React.FC = () => {
           {searchChips.map(chip => (
             <span key={chip} style={{
               display: 'inline-flex', alignItems: 'center', gap: '4px',
-              background: '#1e293b', border: '1px solid #334155', borderRadius: '4px',
-              padding: '2px 6px', fontSize: '11px', color: '#e2e8f0'
+              background: 'var(--c-surface-soft)', border: '1px solid var(--c-line)', borderRadius: '4px',
+              padding: '2px 6px', fontSize: '11px', color: 'var(--c-text)'
             }}>
               {chip}
               <X size={10} style={{ cursor: 'pointer' }} onClick={() => removeSearchChip(chip)} />
@@ -703,16 +703,16 @@ const PlanningGrid: React.FC = () => {
             <Eraser size={14} />
           </button>
         </div>
-        <div style={{ width: '1px', height: '20px', background: '#334155', margin: '0 12px' }}></div>
+        <div style={{ width: '1px', height: '20px', background: 'var(--c-line)', margin: '0 12px' }}></div>
         <button
           className="tool-btn"
           onClick={handleSaveChanges}
           disabled={!hasChanges || isSaving}
           title="Save Changes"
           style={{
-            background: hasChanges ? '#22c55e' : '#334155',
-            color: hasChanges ? 'white' : '#94a3b8',
-            borderColor: hasChanges ? '#16a34a' : 'transparent',
+            background: hasChanges ? 'var(--c-success)' : 'var(--c-line)',
+            color: hasChanges ? 'white' : 'var(--c-text-muted)',
+            borderColor: hasChanges ? 'var(--c-success)' : 'transparent',
             opacity: isSaving ? 0.7 : 1
           }}
         >
@@ -728,7 +728,7 @@ const PlanningGrid: React.FC = () => {
         <div className="email-control-bar">
           <div className="control-group">
             <span className="control-label">Target:</span>
-            <span style={{ color: '#e2e8f0', fontSize: '12px', fontWeight: 600 }}>
+            <span style={{ color: 'var(--c-text)', fontSize: '12px', fontWeight: 600 }}>
               {(() => {
                 const activeMonth = months.find(m => m.key === emailFilters.month);
                 return activeMonth ? `${activeMonth.label} ${activeMonth.year}` : emailFilters.month;
@@ -858,9 +858,9 @@ const PlanningGrid: React.FC = () => {
                       fontSize: '9px', opacity: 0.8, marginTop: '2px', fontWeight: 500
                     }}>
                       {!isSchoolView && (
-                        <span style={{ color: counts.lva > 0 ? '#60a5fa' : 'inherit' }}>LVA: {counts.lva}</span>
+                        <span style={{ color: counts.lva > 0 ? 'var(--c-brand)' : 'inherit' }}>LVA: {counts.lva}</span>
                       )}
-                      <span style={{ color: schoolViewVisit > 0 ? '#a78bfa' : 'inherit' }}>Visit: {schoolViewVisit}</span>
+                      <span style={{ color: schoolViewVisit > 0 ? 'var(--c-brand)' : 'inherit' }}>Visit: {schoolViewVisit}</span>
                     </div>
                   </th>
                 );

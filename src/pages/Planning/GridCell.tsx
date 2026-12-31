@@ -125,7 +125,7 @@ const GridCell: React.FC<GridCellProps> = ({
       {eraserPopover && ReactDOM.createPortal(
         <div className="menu-overlay" onClick={() => setEraserPopover(null)}>
           <div className="planning-context-menu" style={{ position: 'fixed', top: '40%', left: '40%', zIndex: 9999 }}>
-            <div className="menu-header" style={{ color: '#f8fafc', marginBottom: '8px' }}>Select plan to delete</div>
+            <div className="menu-header" style={{ color: 'var(--c-text)', marginBottom: '8px' }}>Select plan to delete</div>
             {visiblePlans.filter(p => p.status !== 'completed').map(plan => (
               <button
                 key={plan.id}
@@ -148,7 +148,7 @@ const GridCell: React.FC<GridCellProps> = ({
       {planSelector && ReactDOM.createPortal(
         <div className="menu-overlay" onClick={() => setPlanSelector(null)}>
           <div className="planning-context-menu" style={{ position: 'fixed', top: planSelector.y, left: planSelector.x, zIndex: 9999 }}>
-            <div className="menu-header" style={{ color: '#f8fafc' }}>Choose support to edit</div>
+            <div className="menu-header" style={{ color: 'var(--c-text)' }}>Choose support to edit</div>
             {planSelector.plans.map((plan: any) => (
               <button
                 key={plan.id}

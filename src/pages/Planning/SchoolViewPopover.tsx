@@ -44,14 +44,14 @@ const SchoolViewPopover: React.FC<SchoolViewPopoverProps> = ({
             <div className="planning-context-menu school-view-popover" style={style}>
                 <div className="menu-header">
                     <span>{mode === 'apply' ? 'Apply Visit' : 'Erase Visit'} — {campus} ({monthLabel})</span>
-                    <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8' }}>
+                    <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--c-text-muted)' }}>
                         <X size={14} />
                     </button>
                 </div>
-                <div style={{ fontSize: '10px', color: '#64748b', marginBottom: '8px' }}>{school}</div>
+                <div style={{ fontSize: '10px', color: 'var(--c-text-muted)', marginBottom: '8px' }}>{school}</div>
                 <div className="school-view-popover-list">
                     {rows.length === 0 && (
-                        <div style={{ fontSize: '11px', color: '#64748b', padding: '8px 0' }}>
+                        <div style={{ fontSize: '11px', color: 'var(--c-text-muted)', padding: '8px 0' }}>
                             No teachers to {mode === 'apply' ? 'plan' : 'erase'}.
                         </div>
                     )}
@@ -72,7 +72,7 @@ const SchoolViewPopover: React.FC<SchoolViewPopoverProps> = ({
                     onClick={handleConfirm}
                     disabled={rows.length === 0}
                     style={{
-                        background: mode === 'erase' ? '#ef4444' : '#3b82f6',
+                        background: mode === 'erase' ? 'var(--c-danger)' : 'var(--c-brand)',
                         opacity: rows.length === 0 ? 0.6 : 1,
                         cursor: rows.length === 0 ? 'not-allowed' : 'pointer'
                     }}

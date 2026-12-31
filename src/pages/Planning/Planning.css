@@ -2,8 +2,9 @@
    1. LAYOUT & CONTAINER
    ========================================= */
 .planning-container {
-  background: #0f172a;
-  color: #f8fafc;
+  background: var(--c-page);
+  color: var(--c-text);
+  font-family: var(--font-app);
   height: 100vh;
   display: flex;
   flex-direction: column;
@@ -17,18 +18,18 @@
    2. TOOLBAR
    ========================================= */
 .planning-toolbar {
-  background: #1e293b;
+  background: var(--c-surface-soft);
   padding: 8px 16px;
-  border-bottom: 1px solid #334155;
+  border-bottom: 1px solid var(--c-line);
   display: flex;
   gap: 12px;
   align-items: center;
   flex-shrink: 0;
 }
 .tool-btn {
-  background: #334155;
-  border: 1px solid #475569;
-  color: #94a3b8;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  color: var(--c-text-muted);
   padding: 4px 10px;
   border-radius: 4px;
   font-size: 12px;
@@ -37,10 +38,10 @@
   align-items: center;
   cursor: pointer;
 }
-.tool-btn:hover { background: #475569; }
-.tool-btn.active-lva { background: #3b82f6; color: white; border-color: #60a5fa; }
-.tool-btn.active-visit { background: #8b5cf6; color: white; border-color: #a78bfa; }
-.tool-btn.active-eraser { background: #ef4444; color: white; border-color: #fca5a5; }
+.tool-btn:hover { background: var(--c-surface-soft); }
+.tool-btn.active-lva { background: var(--c-accent); color: var(--c-on-accent); border-color: var(--c-accent); }
+.tool-btn.active-visit { background: var(--c-brand); color: var(--c-on-brand); border-color: var(--c-brand); }
+.tool-btn.active-eraser { background: var(--c-danger); color: var(--c-on-brand); border-color: var(--c-danger); }
 .sync-btn { margin-left: auto; }
 /* =========================================
    3. TABLE STRUCTURE (UNIFIED COLLAPSED GRID)
@@ -55,7 +56,7 @@
 /* Single consistent border for ALL cells */
 .planning-table th,
 .planning-table td {
-border: 0.1px solid #3d4756;
+border: 0.1px solid var(--c-line);
   padding: 0;
   margin: 0;
   box-sizing: border-box;
@@ -63,23 +64,23 @@ border: 0.1px solid #3d4756;
   height: 28px;
 }
 .planning-table td.cell-lva{
-  border: 0.5px solid #60a5fa
+  border: 0.5px solid var(--c-success)
 }
 .planning-table td.cell-visit {
-  border: 0.5px solid #a78bfa;
+  border: 0.5px solid var(--c-brand);
 }
 .planning-table thead th {
   position: sticky;
   top: 0;
-  background: #1e293b;
+  background: var(--c-surface-soft);
   z-index: 20; 
-  border-bottom: 1px solid #475569;
+  border-bottom: 1px solid var(--c-line);
   height: 32px; 
 }
 .sticky-col {
   position: sticky;
   left: 0;
-  background: #0f172a;
+  background: var(--c-surface);
   z-index: 10;
   /* Match grid thinness */
   width: 240px !important;     
@@ -92,24 +93,24 @@ border: 0.1px solid #3d4756;
 .school-row, .campus-row, .teacher-row {
   height: 28px !important;
 }
-.school-row { background: #1e293b; cursor: pointer; }
-.school-row:hover td { background: #334155; }
+.school-row { background: var(--c-surface-soft); cursor: pointer; }
+.school-row:hover td { background: var(--c-panel); }
 .school-header-cell {
-  background: #1e293b; 
-  color: #60a5fa;
+  background: var(--c-surface-soft); 
+  color: var(--c-brand);
   font-weight: 700;
   padding: 0 8px !important;
   font-size: 11px;
 }
 .campus-header-cell {
-  background: #0f172a;
-  color: #64748b;
+  background: var(--c-surface);
+  color: var(--c-text-muted);
   font-style: italic;
   padding-left: 20px !important;
 }
 .teacher-name {
-  background: #0f172a;
-  color: #e2e8f0;
+  background: var(--c-surface);
+  color: var(--c-text);
   padding: 0 8px 0 28px !important; 
   font-size: 11px;
   white-space: nowrap;
@@ -137,11 +138,11 @@ border: 0.1px solid #3d4756;
   display: flex; align-items: center; justify-content: center;
   width: 100%; height: 100%; font-size: 9px; font-weight: 700; letter-spacing: 0.5px;
 }
-.cell-lva .activity-label { background: rgba(59, 130, 246, 0.15); color: #ffffff; }
-.cell-visit .activity-label { background: rgba(139, 92, 246, 0.15); color: #ffffff; }
-.cell-complete .activity-label { background: rgba(34, 197, 94, 0.15); border: 0.5px solid #33c76ade !important; color: #4ade80; }
-.cell-partial .activity-label { background: rgba(245, 158, 11, 0.15); border: 0.5px solid #f59e0bde !important; color: #fbbf24; }
-.cell-cancelled .activity-label { text-decoration: line-through; color: #64748b; }
+.cell-lva .activity-label { background: var(--c-accent); color: var(--c-on-accent); }
+.cell-visit .activity-label { background: var(--c-brand); color: var(--c-on-brand); }
+.cell-complete .activity-label { background: var(--c-success); border: 0.5px solid var(--c-success) !important; color: var(--c-on-brand); }
+.cell-partial .activity-label { background: var(--c-warning-soft); border: 0.5px solid var(--c-on-warning) !important; color: var(--c-on-warning); }
+.cell-cancelled .activity-label { text-decoration: line-through; color: var(--c-text-muted); }
 /* Update your CSS with these specific indicators */
 /* Orange Triangle: New/Modified Draft */
 .cell-unsaved::after {
@@ -151,47 +152,47 @@ border: 0.1px solid #3d4756;
 /* Red Triangle: Pending Deletion (Add this!) */
 .cell-pending-delete::after {
   content: ""; position: absolute; top: 0; left: 0; width: 0; height: 0;
-  border-top: 6px solid #ef4444; border-right: 6px solid transparent; z-index: 5;
+  border-top: 6px solid var(--c-danger); border-right: 6px solid transparent; z-index: 5;
 }
 /* Icons */
 .cell-icons {
   position: absolute; top: 0; right: 0; height: 100%;
   display: flex; align-items: center; padding-right: 2px; pointer-events: none;
 }
-.conflict-icon { color: #ef4444; }
-.lock-icon { color: #4ade80; opacity: 0.8; width: 8px; height: 8px; }
-.partial-check-icon { color: #fbbf24; opacity: 0.85; width: 8px; height: 8px; }
+.conflict-icon { color: var(--c-danger); }
+.lock-icon { color: var(--c-on-brand); opacity: 0.8; width: 8px; height: 8px; }
+.partial-check-icon { color: var(--c-on-warning); opacity: 0.85; width: 8px; height: 8px; }
 .notes-indicator {
   position: absolute; top: 2px; left: 2px; width: 3px; height: 3px;
   background: #f59e0b; border-radius: 50%;
 }
 /* Badge (Preserved) */
 .mutual-badge {
-  background: #f59e0b; color: #0f172a; font-size: 8px !important; line-height: 1 !important;
+  background: var(--c-warning-soft); color: var(--c-on-warning); font-size: 8px !important; line-height: 1 !important;
   padding: 2px 4px; border-radius: 3px; margin-left: 6px; display: inline-flex; font-weight: 800; cursor: help;
 }
 .visit-badge {
-  margin-left: auto; font-size: 9px; background: #3b82f6; color: white; padding: 1px 5px; border-radius: 3px;
+  margin-left: auto; font-size: 9px; background: var(--c-brand); color: var(--c-on-brand); padding: 1px 5px; border-radius: 3px;
 }
 /* Context Menu */
 .menu-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 100; }
 .planning-context-menu {
-  position: fixed; z-index: 101; background: #1e293b;
-  border: 1px solid #334155; border-radius: 8px; width: 220px; padding: 12px;
+  position: fixed; z-index: 101; background: var(--c-surface-soft);
+  border: 1px solid var(--c-line); border-radius: 8px; width: 220px; padding: 12px;
 }
-.menu-header { display: flex; justify-content: space-between; color: #94a3b8; font-size: 11px; margin-bottom: 12px; }
+.menu-header { display: flex; justify-content: space-between; color: var(--c-text-muted); font-size: 11px; margin-bottom: 12px; }
 .status-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 12px; }
-.status-grid button { background: #0f172a; border: 1px solid #334155; color: #f8fafc; padding: 4px; font-size: 11px; border-radius: 4px; cursor: pointer; }
-.status-grid button.active { background: #3b82f6; border-color: #3b82f6; }
+.status-grid button { background: var(--c-surface); border: 1px solid var(--c-line); color: var(--c-text); padding: 4px; font-size: 11px; border-radius: 4px; cursor: pointer; }
+.status-grid button.active { background: var(--c-brand); border-color: var(--c-brand); color: var(--c-on-brand); }
 .planning-context-menu textarea {
-  width: 100%; height: 60px; background: #0f172a; border: 1px solid #334155; color: white; border-radius: 4px; padding: 6px; font-size: 12px; margin-bottom: 8px; resize: none;
+  width: 100%; height: 60px; background: var(--c-surface); border: 1px solid var(--c-line); color: var(--c-text); border-radius: 4px; padding: 6px; font-size: 12px; margin-bottom: 8px; resize: none;
 }
-.btn-save { width: 100%; background: #3b82f6; color: white; border: none; padding: 6px; border-radius: 4px; font-size: 11px; font-weight: 600; cursor: pointer; }
-.menu-item-danger { width: 100%; display: flex; align-items: center; gap: 8px; color: #ef4444; background: transparent; border: none; font-size: 11px; cursor: pointer; padding: 4px 0; }
+.btn-save { width: 100%; background: var(--c-brand); color: var(--c-on-brand); border: none; padding: 6px; border-radius: 4px; font-size: 11px; font-weight: 600; cursor: pointer; }
+.menu-item-danger { width: 100%; display: flex; align-items: center; gap: 8px; color: var(--c-danger); background: transparent; border: none; font-size: 11px; cursor: pointer; padding: 4px 0; }
 /* --- SLIM CONTROL CENTER --- */
 .email-control-bar {
-  background: #1e293b;
-  border-bottom: 1px solid #334155;
+  background: var(--c-surface-soft);
+  border-bottom: 1px solid var(--c-line);
   padding: 0 16px;
   height: 40px; /* Slim height */
   display: flex;
@@ -210,15 +211,15 @@ border: 0.1px solid #3d4756;
   gap: 8px;
 }
 .control-label {
-  color: #64748b;
+  color: var(--c-text-muted);
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
 }
 .control-select {
-  background: #0f172a;
-  border: 1px solid #334155;
-  color: #e2e8f0;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  color: var(--c-text);
   border-radius: 4px;
   padding: 2px 8px;
   font-size: 12px;
@@ -228,13 +229,13 @@ border: 0.1px solid #3d4756;
   display: flex;
   align-items: center;
   gap: 4px;
-  color: #94a3b8;
+  color: var(--c-text-muted);
   font-size: 12px;
   cursor: pointer;
 }
 .email-draft-btn {
-  background: #3b82f6;
-  color: white;
+  background: var(--c-brand);
+  color: var(--c-on-brand);
   border: none;
   padding: 4px 12px;
   border-radius: 4px;
@@ -245,8 +246,8 @@ border: 0.1px solid #3d4756;
   transition: background 0.2s;
 }
 .email-draft-btn:disabled {
-  background: #334155;
-  color: #64748b;
+  background: var(--c-panel);
+  color: var(--c-text-muted);
   cursor: not-allowed;
 }
 /* --- CUSTOM "MINUS" TOGGLE --- */
@@ -255,22 +256,22 @@ border: 0.1px solid #3d4756;
   left: 8px; /* Position inside the cell padding */
   width: 14px;
   height: 14px;
-  border: 1px solid #475569;
+  border: 1px solid var(--c-line);
   border-radius: 3px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.1s ease;
-  background: #0f172a;
+  background: var(--c-surface);
   z-index: 20;
 }
 .selection-toggle:hover {
-  border-color: #60a5fa;
+  border-color: var(--c-brand);
 }
 .selection-toggle.selected {
-  background: #3b82f6;
-  border-color: #3b82f6;
+  background: var(--c-brand);
+  border-color: var(--c-brand);
 }
 .minus-icon {
   width: 8px;
@@ -281,98 +282,30 @@ border: 0.1px solid #3d4756;
 /* Ensure selected rows are highlighted */
 .row-selected .teacher-name,
 .row-selected .grid-cell {
-  background: rgba(59, 130, 246, 0.08) !important;
+  background: var(--c-surface-soft) !important;
 }
 .selection-count {
   font-size: 11px;
-  color: #94a3b8;
+  color: var(--c-text-muted);
   font-style: italic;
   margin-right: 8px;
 }
-/* --- MODAL LAYOUT --- */
-.modal-overlay {
-  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(0, 0, 0, 0.7); z-index: 1000;
-  display: flex; align-items: center; justify-content: center;
-}
-.email-modal-container {
-  width: 900px; height: 600px; background: #0f172a;
-  border: 1px solid #334155; border-radius: 8px;
-  display: flex; overflow: hidden;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
-}
-/* --- SIDEBAR --- */
-.modal-sidebar {
-  width: 260px; background: #1e293b; border-right: 1px solid #334155;
-  display: flex; flex-direction: column;
-}
-.sidebar-header { padding: 16px; border-bottom: 1px solid #334155; }
-.sidebar-header h3 { margin: 0; font-size: 14px; color: #f8fafc; }
-.batch-list { flex: 1; overflow-y: auto; }
-.batch-item {
-  display: flex; align-items: center; padding: 12px 16px;
-  cursor: pointer; border-bottom: 1px solid #334155;
-  transition: background 0.2s;
-}
-.batch-item:hover { background: #334155; }
-.batch-item.active { background: #3b82f6; }
-.batch-item.active .batch-school { color: white; }
-.batch-item.active .batch-type { color: #dbeafe; }
-.batch-icon { margin-right: 12px; color: #94a3b8; }
-.batch-item.active .batch-icon { color: white; }
-.batch-info { flex: 1; display: flex; flex-direction: column; }
-.batch-school { font-size: 13px; font-weight: 600; color: #e2e8f0; }
-.batch-type { font-size: 11px; color: #94a3b8; }
-.arrow-icon { color: #64748b; opacity: 0; }
-.batch-item.active .arrow-icon { opacity: 1; color: white; }
-/* --- MAIN COMPOSER --- */
-.modal-main { flex: 1; display: flex; flex-direction: column; background: #0f172a; }
-.composer-header { padding: 16px; border-bottom: 1px solid #334155; display: flex; flex-direction: column; gap: 8px; }
-.header-row { display: flex; align-items: center; gap: 12px; font-size: 13px; }
-.label { width: 30px; color: #94a3b8; font-weight: 600; text-align: right; }
-.recipient-pill-container { display: flex; flex-wrap: wrap; gap: 6px; }
-.recipient-pill { background: #334155; padding: 2px 8px; border-radius: 12px; font-size: 12px; color: #e2e8f0; }
-.header-input {
-  background: transparent; border: none; border-bottom: 1px solid #334155;
-  color: #e2e8f0; flex: 1; font-family: inherit; font-size: 13px; padding: 2px 0;
-}
-.header-input:focus { outline: none; border-color: #3b82f6; }
-.subject-text { font-weight: 600; color: #f8fafc; }
-.composer-body { flex: 1; padding: 24px; overflow-y: auto; color: #cbd5e1; font-size: 14px; line-height: 1.6; }
-/* --- DYNAMIC TABLES & INPUTS --- */
-.email-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13px; }
-.email-table th { text-align: left; border-bottom: 1px solid #475569; padding: 8px; color: #94a3b8; }
-.email-table td { border-bottom: 1px solid #334155; padding: 8px; color: #e2e8f0; }
-.email-cell { color: #60a5fa; }
-.table-input, .inline-input {
-  background: #1e293b; border: 1px solid #475569; color: white;
-  padding: 4px 8px; border-radius: 4px; font-size: 12px;
-}
-.single-teacher-card { background: #1e293b; padding: 16px; border-radius: 6px; border: 1px solid #334155; margin: 12px 0; width: fit-content; }
-.info-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
-.info-label { width: 80px; color: #94a3b8; font-weight: 600; }
-.highlight { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #475569; }
-/* --- FOOTER --- */
-.composer-footer { padding: 16px; border-top: 1px solid #334155; display: flex; justify-content: flex-end; gap: 12px; }
-.btn-cancel { background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 8px 16px; border-radius: 6px; cursor: pointer; }
-.btn-copy { background: #3b82f6; border: none; color: white; padding: 8px 20px; border-radius: 6px; font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer; }
-.btn-copy:hover { background: #2563eb; }
 /* --- ROW & CELL HOVER LOGIC (FIXED THIN GRID) --- */
 /* 1. Highlight the ROW */
 .planning-table tbody tr:hover td:not(.cell-lva):not(.cell-visit):not(.cell-complete):not(.cell-cancelled) { 
-  background-color: rgba(134, 183, 28, 0.7) !important;
+  background-color: var(--c-success-soft) !important;
 }
 .planning-table td.col-hover {
-  background-color: #e6f0ff;
+  background-color: var(--c-surface-soft);
 }
-/* 3. THE FOCUS CELL (SOLID PURPLE #541B86) */
+/* 3. THE FOCUS CELL (SOLID DEEP PURPLE) */
 .planning-table tbody tr td:hover:not(.cell-lva):not(.cell-visit):not(.cell-complete):not(.cell-cancelled),
 .planning-table tbody tr.school-row:hover td:hover,
 .planning-table tbody tr.campus-row:hover td:hover {
-  background-color: #541B86 !important;
+  background-color: var(--c-brand-deep) !important;
   /* box-shadow keeps the thin grid visible while drawing the focus box */
-  box-shadow: inset 0 0 0 1px #541B86;
-  color: white !important;
+  box-shadow: inset 0 0 0 1px var(--c-brand-deep);
+  color: var(--c-on-brand) !important;
   z-index: 50;
   position: relative;
 }
@@ -381,7 +314,7 @@ border: 0.1px solid #3d4756;
    ========================================= */
 .campus-year-badge {
   font-size: 10px;
-  color: #a78bfa;
+  color: var(--c-brand);
   font-weight: 600;
   font-style: normal;
 }
@@ -391,7 +324,7 @@ border: 0.1px solid #3d4756;
 .school-view-cell.cell-disabled {
   cursor: not-allowed;
   opacity: 0.35;
-  background: repeating-linear-gradient(45deg, #1e293b, #1e293b 4px, #0f172a 4px, #0f172a 8px);
+  background: repeating-linear-gradient(45deg, var(--c-surface-soft), var(--c-surface-soft) 4px, var(--c-surface) 4px, var(--c-surface) 8px);
 }
 /* Popover reuses .planning-context-menu / .menu-overlay / .btn-save as its base */
 .school-view-popover {
@@ -413,13 +346,13 @@ border: 0.1px solid #3d4756;
   align-items: center;
   gap: 6px;
   font-size: 11px;
-  color: #e2e8f0;
+  color: var(--c-text);
   padding: 3px 4px;
   border-radius: 4px;
   cursor: pointer;
 }
 .school-view-popover-row:hover {
-  background: #0f172a;
+  background: var(--c-surface);
 }
 .school-view-popover-name {
   flex: 1;
@@ -429,15 +362,15 @@ border: 0.1px solid #3d4756;
 }
 .school-view-popover-status {
   font-size: 9px;
-  color: #64748b;
+  color: var(--c-text-muted);
   flex-shrink: 0;
 }
 .month-header.month-filter-active {
-  background: #312e81 !important;
-  box-shadow: inset 0 0 0 2px #818cf8;
+  background: var(--c-panel) !important;
+  box-shadow: inset 0 0 0 2px var(--c-brand);
 }
 
 .planning-table .activity-cancelled {
-  color: #94a3b8 !important;
+  color: var(--c-text-muted) !important;
   text-decoration: line-through;
 }

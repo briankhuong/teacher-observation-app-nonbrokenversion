@@ -11,7 +11,9 @@
 }
 
 .email-modal-container {
-  background: white;
+  color: var(--c-text);
+  font-family: var(--font-app);
+  background: var(--c-surface);
   width: 950px; /* Wider for sidebar */
   max-width: 95vw;
   height: 85vh; /* Fixed height for consistent UI */
@@ -26,21 +28,21 @@
 /* --- SIDEBAR --- */
 .modal-sidebar {
   width: 260px;
-  background: #f8fafc;
-  border-right: 1px solid #e2e8f0;
+  background: var(--c-surface-soft);
+  border-right: 1px solid var(--c-line);
   display: flex;
   flex-direction: column;
 }
 
 .sidebar-header {
   padding: 16px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--c-line);
 }
 
 .sidebar-header h3 {
   margin: 0;
   font-size: 14px;
-  color: #64748b;
+  color: var(--c-text-muted);
   font-weight: 600;
   text-transform: uppercase;
 }
@@ -63,22 +65,22 @@
 }
 
 .batch-item:hover {
-  background-color: #e2e8f0;
+  background-color: var(--c-surface-soft);
 }
 
 .batch-item.active {
-  background-color: #eff6ff;
-  border: 1px solid #dbeafe;
+  background-color: var(--c-surface-soft);
+  border: 1px solid var(--c-line);
 }
 
 .batch-icon {
   width: 32px; height: 32px;
-  background: #fff;
+  background: var(--c-surface);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--c-line);
 }
 
 .batch-info {
@@ -90,7 +92,7 @@
   display: block;
   font-size: 13px;
   font-weight: 700;  /* Bold */
-  color: #0f172a;    /* Slate 900 (Very Dark) */
+  color: var(--c-text);    /* Slate 900 (Very Dark) */
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -100,24 +102,24 @@
   display: block;
   font-size: 11px;
   font-weight: 500;
-  color: #475569;    /* Slate 600 (Darker Gray) */
+  color: var(--c-text-muted);    /* Slate 600 (Darker Gray) */
 }
 
 /* Ensure active state keeps text dark */
 .batch-item.active .batch-school {
-  color: #0f172a;
+  color: var(--c-text);
 }
 
 .batch-item.active .batch-type {
-  color: #334155;
+  color: var(--c-text);
 }
 
 .arrow-icon {
-  color: #cbd5e1;
+  color: var(--c-text-muted);
 }
 
 .batch-item.active .arrow-icon {
-  color: #3b82f6;
+  color: var(--c-brand);
 }
 
 /* --- MAIN COMPOSER --- */
@@ -130,8 +132,8 @@
 
 .composer-header {
   padding: 16px 24px;
-  background: #fff;
-  border-bottom: 1px solid #f1f5f9;
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-line);
 }
 
 .header-row {
@@ -149,47 +151,47 @@
   width: 30px;
   font-size: 13px;
   font-weight: 600;
-  color: #94a3b8;
+  color: var(--c-text-muted);
   text-align: right;
 }
 
 /* 2. Header Inputs (CC, Subject, To): Force Dark Text */
 .header-input {
   flex: 1;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--c-line);
   border-radius: 4px;
   padding: 6px 12px;
   font-size: 13px;
   outline: none;
-  color: #0f172a; /* Slate 900 - Forces dark text */
+  color: var(--c-text); /* Slate 900 - Forces dark text */
   font-weight: 500;
 }
 
 .header-textarea {
   flex: 1;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--c-line);
   border-radius: 4px;
   padding: 6px 12px;
   font-family: inherit;
   font-size: 13px;
   resize: none;
-  background: #fff;
+  background: var(--c-surface);
   min-height: 32px;
   outline: none;
-  color: #0f172a; /* Slate 900 - Forces dark text */
+  color: var(--c-text); /* Slate 900 - Forces dark text */
   font-weight: 500;
 }
 
 /* Optional: Make placeholder text distinct but visible */
 .header-input::placeholder,
 .header-textarea::placeholder {
-  color: #94a3b8; /* Lighter gray for placeholder only */
+  color: var(--c-text-muted); /* Lighter gray for placeholder only */
 }
 
 .subject-text {
   font-size: 14px;
   font-weight: 500;
-  color: #334155;
+  color: var(--c-text);
 }
 
 /* --- COMPOSER BODY --- */
@@ -197,7 +199,7 @@
   flex: 1;
   padding: 24px;
   overflow-y: auto;
-  background: #fff;
+  background: var(--c-surface);
 }
 
 .link-warning {
@@ -205,8 +207,8 @@
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  background: #fff7ed;
-  color: #c2410c;
+  background: var(--c-warning-soft);
+  color: var(--c-on-warning);
   font-size: 13px;
   border-radius: 6px;
   margin-bottom: 16px;
@@ -215,9 +217,9 @@
 .control-card {
   margin-bottom: 16px;
   padding: 12px;
-  background: #f8fafc;
+  background: var(--c-surface-soft);
   border-radius: 6px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--c-line);
 }
 
 .info-row {
@@ -229,11 +231,11 @@
 .info-label {
   font-size: 13px;
   font-weight: 500;
-  color: #64748b;
+  color: var(--c-text-muted);
 }
 
 .inline-input {
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--c-line);
   padding: 4px 8px;
   border-radius: 4px;
   font-size: 13px;
@@ -241,7 +243,7 @@
 
 /* TABLE */
 .teacher-table-container {
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--c-line);
   border-radius: 6px;
   overflow: hidden;
   margin-bottom: 20px;
@@ -253,32 +255,32 @@
 }
 
 .email-table th {
-  background: #f1f5f9;
+  background: var(--c-surface-soft);
   text-align: left;
   padding: 10px 16px;
   font-size: 12px;
   font-weight: 600;
-  color: #64748b;
+  color: var(--c-text-muted);
   text-transform: uppercase;
 }
 
 .email-table td {
   padding: 10px 16px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--c-line);
   font-size: 13px;
-  color: #334155;
+  color: var(--c-text);
   vertical-align: middle;
 }
 
 .email-cell {
   font-family: monospace;
-  color: #64748b;
+  color: var(--c-text-muted);
 }
 
 .table-input {
   width: 100%;
   padding: 6px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--c-line);
   border-radius: 4px;
   font-size: 13px;
 }
@@ -287,13 +289,13 @@
   width: 100%;
   height: 250px;
   padding: 16px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--c-line);
   border-radius: 6px;
-  background: #fafafa;
+  background: var(--c-surface-soft);
   font-family: monospace;
   font-size: 12px;
   line-height: 1.5;
-  color: #334155;
+  color: var(--c-text);
   resize: vertical;
 }
 
@@ -306,7 +308,7 @@
 }
 
 .link-display a {
-  color: #3b82f6;
+  color: var(--c-brand);
   text-decoration: none;
 }
 
@@ -317,7 +319,7 @@
 /* --- FOOTER --- */
 .composer-footer {
   padding: 16px 24px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--c-line);
   display: flex;
   justify-content: flex-end;
   gap: 12px;
@@ -325,10 +327,10 @@
 
 .btn-cancel {
   padding: 8px 16px;
-  border: 1px solid #e2e8f0;
-  background: #fff;
+  border: 1px solid var(--c-line);
+  background: var(--c-surface);
   border-radius: 6px;
-  color: #64748b;
+  color: var(--c-text-muted);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
@@ -336,10 +338,10 @@
 
 .btn-copy {
   padding: 8px 16px;
-  background: #3b82f6;
+  background: var(--c-brand);
   border: none;
   border-radius: 6px;
-  color: white;
+  color: var(--c-on-brand);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
@@ -349,7 +351,7 @@
 }
 
 .btn-copy:hover {
-  background: #2563eb;
+  background: var(--c-brand-deep);
 }
 
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -358,7 +360,7 @@
 .btn-icon-delete {
   background: none;
   border: none;
-  color: #94a3b8;
+  color: var(--c-text-muted);
   cursor: pointer;
   padding: 4px;
   border-radius: 4px;
@@ -369,15 +371,15 @@
 }
 
 .btn-icon-delete:hover {
-  background-color: #fee2e2;
-  color: #ef4444;
+  background-color: var(--c-surface-soft);
+  color: var(--c-danger);
 }
 
 /* --- TABS --- */
 .tabs-header {
   display: flex;
   gap: 16px;
-  border-bottom: 2px solid #e2e8f0;
+  border-bottom: 2px solid var(--c-line);
   margin-bottom: 20px;
 }
 
@@ -387,18 +389,18 @@
   padding: 8px 4px;
   font-size: 14px;
   font-weight: 600;
-  color: #64748b;
+  color: var(--c-text-muted);
   cursor: pointer;
   position: relative;
   transition: color 0.2s;
 }
 
 .tab-btn:hover {
-  color: #0f172a;
+  color: var(--c-text);
 }
 
 .tab-btn.active {
-  color: #3b82f6;
+  color: var(--c-brand);
 }
 
 .tab-btn.active::after {
@@ -408,7 +410,7 @@
   left: 0;
   right: 0;
   height: 2px;
-  background-color: #3b82f6;
+  background-color: var(--c-brand);
   border-radius: 2px 2px 0 0;
 }
 
@@ -418,7 +420,7 @@
 .btn-icon-action {
   background: none;
   border: none;
-  color: #64748b;
+  color: var(--c-text-muted);
   padding: 4px;
   border-radius: 4px;
   display: flex;
@@ -428,6 +430,6 @@
 }
 
 .btn-icon-action:hover:not(:disabled) {
-  background-color: #e2e8f0;
-  color: #0f172a;
+  background-color: var(--c-surface-soft);
+  color: var(--c-text);
 }

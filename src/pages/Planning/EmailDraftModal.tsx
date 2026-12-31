@@ -354,7 +354,7 @@ const EmailDraftModal: React.FC<EmailDraftModalProps> = ({ isOpen, onClose, init
                 onClick={() => setActiveDraftId(draft.id)}
               >
                 <div className="batch-icon">
-                  <Mail size={14} color={draft.type === 'LVA' ? '#3b82f6' : '#8b5cf6'} />
+                  <Mail size={14} color={draft.type === 'LVA' ? 'var(--c-success)' : 'var(--c-brand)'} />
                 </div>
                 <div className="batch-info">
                   <span className="batch-school">{draft.type === 'Visit' && draft.campusName ? `${draft.schoolName} (${draft.campusName})` : draft.schoolName}</span>
@@ -394,7 +394,7 @@ const EmailDraftModal: React.FC<EmailDraftModalProps> = ({ isOpen, onClose, init
               {/* ✅ CHANGED: Now an editable input */}
               <input
                 className="header-input"
-                style={{ fontWeight: 600, color: '#334155' }}
+                style={{ fontWeight: 600, color: 'var(--c-text)' }}
                 value={activeDraft.editableSubject || ''}
                 onChange={(e) => updateHeader('editableSubject', e.target.value)}
               />
@@ -525,14 +525,14 @@ const EmailDraftModal: React.FC<EmailDraftModalProps> = ({ isOpen, onClose, init
                 </div>
                 {/* Editable Email Message */}
                 <div className="control-card" style={{ marginTop: '16px' }}>
-                  <div style={{ marginBottom: '8px', fontSize: '13px', fontWeight: 600, color: '#64748b' }}>
+                  <div style={{ marginBottom: '8px', fontSize: '13px', fontWeight: 600, color: 'var(--c-text-muted)' }}>
                     Email Message (Editable):
                   </div>
                   <textarea
                     className="preview-textarea"
                     value={activeDraft.editableBody || ''}
                     onChange={(e) => updateHeader('editableBody', e.target.value)}
-                    style={{ height: '180px', background: '#fff' }}
+                    style={{ height: '180px', background: 'var(--c-surface)' }}
                   />
                   <div style={{ marginTop: '8px', fontSize: '12px', color: '#94a3b8', lineHeight: '1.4' }}>
                     <strong>*Note:</strong> Leave <strong>{`{{DATE}}`}</strong> in your text. It will automatically be replaced by the date you selected above when previewing or sending.<br />
@@ -573,7 +573,7 @@ const EmailDraftModal: React.FC<EmailDraftModalProps> = ({ isOpen, onClose, init
                 className="btn-copy"
                 onClick={copyToClipboard}
                 disabled={isSending}
-                style={{ backgroundColor: '#64748b' }} // Dark gray for the secondary action
+                style={{ backgroundColor: 'var(--c-text-muted)' }} // Dark gray for the secondary action
               >
                 {copiedId === activeDraft.id ? <Check size={16} /> : <Copy size={16} />}
                 {copiedId === activeDraft.id ? 'Copied!' : 'Copy to Clipboard'}
@@ -583,7 +583,7 @@ const EmailDraftModal: React.FC<EmailDraftModalProps> = ({ isOpen, onClose, init
                 className="btn-copy"
                 onClick={handleSend}
                 disabled={isSending}
-                style={{ backgroundColor: '#2563eb', minWidth: '160px', justifyContent: 'center' }}
+                style={{ backgroundColor: 'var(--c-brand)', minWidth: '160px', justifyContent: 'center' }}
               >
                 {isSending ? 'Sending...' : 'Send via Office 365 →'}
               </button>

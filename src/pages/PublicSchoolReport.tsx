@@ -80,42 +80,42 @@ export const PublicSchoolReport: React.FC<{ token: string }> = ({ token }) => {
     };
     if (loading) {
         return (
-            <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#f3f4f6", fontFamily: "'Segoe UI', sans-serif" }}>
-                <p style={{ color: "#4b5563" }}>Đang tải báo cáo hỗ trợ…</p>
+            <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "var(--c-page)", fontFamily: "var(--font-app)" }}>
+                <p style={{ color: "var(--c-text-muted)" }}>Đang tải báo cáo hỗ trợ…</p>
             </div>
         );
     }
     if (error) {
         return (
-            <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#f3f4f6", padding: 20, fontFamily: "'Segoe UI', sans-serif" }}>
-                <div style={{ background: "#fff", padding: 24, borderRadius: 10, maxWidth: 420, textAlign: "center", border: "1px solid #e5e7eb" }}>
-                    <h2 style={{ margin: "0 0 8px", color: "#dc2626", fontSize: 18 }}>Không mở được báo cáo</h2>
-                    <p style={{ margin: 0, color: "#6b7280", fontSize: 14 }}>{error}</p>
+            <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "var(--c-page)", padding: 20, fontFamily: "var(--font-app)" }}>
+                <div style={{ background: "var(--c-surface)", padding: 24, borderRadius: 10, maxWidth: 420, textAlign: "center", border: "1px solid var(--c-line)" }}>
+                    <h2 style={{ margin: "0 0 8px", color: "var(--c-danger)", fontSize: 18 }}>Không mở được báo cáo</h2>
+                    <p style={{ margin: 0, color: "var(--c-text-muted)", fontSize: 14 }}>{error}</p>
                 </div>
             </div>
         );
     }
     return (
-        <div style={{ minHeight: "100vh", background: "#f3f4f6", padding: "24px 12px 48px", fontFamily: "'Segoe UI', Helvetica, Arial, sans-serif", color: "#1f2937" }}>
+        <div style={{ minHeight: "100vh", background: "var(--c-page)", padding: "24px 12px 48px", fontFamily: "var(--font-app)", color: "var(--c-text)" }}>
             <div style={{ maxWidth: 820, margin: "0 auto" }}>
                 {/* Header */}
-                <div style={{ background: "#4f46e5", color: "#fff", borderRadius: 12, padding: "24px 20px", marginBottom: 16 }}>
-                    <div style={{ fontSize: 12, letterSpacing: "0.06em", textTransform: "uppercase", color: "#c7d2fe" }}>
+                <div style={{ background: "var(--c-brand)", color: "#fff", borderRadius: 12, padding: "24px 20px", marginBottom: 16 }}>
+                    <div style={{ fontSize: 12, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--c-panel)" }}>
                         GrapeSEED Vietnam • Lịch sử hỗ trợ giáo viên
                     </div>
                     <h1 style={{ margin: "6px 0 4px", fontSize: 22 }}>{schoolName}</h1>
-                    <div style={{ fontSize: 13, color: "#e0e7ff" }}>
+                    <div style={{ fontSize: 13, color: "var(--c-panel)" }}>
                         {entries.length} buổi hỗ trợ • {groupedByMonth.length} đợt báo cáo
                     </div>
                 </div>
                 {/* Bộ lọc giáo viên */}
                 {teacherOptions.length > 1 && (
-                    <div style={{ background: "#fff", borderRadius: 10, padding: "12px 16px", marginBottom: 16, border: "1px solid #e5e7eb", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-                        <label style={{ fontSize: 13, fontWeight: 600, color: "#374151" }}>Lọc theo giáo viên:</label>
+                    <div style={{ background: "var(--c-surface)", borderRadius: 10, padding: "12px 16px", marginBottom: 16, border: "1px solid var(--c-line)", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+                        <label style={{ fontSize: 13, fontWeight: 600, color: "var(--c-text)" }}>Lọc theo giáo viên:</label>
                         <select
                             value={teacherFilter}
                             onChange={(e) => setTeacherFilter(e.target.value)}
-                            style={{ padding: "6px 10px", borderRadius: 6, border: "1px solid #d1d5db", fontSize: 13 }}
+                            style={{ padding: "6px 10px", borderRadius: 6, border: "1px solid var(--c-line)", fontSize: 13 }}
                         >
                             <option value="all">Tất cả hỗ trợ ({entries.length})</option>
                             {teacherOptions.map((t) => (
@@ -128,14 +128,14 @@ export const PublicSchoolReport: React.FC<{ token: string }> = ({ token }) => {
                 )}
                 {/* Danh sách Accordion theo tháng */}
                 {groupedByMonth.length === 0 ? (
-                    <div style={{ background: "#fff", padding: 32, borderRadius: 10, textAlign: "center", color: "#6b7280" }}>
+                    <div style={{ background: "var(--c-surface)", padding: 32, borderRadius: 10, textAlign: "center", color: "var(--c-text-muted)" }}>
                         Chưa có nhận xét nào được chia sẻ.
                     </div>
                 ) : (
                     groupedByMonth.map((group, idx) => {
                         const isOpen = !!expandedMonths[group.key];
                         return (
-                            <div key={group.key} style={{ background: "#fff", borderRadius: 10, border: "1px solid #e5e7eb", marginBottom: 12, overflow: "hidden" }}>
+                            <div key={group.key} style={{ background: "var(--c-surface)", borderRadius: 10, border: "1px solid var(--c-line)", marginBottom: 12, overflow: "hidden" }}>
                                 <button
                                     type="button"
                                     onClick={() => toggleMonth(group.key)}
@@ -145,27 +145,27 @@ export const PublicSchoolReport: React.FC<{ token: string }> = ({ token }) => {
                                         justifyContent: "space-between",
                                         alignItems: "center",
                                         padding: "14px 18px",
-                                        background: isOpen ? "#eef2ff" : "#fff",
+                                        background: isOpen ? "var(--c-surface-soft)" : "#fff",
                                         border: "none",
-                                        borderBottom: isOpen ? "1px solid #e0e7ff" : "none",
+                                        borderBottom: isOpen ? "1px solid var(--c-panel)" : "none",
                                         cursor: "pointer",
                                         textAlign: "left",
                                     }}
                                 >
                                     <div>
-                                        <span style={{ fontSize: 16, fontWeight: 700, color: "#1e1b4b" }}>
+                                        <span style={{ fontSize: 16, fontWeight: 700, color: "var(--c-brand-deep)" }}>
                                             {group.label}
                                         </span>
                                         {idx === 0 && (
-                                            <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 600, background: "#4f46e5", color: "#fff", padding: "2px 8px", borderRadius: 999 }}>
+                                            <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 600, background: "var(--c-brand)", color: "#fff", padding: "2px 8px", borderRadius: 999 }}>
                                                 Mới nhất
                                             </span>
                                         )}
-                                        <div style={{ fontSize: 12, color: "#6b7280", marginTop: 2 }}>
+                                        <div style={{ fontSize: 12, color: "var(--c-text-muted)", marginTop: 2 }}>
                                             {group.items.length} nhận xét giáo viên
                                         </div>
                                     </div>
-                                    <span style={{ fontSize: 18, color: "#4f46e5" }}>{isOpen ? "▾" : "▸"}</span>
+                                    <span style={{ fontSize: 18, color: "var(--c-brand)" }}>{isOpen ? "▾" : "▸"}</span>
                                 </button>
                                 {isOpen && (
                                     <div style={{ padding: "8px 18px 16px" }}>
@@ -174,23 +174,23 @@ export const PublicSchoolReport: React.FC<{ token: string }> = ({ token }) => {
                                                 key={item.id}
                                                 style={{
                                                     padding: "14px 0",
-                                                    borderBottom: i === group.items.length - 1 ? "none" : "1px solid #f3f4f6",
+                                                    borderBottom: i === group.items.length - 1 ? "none" : "1px solid var(--c-page)",
                                                 }}
                                             >
                                                 <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 6 }}>
-                                                    <div style={{ fontWeight: 700, color: "#111827", fontSize: 15 }}>
+                                                    <div style={{ fontWeight: 700, color: "var(--c-text)", fontSize: 15 }}>
                                                         {item.teacherName}
                                                         {item.campus && (
-                                                            <span style={{ fontWeight: 400, color: "#6b7280", fontSize: 13 }}>
+                                                            <span style={{ fontWeight: 400, color: "var(--c-text-muted)", fontSize: 13 }}>
                                                                 {" "}• {item.campus}
                                                             </span>
                                                         )}
                                                     </div>
-                                                    <div style={{ fontSize: 12, color: "#6b7280" }}>
+                                                    <div style={{ fontSize: 12, color: "var(--c-text-muted)" }}>
                                                         {TYPE_VI[item.supportType] || item.supportType} • {formatDate(item.date)}
                                                     </div>
                                                 </div>
-                                                <div style={{ whiteSpace: "pre-wrap", fontSize: 14, lineHeight: 1.65, color: "#374151" }}>
+                                                <div style={{ whiteSpace: "pre-wrap", fontSize: 14, lineHeight: 1.65, color: "var(--c-text)" }}>
                                                     {item.summaryVn}
                                                 </div>
                                             </div>
@@ -201,7 +201,7 @@ export const PublicSchoolReport: React.FC<{ token: string }> = ({ token }) => {
                         );
                     })
                 )}
-                <div style={{ textAlign: "center", fontSize: 12, color: "#9ca3af", marginTop: 24 }}>
+                <div style={{ textAlign: "center", fontSize: 12, color: "var(--c-text-muted)", marginTop: 24 }}>
                     Thông tin nội bộ - GrapeSEED Vietnam Training Team
                 </div>
             </div>
