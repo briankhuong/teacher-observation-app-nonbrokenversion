@@ -207,3 +207,13 @@ body:has(.page, .workspace-root), #root:has(.page, .workspace-root) { background
 .dash .obs-group-stack-layer--middle { left: 8px; right: 8px; }
 .dash .obs-group-stack-layer--behind { left: 16px; right: 16px; }
 .dash .obs-stack-count-overlay { bottom: -10px; background: var(--c-panel); }
+/* Selected row: draw the outline on the row itself (::after adds a ghost column) */
+.card.page .simple-table .simple-table-row--active::after { content: none; }
+.card.page .simple-table .simple-table-row--active {
+  position: static;
+  background: var(--c-page);
+  outline: 1px solid var(--c-brand);
+  outline-offset: -1px;
+  border-radius: 8px;
+}
+.card.page .table-wrapper { overflow-x: auto; } 

@@ -1234,29 +1234,14 @@ export const TeachersScreen: React.FC = () => {
                   </span>
                 )}
               </div>
-              <div className="entity-cell-sub">{info.row.original.email || "—"}</div>
+              <div className="entity-cell-sub" style={{ display: "flex", alignItems: "center", gap: "2px" }}>
+                <span>{info.row.original.email || "—"}</span>
+                {info.row.original.email && <CopyButton text={info.row.original.email} size={12} />}
+              </div>
             </>
           );
         },
         id: "name",
-        minSize: 150,
-        size: 200,
-      },
-      {
-        accessorKey: "email",
-        header: "Email",
-        cell: (info) => {
-          const email = info.getValue() as string | null;
-          if (!email) return <div className="entity-cell-main">—</div>;
-          return (
-            <div className="entity-cell-main" style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-              <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{email}</span>
-              {/* 🟢 UPDATED: Use Helper Component */}
-              <CopyButton text={email} />
-            </div>
-          );
-        },
-        id: "email",
         minSize: 150,
         size: 200,
       },
