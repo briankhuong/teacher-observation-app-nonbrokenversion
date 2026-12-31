@@ -163,7 +163,7 @@ const TeacherViewModal: React.FC<TeacherViewModalProps> = ({
   // Filter the indicators array for items with comments
   // 🟢 Corrected with optional chaining to prevent crashes
   return (
-    <div className="modal-backdrop">
+    <div className="modal-backdrop theme-modal">
       <div className="modal-panel" style={{ display: "flex", flexDirection: "column", maxHeight: "90vh" }}>
         <div className="modal-header">
           <div className="modal-title">Teacher Profile</div>
@@ -178,13 +178,13 @@ const TeacherViewModal: React.FC<TeacherViewModalProps> = ({
             borderRadius: '10px',
             marginBottom: '16px'
           }}>
-            <label style={{ fontSize: '10px', fontWeight: 700, color: '#ef4444', textTransform: 'uppercase' }}>
+            <label style={{ fontSize: '10px', fontWeight: 700, color: 'var(--c-danger)', textTransform: 'uppercase' }}>
               Quick Look: Teaching Issues
             </label>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '8px' }}>
               {row.teaching_issue && row.teaching_issue.length > 0 ? (
                 row.teaching_issue.map((issue, idx) => (
-                  <span key={idx} className="tag-pill" style={{ background: '#ef4444', color: 'white', border: 'none' }}>
+                  <span key={idx} className="tag-pill" style={{ background: 'var(--c-danger)', color: 'white', border: 'none' }}>
                     {issue}
                   </span>
                 ))
@@ -236,7 +236,7 @@ const TeacherViewModal: React.FC<TeacherViewModalProps> = ({
             )}
           </div>
           {/* --- SECTION 4: SUPPORT TIMELINE --- */}
-          <div style={{ marginTop: '20px', borderTop: '1px solid #334155', paddingTop: '16px' }}>
+          <div style={{ marginTop: '20px', borderTop: '1px solid var(--c-line)', paddingTop: '16px' }}>
             <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>
               Support History (Cross-Trainer)
             </label>
@@ -247,31 +247,31 @@ const TeacherViewModal: React.FC<TeacherViewModalProps> = ({
                   onClick={() => handleOpenDeepDive(obs.id)}
                   style={{
                     padding: '10px',
-                    background: viewingObservation?.id === obs.id ? 'rgba(59, 130, 246, 0.2)' : 'rgba(30, 41, 59, 0.5)',
-                    borderLeft: `3px solid ${obs.performance_rating === 'Thriving' ? '#22c55e' :
-                      obs.performance_rating === 'Functioning' ? '#3b82f6' :
-                        obs.performance_rating === 'Developing' ? '#ef4444' : '#475569'
+                    background: viewingObservation?.id === obs.id ? 'var(--c-panel)' : 'var(--c-surface-soft)',
+                    borderLeft: `3px solid ${obs.performance_rating === 'Thriving' ? 'var(--c-success)' :
+                      obs.performance_rating === 'Functioning' ? 'var(--c-perf-functioning)' :
+                        obs.performance_rating === 'Developing' ? 'var(--c-perf-developing)' : 'var(--c-line)'
                       }`,
                     borderRadius: '0 6px 6px 0',
                     cursor: 'pointer',
                     transition: 'all 0.2s ease',
-                    border: viewingObservation?.id === obs.id ? '1px solid #3b82f6' : '1px solid transparent'
+                    border: viewingObservation?.id === obs.id ? '1px solid var(--c-perf-functioning)' : '1px solid transparent'
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
                     {/* 🟢 Corrected: Use flat column name from schema */}
-                    <strong style={{ color: '#f8fafc' }}>{obs.support_type || 'Visit'}</strong>
+                    <strong style={{ color: 'var(--c-text)' }}>{obs.support_type || 'Visit'}</strong>
                     <span style={{ color: 'var(--text-muted)' }}>
                       {/* 🟢 Corrected: Matches observation_date in schema */}
                       {obs.observation_date ? new Date(obs.observation_date).toLocaleDateString() : 'No date'}
                     </span>
                   </div>
-                  <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '2px' }}>
+                  <div style={{ fontSize: '11px', color: 'var(--c-text-muted)', marginTop: '2px' }}>
                     By {obs.profiles?.display_name || 'Unknown Trainer'} @ {obs.school_name}
                   </div>
                   {/* 🟢 Corrected: Matches status column in schema */}
                   {obs.status === 'draft' && (
-                    <div style={{ fontSize: '9px', color: '#fca5a5', marginTop: '4px', textTransform: 'uppercase', fontWeight: 700 }}>Draft</div>
+                    <div style={{ fontSize: '9px', color: 'var(--c-danger)', marginTop: '4px', textTransform: 'uppercase', fontWeight: 700 }}>Draft</div>
                   )}
                 </div>
               )) : (
@@ -286,30 +286,30 @@ const TeacherViewModal: React.FC<TeacherViewModalProps> = ({
               padding: '16px',
               background: '#0f172a',
               borderRadius: '12px',
-              border: '1px solid #334155',
+              border: '1px solid var(--c-line)',
               boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.3)'
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
-                <h4 style={{ margin: 0, fontSize: '13px', color: '#3b82f6' }}>Visit Deep Dive</h4>
+                <h4 style={{ margin: 0, fontSize: '13px', color: 'var(--c-perf-functioning)' }}>Visit Deep Dive</h4>
                 <button className="btn-ghost" onClick={() => setViewingObservation(null)} style={{ padding: '0 4px' }}>×</button>
               </div>
               {/* Good Points */}
               <div style={{ marginBottom: '12px' }}>
-                <label style={{ fontSize: '10px', color: '#22c55e', textTransform: 'uppercase', fontWeight: 700 }}>Good Points</label>
-                <div style={{ fontSize: '12px', color: '#f8fafc', marginTop: '4px', whiteSpace: 'pre-wrap' }}>
+                <label style={{ fontSize: '10px', color: 'var(--c-success)', textTransform: 'uppercase', fontWeight: 700 }}>Good Points</label>
+                <div style={{ fontSize: '12px', color: 'var(--c-text)', marginTop: '4px', whiteSpace: 'pre-wrap' }}>
                   {/* 🟢 Corrected: Show filtered notes instead of a missing property */}
                   {goodNotes || "No specific notes recorded."}
                 </div>
               </div>
               {/* Growth Areas */}
               <div>
-                <label style={{ fontSize: '10px', color: '#ef4444', textTransform: 'uppercase', fontWeight: 700 }}>Growth Areas</label>
-                <div style={{ fontSize: '12px', color: '#f8fafc', marginTop: '4px', whiteSpace: 'pre-wrap' }}>
+                <label style={{ fontSize: '10px', color: 'var(--c-danger)', textTransform: 'uppercase', fontWeight: 700 }}>Growth Areas</label>
+                <div style={{ fontSize: '12px', color: 'var(--c-text)', marginTop: '4px', whiteSpace: 'pre-wrap' }}>
                   {/* 🟢 Corrected: Show filtered notes instead of a missing property */}
                   {growthNotes || "No specific notes recorded."}
                 </div>
               </div>
-              <div style={{ marginTop: '12px', fontSize: '10px', color: 'var(--text-muted)', borderTop: '1px solid #1e293b', paddingTop: '8px' }}>
+              <div style={{ marginTop: '12px', fontSize: '10px', color: 'var(--text-muted)', borderTop: '1px solid var(--c-surface-soft)', paddingTop: '8px' }}>
                 Notes by {viewingObservation?.profiles?.display_name || "Unknown Trainer"}
               </div>
             </div>
@@ -332,7 +332,7 @@ const TeacherViewModal: React.FC<TeacherViewModalProps> = ({
             <button
               type="button"
               className="btn"
-              style={{ background: '#eab308', color: '#000', border: 'none', marginRight: 'auto', fontWeight: 600 }}
+              style={{ background: 'var(--c-perf-developing)', color: '#fff', border: 'none', marginRight: 'auto', fontWeight: 600 }}
               onClick={() => onAcknowledge(row)}
             >
               ✨ Acknowledge
@@ -527,7 +527,7 @@ const TeacherFormModal: React.FC<TeacherFormModalProps> = ({
   };
   // Inside TeacherFormModal...
   return (
-    <div className="modal-backdrop">
+    <div className="modal-backdrop theme-modal">
       <div className="modal-panel" style={{ display: "flex", flexDirection: "column", maxHeight: "90vh" }}>
         <div className="modal-header">
           <div className="modal-title">
@@ -640,7 +640,7 @@ const TeacherFormModal: React.FC<TeacherFormModalProps> = ({
                   onChange={(e) => setAutoCreate(e.target.checked)}
                   style={{ width: 'auto', margin: 0 }}
                 />
-                <label htmlFor="chk-auto" style={{ margin: 0, fontWeight: 600, color: '#2563eb', cursor: 'pointer' }}>
+                <label htmlFor="chk-auto" style={{ margin: 0, fontWeight: 600, color: 'var(--c-brand)', cursor: 'pointer' }}>
                   {mode === 'create' ? '✨ Auto-create Excel Workbook?' : '✨ Create missing workbook?'}
                 </label>
               </div>
@@ -663,7 +663,6 @@ const TeacherFormModal: React.FC<TeacherFormModalProps> = ({
                     title="Search for existing workbook by email"
                     disabled={!form.email.trim() || lookupStatus === "searching"}
                     onClick={handleWorkbookLookup}
-                    style={{ padding: '0 12px', background: '#334155', color: 'white', border: '1px solid #475569', borderLeft: 'none', cursor: 'pointer' }}
                   >
                     {lookupStatus === "searching" ? "..." : "🔍"}
                   </button>
@@ -672,41 +671,40 @@ const TeacherFormModal: React.FC<TeacherFormModalProps> = ({
                     className="btn-append"
                     title="Browse OneDrive for teacher workbook"
                     onClick={() => setShowOneDrivePicker(true)}
-                    style={{ padding: '0 12px', background: '#2563eb', color: 'white', border: '1px solid #1d4ed8', borderLeft: 'none', borderRadius: '0 6px 6px 0', cursor: 'pointer' }}
                   >
                     ☁️
                   </button>
                 </div>
                 {/* 🟢 Dark Themed No Match Message */}
                 {lookupStatus === "no_match" && (
-                  <div style={{ fontSize: '12px', color: '#fca5a5', marginTop: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(239, 68, 68, 0.1)', padding: '6px 10px', borderRadius: '4px', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--c-danger)', marginTop: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(239, 68, 68, 0.1)', padding: '6px 10px', borderRadius: '4px', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
                     <span>No workbook found for this email in database.</span>
                     <span style={{ cursor: 'pointer', fontWeight: 'bold', fontSize: '18px' }} onClick={() => setLookupStatus("idle")}>×</span>
                   </div>
                 )}
                 {/* 🟢 Dark Themed Result Picker */}
                 {lookupStatus === "found" && (
-                  <div className="lookup-picker" style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: '#1e293b', border: '1px solid #334155', borderRadius: '6px', marginTop: '4px', padding: '8px', zIndex: 10, boxShadow: '0 4px 6px rgba(0,0,0,0.3)' }}>
+                  <div className="lookup-picker" style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: 'var(--c-surface-soft)', border: '1px solid var(--c-line)', borderRadius: '6px', marginTop: '4px', padding: '8px', zIndex: 10, boxShadow: '0 4px 6px rgba(0,0,0,0.3)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', padding: '0 4px' }}>
-                      <strong style={{ fontSize: '10px', textTransform: 'uppercase', color: '#94a3b8', letterSpacing: '0.05em' }}>
+                      <strong style={{ fontSize: '10px', textTransform: 'uppercase', color: 'var(--c-text-muted)', letterSpacing: '0.05em' }}>
                         Matches Found (click to use)
                       </strong>
-                      <span style={{ cursor: 'pointer', color: '#94a3b8' }} onClick={() => setLookupStatus("idle")}>×</span>
+                      <span style={{ cursor: 'pointer', color: 'var(--c-text-muted)' }} onClick={() => setLookupStatus("idle")}>×</span>
                     </div>
                     {lookupResults.map((res, i) => (
                       <div
                         key={i}
                         className="lookup-item"
-                        style={{ padding: '6px', cursor: 'pointer', borderBottom: i < lookupResults.length - 1 ? '1px solid #334155' : 'none' }}
+                        style={{ padding: '6px', cursor: 'pointer', borderBottom: i < lookupResults.length - 1 ? '1px solid var(--c-line)' : 'none' }}
                         onClick={() => {
                           setForm(prev => ({ ...prev, worksheet_url: res.worksheet_url }));
                           setLookupStatus("idle");
                         }}
-                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#334155'}
+                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--c-line)'}
                         onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                       >
-                        <div style={{ fontWeight: 600, fontSize: '13px', color: '#f8fafc' }}>{res.school_name}</div>
-                        <div style={{ fontSize: '11px', color: '#94a3b8' }}>{res.campus}</div>
+                        <div style={{ fontWeight: 600, fontSize: '13px', color: 'var(--c-text)' }}>{res.school_name}</div>
+                        <div style={{ fontSize: '11px', color: 'var(--c-text-muted)' }}>{res.campus}</div>
                       </div>
                     ))}
                   </div>
@@ -777,7 +775,7 @@ const CopyButton = ({ text, size = 14 }: { text: string; size?: number }) => {
         padding: "4px",
         display: "flex",
         alignItems: "center",
-        color: copied ? "#22c55e" : "var(--text-muted)", // Green when copied
+        color: copied ? "var(--c-success)" : "var(--text-muted)", // Green when copied
         opacity: copied ? 1 : 0.7,
         transition: "all 0.2s ease"
       }}
@@ -1216,7 +1214,7 @@ export const TeachersScreen: React.FC = () => {
           return (
             <>
               <div className="entity-cell-main" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                <span style={{ fontWeight: 600, color: '#ffffffff' }}>
+                <span style={{ fontWeight: 600, color: 'var(--c-text)' }}>
                   {info.getValue() as string}
                 </span>
                 {/* BADGE: INACTIVE */}
@@ -1346,7 +1344,7 @@ export const TeachersScreen: React.FC = () => {
           }
           // Normal Mode: Render the Badge
           if (!val) return <span className="entity-cell-sub">—</span>;
-          const color = val === 'Thriving' ? '#22c55e' : val === 'Functioning' ? '#3b82f6' : '#ef4444';
+          const color = val === 'Thriving' ? 'var(--c-success)' : val === 'Functioning' ? 'var(--c-perf-functioning)' : 'var(--c-perf-developing)';
           return (
             <span style={{
               padding: '2px 8px',
@@ -1355,7 +1353,7 @@ export const TeachersScreen: React.FC = () => {
               fontWeight: 700,
               border: `1px solid ${color}`,
               color: color,
-              background: `${color}10` // 10% opacity
+              background: `color-mix(in srgb, ${color} 8%, transparent)`  // 10% opacity
             }}>
               {val}
             </span>
@@ -1375,7 +1373,7 @@ export const TeachersScreen: React.FC = () => {
           return (
             <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
               {issues.slice(0, 2).map((issue, idx) => (
-                <span key={idx} className="tag-pill" style={{ background: '#ef4444', color: 'white', border: 'none', fontSize: '10px' }}>
+                <span key={idx} className="tag-pill" style={{ background: 'var(--c-danger)', color: 'white', border: 'none', fontSize: '10px' }}>
                   {issue}
                 </span>
               ))}
@@ -1415,7 +1413,7 @@ export const TeachersScreen: React.FC = () => {
           const row = info.row.original;
           if (provisioningIds.has(row.id)) {
             return (
-              <div style={{ color: '#2563eb', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 500 }}>
+              <div style={{ color: 'var(--c-brand)', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 500 }}>
                 <span className="spinner-small"></span> Creating...
               </div>
             );
@@ -1479,7 +1477,7 @@ export const TeachersScreen: React.FC = () => {
                 <button
                   type="button"
                   className="btn btn-ghost"
-                  style={{ color: '#eab308', fontSize: '14px', padding: '0 4px', marginRight: '4px' }}
+                  style={{ color: 'var(--c-perf-developing)', fontSize: '14px', padding: '0 4px', marginRight: '4px' }}
                   onClick={() => handleAcknowledge(info.row.original)}
                   title="Acknowledge Teacher"
                 >
@@ -1488,7 +1486,7 @@ export const TeachersScreen: React.FC = () => {
                 <button
                   type="button"
                   className="btn btn-ghost"
-                  style={{ color: '#ef4444', padding: '0 4px' }}
+                  style={{ color: 'var(--c-danger)', padding: '0 4px' }}
                   onClick={() => {
                     if (window.confirm(`Ẩn giáo viên "${info.row.original.name}"?`)) {
                       handleReject(info.row.original.id);
@@ -1945,7 +1943,7 @@ export const TeachersScreen: React.FC = () => {
   };
   return (
     <>
-      <div className="card">
+      <div className="card page">
         <div className="card-header tm-header-layout">
           <div className="tm-title-section">
             <div className="card-title">Teachers</div>
@@ -1971,7 +1969,7 @@ export const TeachersScreen: React.FC = () => {
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
-                  border: isBulkEditMode ? undefined : '1px solid #475569',
+                  border: isBulkEditMode ? undefined : '1px solid var(--c-line)',
                   borderRadius: '9999px',
                   padding: '4px 16px'
                 }}
@@ -2031,38 +2029,38 @@ export const TeachersScreen: React.FC = () => {
             <>
               {/* 🟢 NEW: Teacher Stats Dashboard */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '16px' }}>
-                <div className="stat-card" style={{ background: 'rgba(30, 41, 59, 0.4)', padding: '12px 16px', borderRadius: '8px', border: '1px solid #334155' }}>
+                <div className="stat-card" style={{ background: 'var(--c-surface-soft)', padding: '12px 16px', borderRadius: '8px', border: '1px solid var(--c-line)' }}>
                   <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '4px' }}>Active Headcount</div>
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
                     <span style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text-main)' }}>{stats.totalActiveForStats}</span>
                     <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>({stats.uniqueActive} unique)</span>
                   </div>
                 </div>
-                <div className="stat-card" style={{ background: 'rgba(30, 41, 59, 0.4)', padding: '12px 16px', borderRadius: '8px', border: '1px solid #334155' }}>
+                <div className="stat-card" style={{ background: 'var(--c-surface-soft)', padding: '12px 16px', borderRadius: '8px', border: '1px solid var(--c-line)' }}>
                   <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '4px' }}>Performance</div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                    <div style={{ fontSize: '12px' }}><span style={{ color: '#22c55e', fontWeight: 700, display: 'inline-block', width: '24px' }}>{stats.thriving.count}</span> <span style={{ color: 'var(--text-muted)' }}>({stats.thriving.pct}%) Thriving</span></div>
-                    <div style={{ fontSize: '12px' }}><span style={{ color: '#3b82f6', fontWeight: 700, display: 'inline-block', width: '24px' }}>{stats.functioning.count}</span> <span style={{ color: 'var(--text-muted)' }}>({stats.functioning.pct}%) Functioning</span></div>
-                    <div style={{ fontSize: '12px' }}><span style={{ color: '#ef4444', fontWeight: 700, display: 'inline-block', width: '24px' }}>{stats.developing.count}</span> <span style={{ color: 'var(--text-muted)' }}>({stats.developing.pct}%) Developing</span></div>
+                    <div style={{ fontSize: '12px' }}><span style={{ color: 'var(--c-success)', fontWeight: 700, display: 'inline-block', width: '24px' }}>{stats.thriving.count}</span> <span style={{ color: 'var(--text-muted)' }}>({stats.thriving.pct}%) Thriving</span></div>
+                    <div style={{ fontSize: '12px' }}><span style={{ color: 'var(--c-perf-functioning)', fontWeight: 700, display: 'inline-block', width: '24px' }}>{stats.functioning.count}</span> <span style={{ color: 'var(--text-muted)' }}>({stats.functioning.pct}%) Functioning</span></div>
+                    <div style={{ fontSize: '12px' }}><span style={{ color: 'var(--c-perf-developing)', fontWeight: 700, display: 'inline-block', width: '24px' }}>{stats.developing.count}</span> <span style={{ color: 'var(--text-muted)' }}>({stats.developing.pct}%) Developing</span></div>
                   </div>
                 </div>
-                <div className="stat-card" style={{ background: 'rgba(30, 41, 59, 0.4)', padding: '12px 16px', borderRadius: '8px', border: '1px solid #334155' }}>
+                <div className="stat-card" style={{ background: 'var(--c-surface-soft)', padding: '12px 16px', borderRadius: '8px', border: '1px solid var(--c-line)' }}>
                   <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '4px' }}>Teaching Models</div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                     {stats.models.length > 0 ? stats.models.map(m => (
                       <div key={m.name} style={{ fontSize: '12px' }}>
-                        <span style={{ fontWeight: 700, color: '#f8fafc', display: 'inline-block', width: '24px' }}>{m.count}</span>
+                        <span style={{ fontWeight: 700, color: 'var(--c-text)', display: 'inline-block', width: '24px' }}>{m.count}</span>
                         <span style={{ color: 'var(--text-muted)' }}>({m.pct}%) {m.name}</span>
                       </div>
                     )) : <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>No models set</div>}
                   </div>
                 </div>
-                <div className="stat-card" style={{ background: 'rgba(30, 41, 59, 0.4)', padding: '12px 16px', borderRadius: '8px', border: '1px solid #334155' }}>
+                <div className="stat-card" style={{ background: 'var(--c-surface-soft)', padding: '12px 16px', borderRadius: '8px', border: '1px solid var(--c-line)' }}>
                   <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '4px' }}>Experience</div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                    <div style={{ fontSize: '12px' }}><span style={{ fontWeight: 700, color: '#f8fafc', display: 'inline-block', width: '24px' }}>{stats.experience.beginner.count}</span> <span style={{ color: 'var(--text-muted)' }}>({stats.experience.beginner.pct}%) &lt; 1 yr</span></div>
-                    <div style={{ fontSize: '12px' }}><span style={{ fontWeight: 700, color: '#f8fafc', display: 'inline-block', width: '24px' }}>{stats.experience.intermediate.count}</span> <span style={{ color: 'var(--text-muted)' }}>({stats.experience.intermediate.pct}%) 1 - 3 yrs</span></div>
-                    <div style={{ fontSize: '12px' }}><span style={{ fontWeight: 700, color: '#f8fafc', display: 'inline-block', width: '24px' }}>{stats.experience.veteran.count}</span> <span style={{ color: 'var(--text-muted)' }}>({stats.experience.veteran.pct}%) 3+ yrs</span></div>
+                    <div style={{ fontSize: '12px' }}><span style={{ fontWeight: 700, color: 'var(--c-text)', display: 'inline-block', width: '24px' }}>{stats.experience.beginner.count}</span> <span style={{ color: 'var(--text-muted)' }}>({stats.experience.beginner.pct}%) &lt; 1 yr</span></div>
+                    <div style={{ fontSize: '12px' }}><span style={{ fontWeight: 700, color: 'var(--c-text)', display: 'inline-block', width: '24px' }}>{stats.experience.intermediate.count}</span> <span style={{ color: 'var(--text-muted)' }}>({stats.experience.intermediate.pct}%) 1 - 3 yrs</span></div>
+                    <div style={{ fontSize: '12px' }}><span style={{ fontWeight: 700, color: 'var(--c-text)', display: 'inline-block', width: '24px' }}>{stats.experience.veteran.count}</span> <span style={{ color: 'var(--text-muted)' }}>({stats.experience.veteran.pct}%) 3+ yrs</span></div>
                   </div>
                 </div>
               </div>
@@ -2079,7 +2077,7 @@ export const TeachersScreen: React.FC = () => {
                   className={`filter-tab ${filterStatus === 'new' ? 'active-yellow' : ''}`}
                   onClick={() => setFilterStatus('new')}
                 >
-                  Newly Added Teachers <span className="count-badge" style={{ background: counts.new > 0 ? '#eab308' : '#334155', color: counts.new > 0 ? '#000' : '#fff' }}>{counts.new}</span>
+                  Newly Added Teachers <span className="count-badge-color">{counts.new}</span>
                 </button>
                 <button
                   className={`filter-tab ${filterStatus === 'active' ? 'active-green' : ''}`}
@@ -2146,7 +2144,7 @@ export const TeachersScreen: React.FC = () => {
                     <button
                       type="button"
                       className="btn"
-                      style={{ background: '#eab308', color: '#000', border: 'none', fontWeight: 600, boxShadow: '0 2px 4px rgba(0,0,0,0.2)' }}
+                      style={{ background: 'var(--c-perf-developing)', color: '#fff', border: 'none', fontWeight: 600, boxShadow: '0 2px 4px rgba(0,0,0,0.2)' }}
                       onClick={handleAcknowledgeSelected}
                       disabled={selectedTeacherIds.size === 0}
                     >
@@ -2155,7 +2153,7 @@ export const TeachersScreen: React.FC = () => {
                     <button
                       type="button"
                       className="btn"
-                      style={{ background: '#ef4444', color: '#fff', border: 'none', fontWeight: 600, boxShadow: '0 2px 4px rgba(0,0,0,0.2)' }}
+                      style={{ background: 'var(--c-danger)', color: '#fff', border: 'none', fontWeight: 600, boxShadow: '0 2px 4px rgba(0,0,0,0.2)' }}
                       onClick={handleRejectSelected}
                       disabled={selectedTeacherIds.size === 0}
                     >
@@ -2167,7 +2165,7 @@ export const TeachersScreen: React.FC = () => {
                   <button
                     type="button"
                     className="btn"
-                    style={{ background: '#dc2626', color: '#fff', border: 'none', fontWeight: 600, boxShadow: '0 2px 4px rgba(0,0,0,0.2)' }}
+                    style={{ background: 'var(--c-danger)', color: '#fff', border: 'none', fontWeight: 600, boxShadow: '0 2px 4px rgba(0,0,0,0.2)' }}
                     onClick={handleRejectSelected}
                   >
                     ❌ Delete Selected ({selectedTeacherIds.size})
@@ -2336,7 +2334,7 @@ export const TeachersScreen: React.FC = () => {
       />
       {/* 🟢 NEW: Spinner Style */}
       <style>{`
-        .spinner-small { width: 12px; height: 12px; border: 2px solid #ccc; border-top-color: #2563eb; border-radius: 50%; animation: spin 1s linear infinite; display: inline-block; }
+        .spinner-small { width: 12px; height: 12px; border: 2px solid #ccc; border-top-color: var(--c-brand); border-radius: 50%; animation: spin 1s linear infinite; display: inline-block; }
         @keyframes spin { to { transform: rotate(360deg); } }
       `}</style>
     </>

@@ -127,17 +127,14 @@ body:has(.dash) { background: transparent; }
 .theme-modal .modal-title,
 .theme-modal .obs-action-modal-title { color: var(--c-text); font-weight: 900; }
 .theme-modal .modal-header { border-bottom-color: var(--c-line); }
-
 .theme-modal .input,
 .theme-modal .select { background: var(--c-surface); color: var(--c-text); border: 1px solid var(--c-line); }
 .theme-modal input[type="date"].input { color-scheme: light; }
-
 .theme-modal .btn { background: var(--c-surface-soft); color: var(--c-brand); border: none; font-weight: 700; }
 .theme-modal .btn.btn-primary { background: var(--c-brand); color: var(--c-on-brand); }
 .theme-modal .btn.btn-ghost { background: transparent; }
 .theme-modal .btn:disabled { opacity: 0.5; cursor: default; }
 .theme-modal .obs-pill-button { background: var(--c-surface); color: var(--c-brand); border: 1px solid var(--c-line); }
-
 .theme-modal .input-group { border-color: var(--c-line); }
 .theme-modal .btn-append { background: var(--c-surface-soft); color: var(--c-brand); border: none; padding: 0 14px; }
 .theme-modal .lookup-picker { background: var(--c-surface); border-color: var(--c-line); }
@@ -146,3 +143,49 @@ body:has(.dash) { background: transparent; }
 .lookup-title { font-weight: 800; font-size: 13px; }
 .lookup-sub { font-size: 11px; color: var(--c-text-muted); }
 .lookup-empty { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; padding: 6px 10px; border-radius: 10px; font-size: 12px; background: var(--c-surface-soft); color: var(--c-danger); }
+/* ===== Screens: Teachers, Schools, Workspace ===== */
+html:has(.page, .workspace-root) { background: var(--c-page); }
+body:has(.page, .workspace-root), #root:has(.page, .workspace-root) { background: transparent; }
+.card.page, .workspace-top-bar, .pc-scroll-feed, .export-preview-panel, .theme-modal {
+  --text: var(--c-text); --text-strong: var(--c-text); --text-main: var(--c-text); --text-muted: var(--c-text-muted);
+  --border: var(--c-line); --bg-card: var(--c-surface); --bg-surface: var(--c-surface);
+  --bg-surface-hover: var(--c-surface-soft); --bg-surface-active: var(--c-surface-soft);
+  --accent: var(--c-brand); --color-primary: var(--c-brand);
+  color: var(--c-text); font-family: var(--font-app);
+}
+:is(.card.page, .workspace-root) :is(button, input, select, textarea) { font-family: inherit; }
+:is(.card.page, .workspace-root) :is(input, select) { color-scheme: light; }
+:is(.card.page, .workspace-top-bar, .pc-scroll-feed, .export-preview-panel) .btn { background: var(--c-surface-soft); color: var(--c-brand); border: none; font-weight: 700; }
+:is(.card.page, .workspace-top-bar, .pc-scroll-feed, .export-preview-panel) .btn.btn-primary { background: var(--c-brand); color: var(--c-on-brand); }
+/* Teachers + Schools */
+.card.page { background: var(--c-surface); border: none; border-radius: var(--radius-card); box-shadow: none; }
+.card.page .card-title { font-size: 20px; font-weight: 900; }
+.card.page .btn.btn-ghost { background: transparent; }
+.card.page .btn.btn-ghost:hover { background: var(--c-surface-soft); }
+.card.page .tm-search-input { background: var(--c-surface-soft) !important; border-color: var(--c-line) !important; color: var(--c-text) !important; }
+.card.page .tm-search-icon-svg { color: var(--c-brand); opacity: 1; }
+.card.page .tm-pure-icon { color: var(--c-brand) !important; }
+.card.page .tm-btn-primary { background: var(--c-brand); color: var(--c-on-brand); border-radius: var(--radius-pill); }
+.card.page .tm-btn-primary:hover { background: var(--c-brand-deep); }
+.card.page .filter-tab.active { background: var(--c-brand); color: var(--c-on-brand); }
+.card.page .filter-tab.active-yellow { background: var(--c-warning-soft); color: var(--c-on-warning); }
+.card.page .count-badge-color { background: rgba(42, 16, 101, 0.1); }
+.card.page :is(.input, .select) { background: var(--c-surface); color: var(--c-text); border-color: var(--c-line); }
+.card.page .table-wrapper { background: var(--c-surface); border-color: var(--c-line); }
+.card.page .simple-table thead { background: var(--c-surface-soft); }
+.card.page .simple-table th { color: var(--c-text-muted); border-bottom-color: var(--c-line); }
+.card.page .simple-table td { color: var(--c-text); border-bottom: 1px solid var(--c-line); }
+.card.page .simple-table-row:hover, .card.page .simple-table-row--active { background: var(--c-surface-soft); }
+.card.page .simple-table-row--active::after { border-color: var(--c-brand); }
+.card.page .link-button { color: var(--c-brand); }
+.card.page .tag-pill-notag { color: var(--c-danger); }
+.card.page .modal-panel { background: var(--c-surface); border: 1px solid var(--c-line); color: var(--c-text); }
+/* Extra popup parts */
+.theme-modal .detail-row { border-bottom-color: var(--c-line); }
+.theme-modal .detail-row--notes pre { background: var(--c-surface-soft); border-color: var(--c-line); }
+.theme-modal .link-button { color: var(--c-brand); }
+.theme-modal .btn.btn-danger { color: var(--c-danger); }
+.theme-modal .scratchpad-modal { background: var(--c-surface); color: var(--c-text); border: none; border-radius: var(--radius-card); }
+/* Workspace */
+.workspace-top-bar { background: var(--c-surface); border-color: var(--c-line); }
+.export-preview-panel { background: var(--c-surface); border-color: var(--c-line); }

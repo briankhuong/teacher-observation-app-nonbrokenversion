@@ -1863,8 +1863,8 @@ export const ObservationWorkspaceShell: React.FC<
           zIndex: 100,
           position: 'sticky',
           top: headerVisible ? 'var(--header-height, 60px)' : '0',
-          backgroundColor: '#1a202c',
-          borderBottom: '1px solid #334155',
+          backgroundColor: 'var(--c-surface)',
+          borderBottom: '1px solid var(--c-line)',
           transition: 'top 0.2s ease-out',
           boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
           alignItems: 'flex-start',
@@ -1887,14 +1887,14 @@ export const ObservationWorkspaceShell: React.FC<
                 background: "transparent",
                 border: "none",
                 padding: "2px 0",
-                color: "#94a3b8",
+                color: "var(--c-text-muted)",
                 fontSize: 12,
                 fontWeight: 500,
                 cursor: "pointer",
                 lineHeight: 1.2,
               }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = "#f8fafc")}
-              onMouseLeave={(e) => (e.currentTarget.style.color = "#94a3b8")}
+              onMouseEnter={(e) => (e.currentTarget.style.color = "var(--c-text)")}
+              onMouseLeave={(e) => (e.currentTarget.style.color = "var(--c-text-muted)")}
             >
               <ArrowLeft size={14} /> Back to Dashboard
             </button>
@@ -1920,18 +1920,18 @@ export const ObservationWorkspaceShell: React.FC<
               background: "transparent",
               border: "none",
               borderRadius: 6,
-              color: "#94a3b8",
+              color: "var(--c-text-muted)",
               opacity: disabled ? 0.4 : 1,
               cursor: disabled ? "not-allowed" : "pointer",
               transition: "color 0.15s ease, background-color 0.15s ease",
             });
             const hoverIn = (e: React.MouseEvent<HTMLButtonElement>) => {
               if (e.currentTarget.disabled) return;
-              e.currentTarget.style.color = "#f8fafc";
+              e.currentTarget.style.color = "var(--c-text)";
               e.currentTarget.style.backgroundColor = "rgba(148, 163, 184, 0.12)";
             };
             const hoverOut = (e: React.MouseEvent<HTMLButtonElement>) => {
-              e.currentTarget.style.color = "#94a3b8";
+              e.currentTarget.style.color = "var(--c-text-muted)";
               e.currentTarget.style.backgroundColor = "transparent";
             };
             const spinStyle: React.CSSProperties = { animation: "ws-spin 1s linear infinite" };
@@ -2022,10 +2022,10 @@ export const ObservationWorkspaceShell: React.FC<
                       padding: "0 24px 0 10px",
                       fontSize: 12,
                       fontWeight: 600,
-                      background: "#0f172a",
-                      color: indicators[0]?.performance_rating ? "#f8fafc" : "#cbd5e1",
+                      background: "var(--c-surface-soft)",
+                      color: indicators[0]?.performance_rating ? "var(--c-text)" : "var(--c-text)",
                       border: indicators[0]?.performance_rating
-                        ? "1px solid #475569"
+                        ? "1px solid var(--c-line)"
                         : "1px solid rgba(245, 158, 11, 0.65)",
                       borderRadius: 8,
                       cursor: isLocked ? "not-allowed" : "pointer",
@@ -2040,7 +2040,7 @@ export const ObservationWorkspaceShell: React.FC<
                 <div
                   style={{
                     fontSize: 11,
-                    color: syncError ? "#ef4444" : "var(--text-muted)",
+                    color: syncError ? "var(--c-danger)" : "var(--text-muted)",
                     fontWeight: syncError ? "bold" : "normal",
                     textAlign: "right",
                     cursor: syncError && syncError.includes("Storage") ? "pointer" : "default",
@@ -2096,9 +2096,9 @@ export const ObservationWorkspaceShell: React.FC<
                     onClick={() => isRecording ? stopRecording('admin') : startRecording()}
                     disabled={isTranscribing || isGeneratingSummary}
                     style={{
-                      background: isRecording ? "#ef4444" : "transparent",
-                      border: "1px solid #f59e0b",
-                      color: isRecording ? "white" : "#f59e0b"
+                      background: isRecording ? "var(--c-danger)" : "transparent",
+                      border: "1px solid var(--c-perf-developing)",
+                      color: isRecording ? "white" : "var(--c-perf-developing)"
                     }}
                   >
                     {isTranscribing ? "⌛ Transcribing..." : isRecording ? "🛑 Stop Recording" : "🎤 Record Summary"}
@@ -2109,7 +2109,7 @@ export const ObservationWorkspaceShell: React.FC<
                     onClick={handleGenerateAiSummary}
                     disabled={isGeneratingSummary}
                     style={{
-                      background: "linear-gradient(135deg, #f59e0b, #d97706)",
+                      background: "linear-gradient(135deg, var(--c-perf-developing), var(--c-perf-developing))",
                       color: "white",
                       border: "none"
                     }}
@@ -2160,7 +2160,7 @@ export const ObservationWorkspaceShell: React.FC<
                     padding: 10,
                     borderRadius: 10,
                     border: "1px solid rgba(148, 163, 184, 0.35)",
-                    background: "rgba(15, 23, 42, 0.9)",
+                    background: "var(--c-surface-soft)",
                   }}
                 >
                   <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
@@ -2179,9 +2179,9 @@ export const ObservationWorkspaceShell: React.FC<
                       width: "100%",
                       resize: "none",
                       borderRadius: 8,
-                      border: "1px solid rgba(51,65,85,0.9)",
-                      background: "rgba(15, 23, 42, 0.5)",
-                      color: "#94a3b8",
+                      border: "1px solid var(--c-line)",
+                      background: "var(--c-surface)",
+                      color: "var(--c-text-muted)",
                       padding: 8,
                       fontSize: 12,
                       lineHeight: 1.4,
@@ -2199,7 +2199,7 @@ export const ObservationWorkspaceShell: React.FC<
                     padding: 10,
                     borderRadius: 10,
                     border: "1px solid rgba(148, 163, 184, 0.35)",
-                    background: "rgba(15, 23, 42, 0.9)",
+                    background: "var(--c-surface-soft)",
                   }}
                 >
                   <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
@@ -2220,8 +2220,8 @@ export const ObservationWorkspaceShell: React.FC<
                       width: "100%",
                       resize: "vertical",
                       borderRadius: 8,
-                      border: "1px solid rgba(51,65,85,0.9)",
-                      background: "#020617",
+                      border: "1px solid var(--c-line)",
+                      background: "var(--c-surface)",
                       color: "var(--text)",
                       padding: 8,
                       fontSize: 12,
@@ -2241,7 +2241,7 @@ export const ObservationWorkspaceShell: React.FC<
                   <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                     {indicators.filter(ind => ind.aiPendingReview).length > 0 && (
                       <>
-                        <span style={{ fontSize: 12, color: "#a78bfa", fontWeight: 600, whiteSpace: "nowrap" }}>
+                        <span style={{ fontSize: 12, color: "var(--c-brand)", fontWeight: 600, whiteSpace: "nowrap" }}>
                           ✨ Polished:
                         </span>
                         {indicators
@@ -2265,7 +2265,7 @@ export const ObservationWorkspaceShell: React.FC<
                                 style={{
                                   background: "rgba(167, 139, 250, 0.15)",
                                   border: "1px solid rgba(167, 139, 250, 0.4)",
-                                  color: "#c4b5fd",
+                                  color: "var(--c-brand)",
                                   borderRadius: "4px",
                                   padding: "2px 8px",
                                   fontSize: 12,
@@ -2297,7 +2297,7 @@ export const ObservationWorkspaceShell: React.FC<
                           style={{
                             background: "rgba(34, 197, 94, 0.1)",
                             border: "1px solid rgba(34, 197, 94, 0.4)",
-                            color: "#4ade80",
+                            color: "var(--c-success)",
                             fontSize: 12,
                             padding: "4px 12px"
                           }}
@@ -2325,7 +2325,7 @@ export const ObservationWorkspaceShell: React.FC<
                           style={{
                             background: "rgba(239, 68, 68, 0.1)",
                             border: "1px solid rgba(239, 68, 68, 0.4)",
-                            color: "#f87171",
+                            color: "var(--c-danger)",
                             fontSize: 12,
                             padding: "4px 12px"
                           }}
@@ -2338,7 +2338,7 @@ export const ObservationWorkspaceShell: React.FC<
                       type="button"
                       className="btn"
                       onClick={handleToggleAll}
-                      style={{ background: "rgba(30, 41, 59, 0.5)", border: "1px solid #334155", color: "#94a3b8", fontSize: 12 }}
+                      style={{ background: "var(--c-surface-soft)", border: "1px solid var(--c-line)", color: "var(--c-text-muted)", fontSize: 12 }}
                     >
                       {openRowIds.size === indicators.length ? "▲ Collapse All Rows" : "▼ Expand All Rows"}
                     </button>
@@ -2402,7 +2402,7 @@ export const ObservationWorkspaceShell: React.FC<
         />
       )}
       {showScratchpad && (
-        <div className="scratchpad-backdrop">
+        <div className="scratchpad-backdrop theme-modal">
           <div className="scratchpad-modal">
             <div className="scratchpad-header">
               <div>
@@ -2427,8 +2427,8 @@ export const ObservationWorkspaceShell: React.FC<
                 width: "100%",
                 resize: "vertical",
                 borderRadius: 10,
-                border: "1px solid rgba(51,65,85,0.9)",
-                background: "#020617",
+                border: "1px solid var(--c-line)",
+                background: "var(--c-surface)",
                 color: "var(--text)",
                 padding: 10,
                 fontSize: 13,
@@ -2438,7 +2438,7 @@ export const ObservationWorkspaceShell: React.FC<
         </div>
       )}
       {showBatchModal && (
-        <div className="scratchpad-backdrop">
+        <div className="scratchpad-backdrop theme-modal">
           <div className="scratchpad-modal" style={{ maxWidth: 500, display: "flex", flexDirection: "column", maxHeight: "90vh" }}>
             <div className="scratchpad-header">
               <div>
@@ -2455,23 +2455,23 @@ export const ObservationWorkspaceShell: React.FC<
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                 {batchCandidates.map(c => (
                   <div key={c.id} style={{
-                    background: "#1e293b",
+                    background: "var(--c-surface-soft)",
                     padding: "4px 8px",
                     borderRadius: 4,
                     fontSize: 12,
-                    border: "1px solid #334155"
+                    border: "1px solid var(--c-line)"
                   }}>
                     <strong>{c.number}</strong>
                   </div>
                 ))}
               </div>
-              <div style={{ marginTop: 20, fontSize: 12, color: "#94a3b8", fontStyle: "italic" }}>
+              <div style={{ marginTop: 20, fontSize: 12, color: "var(--c-text-muted)", fontStyle: "italic" }}>
                 Note: Only indicators with unpolished text are listed here. Empty or already polished items are skipped.
               </div>
             </div>
             <div style={{
               padding: 16,
-              borderTop: "1px solid rgba(51,65,85,0.5)",
+              borderTop: "1px solid var(--c-line)",
               display: "flex",
               justifyContent: "flex-end",
               gap: 8
@@ -2488,7 +2488,7 @@ export const ObservationWorkspaceShell: React.FC<
                 className="btn"
                 onClick={executeBatchPolish}
                 style={{
-                  background: "#a855f7",
+                  background: "var(--c-brand)",
                   color: "white",
                   border: "none"
                 }}
@@ -2501,7 +2501,7 @@ export const ObservationWorkspaceShell: React.FC<
       )}
       {/* Batch Polish Result Modal */}
       {showBatchResultModal && batchResult && (
-        <div className="scratchpad-backdrop">
+        <div className="scratchpad-backdrop theme-modal">
           <div className="scratchpad-modal" style={{ maxWidth: 520, display: "flex", flexDirection: "column", maxHeight: "90vh" }}>
             <div className="scratchpad-header">
               <div>
@@ -2514,7 +2514,7 @@ export const ObservationWorkspaceShell: React.FC<
             <div style={{ padding: 16, overflowY: "auto", flexGrow: 1 }}>
               {batchResult.changed.length > 0 && (
                 <div style={{ marginBottom: 16 }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: "#4ade80", marginBottom: 8 }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: "var(--c-success)", marginBottom: 8 }}>
                     ✅ Polished & Review Needed
                   </div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -2525,7 +2525,7 @@ export const ObservationWorkspaceShell: React.FC<
                         padding: "4px 8px",
                         borderRadius: 4,
                         fontSize: 12,
-                        color: "#e2e8f0"
+                        color: "var(--c-text)"
                       }}>
                         <strong>{c.number}</strong> – {c.title}
                       </div>
@@ -2535,7 +2535,7 @@ export const ObservationWorkspaceShell: React.FC<
               )}
               {batchResult.unchanged.length > 0 && (
                 <div>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: "#94a3b8", marginBottom: 8 }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: "var(--c-text-muted)", marginBottom: 8 }}>
                     ℹ️ Already Polished / No Changes
                   </div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -2546,7 +2546,7 @@ export const ObservationWorkspaceShell: React.FC<
                         padding: "4px 8px",
                         borderRadius: 4,
                         fontSize: 12,
-                        color: "#cbd5e1"
+                        color: "var(--c-text)"
                       }}>
                         <strong>{c.number}</strong> – {c.title}
                       </div>
@@ -2560,7 +2560,7 @@ export const ObservationWorkspaceShell: React.FC<
             </div>
             <div style={{
               padding: 16,
-              borderTop: "1px solid rgba(51,65,85,0.5)",
+              borderTop: "1px solid var(--c-line)",
               display: "flex",
               justifyContent: "flex-end",
               gap: 8
@@ -2578,7 +2578,7 @@ export const ObservationWorkspaceShell: React.FC<
       )}
       {/* Backup prompt modal */}
       {showBackupModal && (
-        <div className="scratchpad-backdrop">
+        <div className="scratchpad-backdrop theme-modal">
           <div className="scratchpad-modal" style={{ maxWidth: 500 }}>
             <div className="scratchpad-header">
               <div>
@@ -2595,11 +2595,11 @@ export const ObservationWorkspaceShell: React.FC<
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8, maxHeight: 200, overflowY: "auto", padding: "4px 0" }}>
                 {indicators.map(ind => (
                   <div key={ind.id} style={{
-                    background: "#1e293b",
+                    background: "var(--c-surface-soft)",
                     padding: "4px 8px",
                     borderRadius: 4,
                     fontSize: 12,
-                    border: "1px solid #334155"
+                    border: "1px solid var(--c-line)"
                   }}>
                     <strong>{ind.number}</strong> – {ind.title}
                   </div>
@@ -2608,7 +2608,7 @@ export const ObservationWorkspaceShell: React.FC<
             </div>
             <div style={{
               padding: 16,
-              borderTop: "1px solid rgba(51,65,85,0.5)",
+              borderTop: "1px solid var(--c-line)",
               display: "flex",
               justifyContent: "flex-end",
               gap: 8
@@ -2656,7 +2656,7 @@ export const ObservationWorkspaceShell: React.FC<
         const suggestion = toneSuggestions[toneModalTarget.id];
         if (!targetIndicator || !suggestion?.revised) return null;
         return (
-          <div className="scratchpad-backdrop">
+          <div className="scratchpad-backdrop theme-modal">
             <div className="scratchpad-modal" style={{ maxWidth: 560, display: "flex", flexDirection: "column", maxHeight: "85vh" }}>
               <div className="scratchpad-header">
                 <div>
@@ -2668,23 +2668,23 @@ export const ObservationWorkspaceShell: React.FC<
               </div>
               <div style={{ padding: 16, overflowY: "auto", flexGrow: 1 }}>
                 <div style={{ marginBottom: 16 }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", color: "#94a3b8", marginBottom: 6 }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", color: "var(--c-text-muted)", marginBottom: 6 }}>
                     Current
                   </div>
                   <div style={{
-                    whiteSpace: "pre-wrap", fontSize: 13, lineHeight: 1.5, color: "#cbd5e1",
-                    background: "#0f172a", border: "1px solid #334155", borderRadius: 8, padding: 10
+                    whiteSpace: "pre-wrap", fontSize: 13, lineHeight: 1.5, color: "var(--c-text)",
+                    background: "var(--c-surface-soft)", border: "1px solid var(--c-line)", borderRadius: 8, padding: 10
                   }}>
                     {targetIndicator.commentText}
                   </div>
                 </div>
                 <div>
-                  <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", color: "#38bdf8", marginBottom: 6 }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", color: "var(--c-brand)", marginBottom: 6 }}>
                     Suggested (less leading / softer tone)
                   </div>
                   <div style={{
-                    whiteSpace: "pre-wrap", fontSize: 13, lineHeight: 1.5, color: "#e2e8f0",
-                    background: "#0c1e2e", border: "1px solid rgba(56, 189, 248, 0.5)", borderRadius: 8, padding: 10
+                    whiteSpace: "pre-wrap", fontSize: 13, lineHeight: 1.5, color: "var(--c-text)",
+                    background: "var(--c-surface-soft)", border: "1px solid rgba(56, 189, 248, 0.5)", borderRadius: 8, padding: 10
                   }}>
                     {suggestion.revised}
                   </div>
@@ -2692,7 +2692,7 @@ export const ObservationWorkspaceShell: React.FC<
               </div>
               <div style={{
                 padding: 16,
-                borderTop: "1px solid rgba(51,65,85,0.5)",
+                borderTop: "1px solid var(--c-line)",
                 display: "flex",
                 justifyContent: "flex-end",
                 gap: 8
@@ -2714,7 +2714,7 @@ export const ObservationWorkspaceShell: React.FC<
                 <button
                   type="button"
                   className="btn"
-                  style={{ background: "#38bdf8", color: "white", border: "none" }}
+                  style={{ background: "var(--c-brand)", color: "white", border: "none" }}
                   onClick={() => {
                     updateIndicator(toneModalTarget.index, { commentText: suggestion.revised });
                     setToneSuggestions(prev => {
@@ -2741,16 +2741,16 @@ const pillStyle = (color: string) => ({
   textTransform: 'uppercase' as const,
   padding: '2px 6px',
   borderRadius: '4px',
-  background: `${color}22`,
+  background: `color-mix(in srgb, ${color} 13%, transparent)`,
   color: color,
-  border: `1px solid ${color}44`,
+  border: `1px solid color-mix(in srgb, ${color} 27%, transparent)`,
   letterSpacing: '0.5px'
 });
 const quickMarkStyle = (active: boolean, color: string) => ({
   width: 28, height: 28, borderRadius: "50%",
-  border: active ? "none" : "1px solid #334155",
+  border: active ? "none" : "1px solid var(--c-line)",
   background: active ? color : "transparent",
-  color: active ? "white" : "#94a3b8",
+  color: active ? "white" : "var(--c-text-muted)",
   fontSize: 12, cursor: "pointer",
   transition: "all 0.1s",
   display: "flex",
@@ -2845,8 +2845,8 @@ const IndicatorRow = React.memo(({
       onMouseLeave={() => setIsHovered(false)}
       style={{
         ...style, /* 🟢 FIXED: Inject DND transforms here */
-        background: isExpanded ? "rgba(30, 41, 59, 0.9)" : isHovered ? "rgba(51, 65, 85, 0.4)" : "var(--bg-card)",
-        border: isExpanded ? "1px solid var(--accent)" : "1px solid #334155",
+        background: isExpanded ? "var(--c-surface)" : isHovered ? "var(--c-surface-soft)" : "var(--bg-card)",
+        border: isExpanded ? "1px solid var(--accent)" : "1px solid var(--c-line)",
         padding: '12px 16px',
         borderRadius: '10px',
         marginBottom: '8px',
@@ -2864,29 +2864,29 @@ const IndicatorRow = React.memo(({
             onClick={(e) => e.stopPropagation()}
             style={{ cursor: isDragging ? 'grabbing' : 'grab', padding: '4px', touchAction: 'none', display: 'flex', alignItems: 'center' }}
           >
-            <svg width="12" height="18" viewBox="0 0 12 18" fill={isHovered ? "#94a3b8" : "#475569"}>
+            <svg width="12" height="18" viewBox="0 0 12 18" fill={isHovered ? "var(--c-brand)" : "var(--c-text-muted)"}>
               <circle cx="2" cy="2" r="1.5" /><circle cx="2" cy="8" r="1.5" /><circle cx="2" cy="14" r="1.5" />
               <circle cx="8" cy="2" r="1.5" /><circle cx="8" cy="8" r="1.5" /><circle cx="8" cy="14" r="1.5" />
             </svg>
           </div>
-          <div style={{ width: 4, height: 24, borderRadius: 2, background: ind.good ? "#22c55e" : ind.growth ? "#ef4444" : "#475569" }} />
-          <span style={{ fontWeight: 700, color: "#94a3b8", fontSize: 13 }}>{ind.number}</span>
-          <span style={{ fontWeight: 600, color: "#f8fafc", fontSize: 14 }}>{ind.title}</span>
+          <div style={{ width: 4, height: 24, borderRadius: 2, background: ind.good ? "var(--c-success)" : ind.growth ? "var(--c-danger)" : "var(--c-line)" }} />
+          <span style={{ fontWeight: 700, color: "var(--c-text-muted)", fontSize: 13 }}>{ind.number}</span>
+          <span style={{ fontWeight: 600, color: "var(--c-text)", fontSize: 14 }}>{ind.title}</span>
           <div style={{ display: "flex", gap: 6, marginLeft: 8 }}>
             {!isExpanded && (
               <>
-                {hasInk && <span style={pillStyle("#3b82f6")}>Ink</span>}
-                {hasText && <span style={pillStyle("#a855f7")}>Text</span>}
-                {ind.ocrUsed && <span style={pillStyle("#eab308")}>OCR</span>}
+                {hasInk && <span style={pillStyle("var(--c-brand)")}>Ink</span>}
+                {hasText && <span style={pillStyle("var(--c-brand)")}>Text</span>}
+                {ind.ocrUsed && <span style={pillStyle("var(--c-perf-developing)")}>OCR</span>}
               </>
             )}
             {!isSidebar && (
               <>
-                {isMissingComment && <span style={pillStyle("#ef4444")}>Missing Comment</span>}
-                {needsReview && <span style={pillStyle("#eab308")}>Needs Review</span>}
-                {convertInk && <span style={pillStyle("#3b82f6")}>Convert Ink</span>}
-                {prepState === "stale" && <span style={pillStyle("#38bdf8")}>Prep needed</span>}
-                {prepState === "ok" && <span style={pillStyle("#22c55e")}>Prep ✓</span>}
+                {isMissingComment && <span style={pillStyle("var(--c-danger)")}>Missing Comment</span>}
+                {needsReview && <span style={pillStyle("var(--c-perf-developing)")}>Needs Review</span>}
+                {convertInk && <span style={pillStyle("var(--c-brand)")}>Convert Ink</span>}
+                {prepState === "stale" && <span style={pillStyle("var(--c-brand)")}>Prep needed</span>}
+                {prepState === "ok" && <span style={pillStyle("var(--c-success)")}>Prep ✓</span>}
               </>
             )}
           </div>
@@ -2896,8 +2896,8 @@ const IndicatorRow = React.memo(({
             <button type="button" onClick={(e) => { e.stopPropagation(); insertPreComment(idx); }}
               style={{ background: "none", border: "none", fontSize: 16, cursor: "pointer", opacity: 0.6 }}>💬</button>
           )}
-          <button type="button" onClick={(e) => { e.stopPropagation(); toggleGood(idx); }} style={quickMarkStyle(ind.good, "#22c55e")}>✓</button>
-          <button type="button" onClick={(e) => { e.stopPropagation(); toggleGrowth(idx); }} style={quickMarkStyle(ind.growth, "#ef4444")}>✕</button>
+          <button type="button" onClick={(e) => { e.stopPropagation(); toggleGood(idx); }} style={quickMarkStyle(ind.good, "var(--c-success)")}>✓</button>
+          <button type="button" onClick={(e) => { e.stopPropagation(); toggleGrowth(idx); }} style={quickMarkStyle(ind.growth, "var(--c-danger)")}>✕</button>
           {/* 📌 Pin Button (Lucide) */}
           <button
             type="button"
@@ -2906,7 +2906,7 @@ const IndicatorRow = React.memo(({
               background: "none",
               border: "none",
               cursor: "pointer",
-              color: isPinned ? "#f43f5e" : "#94a3b8",
+              color: isPinned ? "var(--c-danger)" : "var(--c-text-muted)",
               opacity: isPinned ? 1 : 0.5,
               transition: "all 0.2s",
               display: "flex",
@@ -2928,7 +2928,7 @@ const IndicatorRow = React.memo(({
               background: "none",
               border: "none",
               cursor: "pointer",
-              color: "#94a3b8",
+              color: "var(--c-text-muted)",
               opacity: 0.5,
               transition: "all 0.2s",
               display: "flex",
@@ -2937,47 +2937,47 @@ const IndicatorRow = React.memo(({
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.opacity = "1";
-              e.currentTarget.style.color = "#3b82f6";
+              e.currentTarget.style.color = "var(--c-brand)";
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.opacity = "0.5";
-              e.currentTarget.style.color = "#94a3b8";
+              e.currentTarget.style.color = "var(--c-text-muted)";
             }}
             title="Send to Top"
           >
             <ArrowUpToLine size={16} strokeWidth={2} />
           </button>
           <label onClick={(e) => e.stopPropagation()} title="Include in admin report"
-            style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 10, color: "#94a3b8", marginLeft: 4, cursor: "pointer" }}>
+            style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 10, color: "var(--c-text-muted)", marginLeft: 4, cursor: "pointer" }}>
             <input type="checkbox" checked={!!ind.includeInTrainerSummary}
               onChange={() => toggleIncludeInTrainerSummary(idx)} style={{ accentColor: "var(--accent)" }} /> A
           </label>
           <label onClick={(e) => e.stopPropagation()} title="Include in teacher notes"
-            style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 10, color: "#94a3b8", cursor: "pointer" }}>
+            style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 10, color: "var(--c-text-muted)", cursor: "pointer" }}>
             <input type="checkbox" checked={!!ind.includeInTeacherPrep}
-              onChange={() => toggleIncludeInTeacherPrep(idx)} style={{ accentColor: "#38bdf8" }} /> T
+              onChange={() => toggleIncludeInTeacherPrep(idx)} style={{ accentColor: "var(--c-brand)" }} /> T
           </label>
         </div>
       </div>
       {
         isExpanded && (
-          <div style={{ marginTop: 16, borderTop: "1px solid #334155", paddingTop: 16 }}>
-            <p style={{ fontSize: 13, color: "#cbd5e1", marginBottom: isSidebar ? 0 : 12 }}>{ind.description}</p>
+          <div style={{ marginTop: 16, borderTop: "1px solid var(--c-line)", paddingTop: 16 }}>
+            <p style={{ fontSize: 13, color: "var(--c-text)", marginBottom: isSidebar ? 0 : 12 }}>{ind.description}</p>
             {!isSidebar && (
               <>
                 {/* 🟢 NEW: Track Changes (Diff) View for PC Mode */}
                 {ind.aiPendingReview && (ind.originalCommentText || ind.originalCommentText === "") && (
                   <div style={{
-                    padding: "12px", background: "#020617", border: "1px solid rgba(168, 85, 247, 0.5)",
+                    padding: "12px", background: "var(--c-surface)", border: "1px solid rgba(168, 85, 247, 0.5)",
                     borderRadius: "8px", fontSize: "13px", marginBottom: "8px",
-                    whiteSpace: "pre-wrap", lineHeight: "1.5", color: "#e2e8f0"
+                    whiteSpace: "pre-wrap", lineHeight: "1.5", color: "var(--c-text)"
                   }}>
-                    <div style={{ fontSize: "10px", fontWeight: "bold", textTransform: "uppercase", marginBottom: "6px", color: "#c084fc" }}>Track Changes (AI Edits):</div>
+                    <div style={{ fontSize: "10px", fontWeight: "bold", textTransform: "uppercase", marginBottom: "6px", color: "var(--c-brand)" }}>Track Changes (AI Edits):</div>
                     {getDiff((ind as IndicatorState & { originalCommentText?: string }).originalCommentText, ind.commentText).map((part, index) => {
                       if (part.type === 'add') {
-                        return <span key={index} style={{ background: 'rgba(34, 197, 94, 0.2)', color: '#4ade80', fontWeight: 600, padding: '0 2px', borderRadius: '2px' }}>{part.value}</span>;
+                        return <span key={index} style={{ background: 'rgba(34, 197, 94, 0.2)', color: 'var(--c-success)', fontWeight: 600, padding: '0 2px', borderRadius: '2px' }}>{part.value}</span>;
                       } else if (part.type === 'remove') {
-                        return <span key={index} style={{ background: 'rgba(239, 68, 68, 0.2)', color: '#f87171', textDecoration: 'line-through', padding: '0 2px', borderRadius: '2px' }}>{part.value}</span>;
+                        return <span key={index} style={{ background: 'rgba(239, 68, 68, 0.2)', color: 'var(--c-danger)', textDecoration: 'line-through', padding: '0 2px', borderRadius: '2px' }}>{part.value}</span>;
                       }
                       return <span key={index}>{part.value}</span>;
                     })}
@@ -2988,9 +2988,9 @@ const IndicatorRow = React.memo(({
                     display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12,
                     background: "rgba(168, 85, 247, 0.1)", padding: "8px 12px", borderRadius: "8px", border: "1px solid rgba(168, 85, 247, 0.3)"
                   }}>
-                    <span style={{ fontSize: 12, color: "#c084fc", fontWeight: 600 }}>✨ AI polished this text. Please review.</span>
+                    <span style={{ fontSize: 12, color: "var(--c-brand)", fontWeight: 600 }}>✨ AI polished this text. Please review.</span>
                     <div style={{ display: "flex", gap: "6px" }}>
-                      <button type="button" className="btn" style={{ padding: "4px 12px", fontSize: 11, background: "rgba(239, 68, 68, 0.1)", color: "#ef4444", border: "1px solid rgba(239, 68, 68, 0.4)" }}
+                      <button type="button" className="btn" style={{ padding: "4px 12px", fontSize: 11, background: "rgba(239, 68, 68, 0.1)", color: "var(--c-danger)", border: "1px solid rgba(239, 68, 68, 0.4)" }}
                         onClick={(e) => {
                           e.stopPropagation();
                           updateIndicator(idx, {
@@ -3001,7 +3001,7 @@ const IndicatorRow = React.memo(({
                         }}>
                         ↩️ Revert
                       </button>
-                      <button type="button" className="btn" style={{ padding: "4px 12px", fontSize: 11, background: "#10b981", color: "white", border: "none" }}
+                      <button type="button" className="btn" style={{ padding: "4px 12px", fontSize: 11, background: "var(--c-success)", color: "white", border: "none" }}
                         onClick={(e) => {
                           e.stopPropagation();
                           updateIndicator(idx, {
@@ -3046,8 +3046,8 @@ const IndicatorRow = React.memo(({
                       title="A gentler/less-leading version is available for review"
                       style={{
                         width: 22, height: 22, minWidth: 22, borderRadius: "50%",
-                        border: "1px solid #38bdf8", background: "rgba(56, 189, 248, 0.15)",
-                        color: "#38bdf8", fontSize: 12, fontWeight: 700, fontStyle: "italic",
+                        border: "1px solid var(--c-brand)", background: "rgba(56, 189, 248, 0.15)",
+                        color: "var(--c-brand)", fontSize: 12, fontWeight: 700, fontStyle: "italic",
                         display: "flex", alignItems: "center", justifyContent: "center",
                         cursor: "pointer", padding: 0
                       }}
@@ -3061,7 +3061,7 @@ const IndicatorRow = React.memo(({
                     isRecording ? stopRecording('indicator') : startRecording();
                   }}
                     style={{
-                      background: (isRecording && activeIndex === idx) ? "#ef4444" : "transparent",
+                      background: (isRecording && activeIndex === idx) ? "var(--c-danger)" : "transparent",
                       border: "1px solid var(--accent)",
                       color: (isRecording && activeIndex === idx) ? "white" : "var(--accent)",
                       padding: "4px 12px", fontSize: 12, borderRadius: 20
@@ -3076,8 +3076,8 @@ const IndicatorRow = React.memo(({
                   indicator={ind.number}
                   onChange={(v) => handleCommentChange(idx, v)}
                   style={{
-                    width: "100%", minHeight: 120, background: "#020617", color: "white", padding: 12, borderRadius: 8,
-                    border: isMissingComment ? "1px solid #ef4444" : needsReview ? "1px solid #eab308" : "1px solid #475569"
+                    width: "100%", minHeight: 120, background: "var(--c-surface)", color: "var(--c-text)", padding: 12, borderRadius: 8,
+                    border: isMissingComment ? "1px solid var(--c-danger)" : needsReview ? "1px solid var(--c-perf-developing)" : "1px solid var(--c-line)"
                   }}
                   placeholder="Type your observations here..."
                 />

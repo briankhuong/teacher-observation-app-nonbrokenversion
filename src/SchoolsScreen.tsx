@@ -119,7 +119,7 @@ const SchoolViewModal: React.FC<SchoolViewModalProps> = ({
 }) => {
   if (!open || !row) return null;
   return (
-    <div className="modal-backdrop">
+    <div className="modal-backdrop theme-modal">
       <div className="modal-panel" style={{ display: "flex", flexDirection: "column", maxHeight: "90vh" }}>
         <div className="modal-header">
           <div className="modal-title">School / Campus Details</div>
@@ -130,7 +130,7 @@ const SchoolViewModal: React.FC<SchoolViewModalProps> = ({
         <div className="modal-body" style={{ flexGrow: 1, overflowY: "auto" }}>
           <div className="detail-row" style={{ background: row.caring ? 'rgba(34, 197, 94, 0.1)' : 'transparent', padding: '8px', borderRadius: '6px' }}>
             <label>Caring School Status</label>
-            <span style={{ fontWeight: 600, color: row.caring ? '#22c55e' : 'var(--text)' }}>
+            <span style={{ fontWeight: 600, color: row.caring ? 'var(--c-success)' : 'var(--text)' }}>
               {row.caring ? "✅ Caring School" : "—"}
             </span>
           </div>
@@ -163,8 +163,8 @@ const SchoolViewModal: React.FC<SchoolViewModalProps> = ({
                   <label>Admin Name</label>
                   {isChanged('admin_name') ? (
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ textDecoration: 'line-through', color: '#ef4444', fontSize: '0.9em' }}>{prev.admin_name || "—"}</span>
-                      <span style={{ color: '#22c55e', fontWeight: 600 }}>{row.admin_name || "—"}</span>
+                      <span style={{ textDecoration: 'line-through', color: 'var(--c-danger)', fontSize: '0.9em' }}>{prev.admin_name || "—"}</span>
+                      <span style={{ color: 'var(--c-success)', fontWeight: 600 }}>{row.admin_name || "—"}</span>
                     </div>
                   ) : (
                     <span>{row.admin_name || "—"}</span>
@@ -174,8 +174,8 @@ const SchoolViewModal: React.FC<SchoolViewModalProps> = ({
                   <label>Admin Email</label>
                   {isChanged('admin_email') ? (
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ textDecoration: 'line-through', color: '#ef4444', fontSize: '0.9em' }}>{prev.admin_email || "—"}</span>
-                      <span style={{ color: '#22c55e', fontWeight: 600 }}>{row.admin_email || "—"}</span>
+                      <span style={{ textDecoration: 'line-through', color: 'var(--c-danger)', fontSize: '0.9em' }}>{prev.admin_email || "—"}</span>
+                      <span style={{ color: 'var(--c-success)', fontWeight: 600 }}>{row.admin_email || "—"}</span>
                     </div>
                   ) : (
                     <span>{row.admin_email || "—"}</span>
@@ -185,8 +185,8 @@ const SchoolViewModal: React.FC<SchoolViewModalProps> = ({
                   <label>Admin Phone</label>
                   {isChanged('admin_phone') ? (
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ textDecoration: 'line-through', color: '#ef4444', fontSize: '0.9em' }}>{prev.admin_phone || "—"}</span>
-                      <span style={{ color: '#22c55e', fontWeight: 600 }}>{row.admin_phone || "—"}</span>
+                      <span style={{ textDecoration: 'line-through', color: 'var(--c-danger)', fontSize: '0.9em' }}>{prev.admin_phone || "—"}</span>
+                      <span style={{ color: 'var(--c-success)', fontWeight: 600 }}>{row.admin_phone || "—"}</span>
                     </div>
                   ) : (
                     <span>{row.admin_phone || "—"}</span>
@@ -196,8 +196,8 @@ const SchoolViewModal: React.FC<SchoolViewModalProps> = ({
                   <label>Address</label>
                   {isChanged('address') ? (
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ textDecoration: 'line-through', color: '#ef4444', fontSize: '0.9em' }}>{prev.address || "—"}</span>
-                      <span style={{ color: '#22c55e', fontWeight: 600 }}>{row.address || "—"}</span>
+                      <span style={{ textDecoration: 'line-through', color: 'var(--c-danger)', fontSize: '0.9em' }}>{prev.address || "—"}</span>
+                      <span style={{ color: 'var(--c-success)', fontWeight: 600 }}>{row.address || "—"}</span>
                     </div>
                   ) : (
                     <span>{row.address || "—"}</span>
@@ -217,7 +217,7 @@ const SchoolViewModal: React.FC<SchoolViewModalProps> = ({
           {/* --- NEW: Status & Exclusive --- */}
           <div className="detail-row">
             <label>Status</label>
-            <span style={{ color: row.disabled ? '#ef4444' : '#22c55e', fontWeight: 600 }}>
+            <span style={{ color: row.disabled ? 'var(--c-danger)' : 'var(--c-success)', fontWeight: 600 }}>
               {row.disabled ? 'Inactive' : 'Active'}
             </span>
           </div>
@@ -672,7 +672,7 @@ const SchoolFormModal: React.FC<SchoolFormModalProps> = ({
     return "linked";
   };
   return (
-    <div className="modal-backdrop">
+    <div className="modal-backdrop theme-modal">
       <div
         className="modal-panel"
         style={{ display: "flex", flexDirection: "column", maxHeight: "90vh" }}
@@ -702,10 +702,10 @@ const SchoolFormModal: React.FC<SchoolFormModalProps> = ({
                 type="button"
                 className="tm-pure-icon"
                 style={{
-                  color: "#0d9488",
-                  border: "1px solid #334155",
+                  color: "var(--c-brand)",
+                  border: "1px solid var(--c-line)",
                   borderRadius: "8px",
-                  background: "rgba(30, 41, 59, 0.4)",
+                  background: "var(--c-surface-soft)",
                 }}
                 onClick={handleLookupSchoolDetails}
                 disabled={isLookingUp}
@@ -734,10 +734,10 @@ const SchoolFormModal: React.FC<SchoolFormModalProps> = ({
                 style={{
                   maxHeight: "200px",
                   overflowY: "auto",
-                  border: "1px solid #334155",
+                  border: "1px solid var(--c-line)",
                   borderRadius: "8px",
                   padding: "8px",
-                  background: "rgba(15, 23, 42, 0.6)",
+                  background: "var(--c-surface-soft)",
                 }}
               >
                 {lookupResult.campuses.map((campus) => {
@@ -752,7 +752,7 @@ const SchoolFormModal: React.FC<SchoolFormModalProps> = ({
                         alignItems: "flex-start",
                         gap: "10px",
                         padding: "8px 0",
-                        borderBottom: "1px solid #1e293b",
+                        borderBottom: "1px solid var(--c-surface-soft)",
                         opacity: alreadyAdded ? 0.6 : 1,
                       }}
                     >
@@ -781,7 +781,7 @@ const SchoolFormModal: React.FC<SchoolFormModalProps> = ({
                         <div
                           style={{
                             fontWeight: 600,
-                            color: "#f8fafc",
+                            color: "var(--c-text)",
                             fontSize: "13px",
                           }}
                         >
@@ -789,7 +789,7 @@ const SchoolFormModal: React.FC<SchoolFormModalProps> = ({
                           {alreadyAdded && (
                             <span
                               style={{
-                                color: "#f87171",
+                                color: "var(--c-danger)",
                                 marginLeft: "8px",
                                 fontSize: "11px",
                                 textDecoration: "none",
@@ -802,7 +802,7 @@ const SchoolFormModal: React.FC<SchoolFormModalProps> = ({
                         <div
                           style={{
                             fontSize: "11px",
-                            color: "#94a3b8",
+                            color: "var(--c-text-muted)",
                             marginTop: "2px",
                           }}
                         >
@@ -818,7 +818,7 @@ const SchoolFormModal: React.FC<SchoolFormModalProps> = ({
                             !campus.adminPhone && (
                               <span
                                 style={{
-                                  color: "#64748b",
+                                  color: "var(--c-text-muted)",
                                   fontStyle: "italic",
                                 }}
                               >
@@ -830,7 +830,7 @@ const SchoolFormModal: React.FC<SchoolFormModalProps> = ({
                           <div
                             style={{
                               fontSize: "10px",
-                              color: "#64748b",
+                              color: "var(--c-text-muted)",
                               marginTop: "1px",
                             }}
                           >
@@ -860,7 +860,7 @@ const SchoolFormModal: React.FC<SchoolFormModalProps> = ({
                   lookupResult.campuses.length === 0 && (
                     <small
                       style={{
-                        color: "#64748b",
+                        color: "var(--c-text-muted)",
                         fontSize: "11px",
                         marginTop: "4px",
                         display: "block",
@@ -875,7 +875,7 @@ const SchoolFormModal: React.FC<SchoolFormModalProps> = ({
           {/* Admin & Address fields – hidden when multiple campuses are shown */}
           {lookupResult && lookupResult.campuses.length > 1 ? (
             <>
-              <div className="form-row" style={{ color: '#fcd34d', fontSize: '12px', padding: '8px', background: 'rgba(251,191,36,0.1)', borderRadius: '6px', border: '1px solid #fcd34d', marginBottom: '8px' }}>
+              <div className="form-row" style={{ color: 'var(--c-on-warning)', fontSize: '12px', padding: '8px', background: 'var(--c-warning-soft)', borderRadius: '6px', border: '1px solid var(--c-on-warning)', marginBottom: '8px' }}>
                 ℹ️ Each selected campus will be created with its own admin details shown in the checklist above.
                 You can edit the details individually after creation.
               </div>
@@ -898,7 +898,6 @@ const SchoolFormModal: React.FC<SchoolFormModalProps> = ({
                       title="Search for existing admin workbook by school name"
                       disabled={!form.school_name.trim() || adminLookupStatus === "searching"}
                       onClick={handleAdminWorkbookLookup}
-                      style={{ padding: '0 12px', background: '#334155', color: 'white', border: '1px solid #475569', borderLeft: 'none', cursor: 'pointer' }}
                     >
                       {adminLookupStatus === "searching" ? "..." : "🔍"}
                     </button>
@@ -907,37 +906,36 @@ const SchoolFormModal: React.FC<SchoolFormModalProps> = ({
                       className="btn-append"
                       title="Browse OneDrive for admin workbook"
                       onClick={() => setShowAdminOneDrivePicker(true)}
-                      style={{ padding: '0 12px', background: '#2563eb', color: 'white', border: '1px solid #1d4ed8', borderLeft: 'none', borderRadius: '0 6px 6px 0', cursor: 'pointer' }}
                     >
                       ☁️
                     </button>
                   </div>
                   {adminLookupStatus === "no_match" && (
-                    <div style={{ fontSize: '12px', color: '#fca5a5', marginTop: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(239, 68, 68, 0.1)', padding: '6px 10px', borderRadius: '4px', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
+                    <div style={{ fontSize: '12px', color: 'var(--c-danger)', marginTop: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(239, 68, 68, 0.1)', padding: '6px 10px', borderRadius: '4px', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
                       <span>No admin workbook found for this school in database.</span>
                       <span style={{ cursor: 'pointer', fontWeight: 'bold', fontSize: '18px' }} onClick={() => setAdminLookupStatus("idle")}>×</span>
                     </div>
                   )}
                   {adminLookupStatus === "found" && (
-                    <div className="lookup-picker" style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: '#1e293b', border: '1px solid #334155', borderRadius: '6px', marginTop: '4px', padding: '8px', zIndex: 10, boxShadow: '0 4px 6px rgba(0,0,0,0.3)' }}>
+                    <div className="lookup-picker" style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: 'var(--c-surface-soft)', border: '1px solid var(--c-line)', borderRadius: '6px', marginTop: '4px', padding: '8px', zIndex: 10, boxShadow: '0 4px 6px rgba(0,0,0,0.3)' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', padding: '0 4px' }}>
-                        <strong style={{ fontSize: '10px', textTransform: 'uppercase', color: '#94a3b8', letterSpacing: '0.05em' }}>Matches Found (click to use)</strong>
-                        <span style={{ cursor: 'pointer', color: '#94a3b8' }} onClick={() => setAdminLookupStatus("idle")}>×</span>
+                        <strong style={{ fontSize: '10px', textTransform: 'uppercase', color: 'var(--c-text-muted)', letterSpacing: '0.05em' }}>Matches Found (click to use)</strong>
+                        <span style={{ cursor: 'pointer', color: 'var(--c-text-muted)' }} onClick={() => setAdminLookupStatus("idle")}>×</span>
                       </div>
                       {adminLookupResults.map((res, i) => (
                         <div
                           key={i}
                           className="lookup-item"
-                          style={{ padding: '6px', cursor: 'pointer', borderBottom: i < adminLookupResults.length - 1 ? '1px solid #334155' : 'none' }}
+                          style={{ padding: '6px', cursor: 'pointer', borderBottom: i < adminLookupResults.length - 1 ? '1px solid var(--c-line)' : 'none' }}
                           onClick={() => {
                             setForm(prev => ({ ...prev, admin_workbook_url: res.admin_workbook_url }));
                             setAdminLookupStatus("idle");
                           }}
-                          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#334155'}
+                          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--c-line)'}
                           onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                         >
-                          <div style={{ fontWeight: 600, fontSize: '13px', color: '#f8fafc' }}>{res.school_name}</div>
-                          <div style={{ fontSize: '11px', color: '#94a3b8' }}>{res.campus_name}</div>
+                          <div style={{ fontWeight: 600, fontSize: '13px', color: 'var(--c-text)' }}>{res.school_name}</div>
+                          <div style={{ fontSize: '11px', color: 'var(--c-text-muted)' }}>{res.campus_name}</div>
                         </div>
                       ))}
                     </div>
@@ -951,7 +949,7 @@ const SchoolFormModal: React.FC<SchoolFormModalProps> = ({
                     onChange={(e) => setApplyUrlToAllCampuses(e.target.checked)}
                     style={{ width: 'auto', margin: 0 }}
                   />
-                  <label htmlFor="chk-apply-all-campuses" style={{ margin: 0, cursor: 'pointer', fontSize: '12px', color: '#93c5fd' }}>
+                  <label htmlFor="chk-apply-all-campuses" style={{ margin: 0, cursor: 'pointer', fontSize: '12px', color: 'var(--c-brand)' }}>
                     Also apply to ALL existing campuses of "{lookupResult.schoolName}"
                   </label>
                 </div>
@@ -1119,7 +1117,7 @@ const SchoolFormModal: React.FC<SchoolFormModalProps> = ({
                   style={{
                     margin: 0,
                     fontWeight: 600,
-                    color: "#2563eb",
+                    color: "var(--c-brand)",
                     cursor: "pointer",
                   }}
                 >
@@ -1146,7 +1144,6 @@ const SchoolFormModal: React.FC<SchoolFormModalProps> = ({
                     title="Search for existing admin workbook by school name"
                     disabled={!form.school_name.trim() || adminLookupStatus === "searching"}
                     onClick={handleAdminWorkbookLookup}
-                    style={{ padding: '0 12px', background: '#334155', color: 'white', border: '1px solid #475569', borderLeft: 'none', cursor: 'pointer' }}
                   >
                     {adminLookupStatus === "searching" ? "..." : "🔍"}
                   </button>
@@ -1155,37 +1152,36 @@ const SchoolFormModal: React.FC<SchoolFormModalProps> = ({
                     className="btn-append"
                     title="Browse OneDrive for admin workbook"
                     onClick={() => setShowAdminOneDrivePicker(true)}
-                    style={{ padding: '0 12px', background: '#2563eb', color: 'white', border: '1px solid #1d4ed8', borderLeft: 'none', borderRadius: '0 6px 6px 0', cursor: 'pointer' }}
                   >
                     ☁️
                   </button>
                 </div>
                 {adminLookupStatus === "no_match" && (
-                  <div style={{ fontSize: '12px', color: '#fca5a5', marginTop: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(239, 68, 68, 0.1)', padding: '6px 10px', borderRadius: '4px', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--c-danger)', marginTop: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(239, 68, 68, 0.1)', padding: '6px 10px', borderRadius: '4px', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
                     <span>No admin workbook found for this school in database.</span>
                     <span style={{ cursor: 'pointer', fontWeight: 'bold', fontSize: '18px' }} onClick={() => setAdminLookupStatus("idle")}>×</span>
                   </div>
                 )}
                 {adminLookupStatus === "found" && (
-                  <div className="lookup-picker" style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: '#1e293b', border: '1px solid #334155', borderRadius: '6px', marginTop: '4px', padding: '8px', zIndex: 10, boxShadow: '0 4px 6px rgba(0,0,0,0.3)' }}>
+                  <div className="lookup-picker" style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: 'var(--c-surface-soft)', border: '1px solid var(--c-line)', borderRadius: '6px', marginTop: '4px', padding: '8px', zIndex: 10, boxShadow: '0 4px 6px rgba(0,0,0,0.3)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', padding: '0 4px' }}>
-                      <strong style={{ fontSize: '10px', textTransform: 'uppercase', color: '#94a3b8', letterSpacing: '0.05em' }}>Matches Found (click to use)</strong>
-                      <span style={{ cursor: 'pointer', color: '#94a3b8' }} onClick={() => setAdminLookupStatus("idle")}>×</span>
+                      <strong style={{ fontSize: '10px', textTransform: 'uppercase', color: 'var(--c-text-muted)', letterSpacing: '0.05em' }}>Matches Found (click to use)</strong>
+                      <span style={{ cursor: 'pointer', color: 'var(--c-text-muted)' }} onClick={() => setAdminLookupStatus("idle")}>×</span>
                     </div>
                     {adminLookupResults.map((res, i) => (
                       <div
                         key={i}
                         className="lookup-item"
-                        style={{ padding: '6px', cursor: 'pointer', borderBottom: i < adminLookupResults.length - 1 ? '1px solid #334155' : 'none' }}
+                        style={{ padding: '6px', cursor: 'pointer', borderBottom: i < adminLookupResults.length - 1 ? '1px solid var(--c-line)' : 'none' }}
                         onClick={() => {
                           setForm(prev => ({ ...prev, admin_workbook_url: res.admin_workbook_url }));
                           setAdminLookupStatus("idle");
                         }}
-                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#334155'}
+                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--c-line)'}
                         onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                       >
-                        <div style={{ fontWeight: 600, fontSize: '13px', color: '#f8fafc' }}>{res.school_name}</div>
-                        <div style={{ fontSize: '11px', color: '#94a3b8' }}>{res.campus_name}</div>
+                        <div style={{ fontWeight: 600, fontSize: '13px', color: 'var(--c-text)' }}>{res.school_name}</div>
+                        <div style={{ fontSize: '11px', color: 'var(--c-text-muted)' }}>{res.campus_name}</div>
                       </div>
                     ))}
                   </div>
@@ -1200,7 +1196,7 @@ const SchoolFormModal: React.FC<SchoolFormModalProps> = ({
                       onChange={(e) => setApplyUrlToAllCampuses(e.target.checked)}
                       style={{ width: 'auto', margin: 0 }}
                     />
-                    <label htmlFor="chk-apply-all-campuses-single" style={{ margin: 0, cursor: 'pointer', fontSize: '12px', color: '#93c5fd' }}>
+                    <label htmlFor="chk-apply-all-campuses-single" style={{ margin: 0, cursor: 'pointer', fontSize: '12px', color: 'var(--c-brand)' }}>
                       Apply to ALL campuses of "{form.school_name}"
                     </label>
                   </div>
@@ -1231,7 +1227,7 @@ const SchoolFormModal: React.FC<SchoolFormModalProps> = ({
             return (
               <div className="modal-footer" style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
                 {allAlreadyExist && (
-                  <div style={{ color: '#f87171', fontSize: '12px', marginBottom: '8px', width: '100%' }}>
+                  <div style={{ color: 'var(--c-danger)', fontSize: '12px', marginBottom: '8px', width: '100%' }}>
                     All found campuses are already in your list. No new campuses to add.
                   </div>
                 )}
@@ -1713,9 +1709,9 @@ export const SchoolsScreen: React.FC = () => {
                     className="tag-pill"
                     style={{
                       background: 'rgba(16, 185, 129, 0.15)', // Emerald/Green background
-                      borderColor: '#10b981',
+                      borderColor: 'var(--c-success)',
                       border: '1px solid',
-                      color: '#10b981',
+                      color: 'var(--c-success)',
                       fontWeight: 600,
                       fontSize: '10px',
                       display: 'inline-block',
@@ -1745,9 +1741,9 @@ export const SchoolsScreen: React.FC = () => {
                     className="tag-pill"
                     style={{
                       background: 'rgba(239, 68, 68, 0.15)',
-                      borderColor: '#ef4444',
+                      borderColor: 'var(--c-danger)',
                       border: '1px solid',
-                      color: '#ef4444',
+                      color: 'var(--c-danger)',
                       fontWeight: 600,
                       fontSize: '10px',
                       display: 'inline-block',
@@ -1767,12 +1763,12 @@ export const SchoolsScreen: React.FC = () => {
                         info.row.original.exclusive === 'temporary' ? 'rgba(234,179,8,0.15)' :
                           'rgba(59,130,246,0.15)',
                       borderColor:
-                        info.row.original.exclusive === 'temporary' ? '#eab308' :
-                          '#3b82f6',
+                        info.row.original.exclusive === 'temporary' ? 'var(--c-perf-developing)' :
+                          'var(--c-brand)',
                       border: '1px solid',
                       color:
-                        info.row.original.exclusive === 'temporary' ? '#eab308' :
-                          '#3b82f6',
+                        info.row.original.exclusive === 'temporary' ? 'var(--c-perf-developing)' :
+                          'var(--c-brand)',
                       fontWeight: 600,
                       fontSize: '10px',
                       display: 'inline-block',
@@ -1811,8 +1807,8 @@ export const SchoolsScreen: React.FC = () => {
               <div className="entity-cell-main">
                 {nameChanged ? (
                   <div style={{ display: 'flex', flexDirection: 'column', lineHeight: '1.4' }}>
-                    <span style={{ textDecoration: 'line-through', color: '#ef4444', fontSize: '0.85em' }}>{String(prev.admin_name || "—")}</span>
-                    <span style={{ color: '#22c55e', fontWeight: 600 }}>{String(row.admin_name || "—")}</span>
+                    <span style={{ textDecoration: 'line-through', color: 'var(--c-danger)', fontSize: '0.85em' }}>{String(prev.admin_name || "—")}</span>
+                    <span style={{ color: 'var(--c-success)', fontWeight: 600 }}>{String(row.admin_name || "—")}</span>
                   </div>
                 ) : (
                   <span>{String(row.admin_name || "—")}</span>
@@ -1821,8 +1817,8 @@ export const SchoolsScreen: React.FC = () => {
               <div className="entity-cell-sub">
                 {phoneChanged ? (
                   <div style={{ display: 'flex', flexDirection: 'column', lineHeight: '1.4', marginTop: '2px' }}>
-                    <span style={{ textDecoration: 'line-through', color: '#ef4444', fontSize: '0.85em' }}>{String(prev.admin_phone || "—")}</span>
-                    <span style={{ color: '#22c55e', fontWeight: 600 }}>{String(row.admin_phone || "—")}</span>
+                    <span style={{ textDecoration: 'line-through', color: 'var(--c-danger)', fontSize: '0.85em' }}>{String(prev.admin_phone || "—")}</span>
+                    <span style={{ color: 'var(--c-success)', fontWeight: 600 }}>{String(row.admin_phone || "—")}</span>
                   </div>
                 ) : (
                   <span>{row.admin_phone || ""}</span>
@@ -1845,8 +1841,8 @@ export const SchoolsScreen: React.FC = () => {
           if (changed) {
             return (
               <div style={{ display: 'flex', flexDirection: 'column', lineHeight: '1.4' }}>
-                <span style={{ textDecoration: 'line-through', color: '#ef4444', fontSize: '0.85em' }}>{String(prev.admin_email || "—")}</span>
-                <span style={{ color: '#22c55e', fontWeight: 600 }}>{String(row.admin_email || "—")}</span>
+                <span style={{ textDecoration: 'line-through', color: 'var(--c-danger)', fontSize: '0.85em' }}>{String(prev.admin_email || "—")}</span>
+                <span style={{ color: 'var(--c-success)', fontWeight: 600 }}>{String(row.admin_email || "—")}</span>
               </div>
             );
           }
@@ -1865,8 +1861,8 @@ export const SchoolsScreen: React.FC = () => {
           if (changed) {
             return (
               <div style={{ display: 'flex', flexDirection: 'column', lineHeight: '1.4' }}>
-                <span style={{ textDecoration: 'line-through', color: '#ef4444', fontSize: '0.85em' }}>{String(prev.admin_phone || "—")}</span>
-                <span style={{ color: '#22c55e', fontWeight: 600 }}>{String(row.admin_phone || "—")}</span>
+                <span style={{ textDecoration: 'line-through', color: 'var(--c-danger)', fontSize: '0.85em' }}>{String(prev.admin_phone || "—")}</span>
+                <span style={{ color: 'var(--c-success)', fontWeight: 600 }}>{String(row.admin_phone || "—")}</span>
               </div>
             );
           }
@@ -1904,10 +1900,10 @@ export const SchoolsScreen: React.FC = () => {
           if (changed) {
             return (
               <div style={{ display: 'flex', flexDirection: 'column', lineHeight: '1.4' }}>
-                <span style={{ textDecoration: 'line-through', color: '#ef4444', fontSize: '0.85em' }}>
+                <span style={{ textDecoration: 'line-through', color: 'var(--c-danger)', fontSize: '0.85em' }}>
                   {String(prev.address || "—")}
                 </span>
-                <span style={{ color: '#22c55e', fontWeight: 600 }}>
+                <span style={{ color: 'var(--c-success)', fontWeight: 600 }}>
                   {String(row.address || "—")}
                 </span>
               </div>
@@ -1934,7 +1930,7 @@ export const SchoolsScreen: React.FC = () => {
           // 🟢 NEW: Spinner logic
           if (provisioningIds.has(row.id)) {
             return (
-              <div style={{ color: '#2563eb', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 500 }}>
+              <div style={{ color: 'var(--c-brand)', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 500 }}>
                 <span className="spinner-small"></span> Creating...
               </div>
             );
@@ -1970,8 +1966,8 @@ export const SchoolsScreen: React.FC = () => {
                 fontWeight: 700,
                 border: '1px solid',
                 background: info.getValue() ? 'rgba(239,68,68,0.1)' : 'rgba(34,197,94,0.1)',
-                borderColor: info.getValue() ? '#ef4444' : '#22c55e',
-                color: info.getValue() ? '#ef4444' : '#22c55e',
+                borderColor: info.getValue() ? 'var(--c-danger)' : 'var(--c-success)',
+                color: info.getValue() ? 'var(--c-danger)' : 'var(--c-success)',
               }}>
                 {info.getValue() ? 'Inactive' : 'Active'}
               </span>
@@ -2000,9 +1996,9 @@ export const SchoolsScreen: React.FC = () => {
           if (!isBulkEditMode) {
             if (!val) return <span>—</span>;
             const colors: Record<string, { bg: string; text: string }> = {
-              shared: { bg: 'rgba(59,130,246,0.1)', text: '#3b82f6' },
-              exclusive: { bg: 'rgba(139,92,246,0.1)', text: '#8b5cf6' },
-              temporary: { bg: 'rgba(234,179,8,0.1)', text: '#eab308' },
+              shared: { bg: 'rgba(59,130,246,0.1)', text: 'var(--c-brand)' },
+              exclusive: { bg: 'rgba(139,92,246,0.1)', text: 'var(--c-brand)' },
+              temporary: { bg: 'rgba(234,179,8,0.1)', text: 'var(--c-perf-developing)' },
             };
             const c = colors[val] || { bg: 'transparent', text: 'var(--text)' };
             return (
@@ -2044,7 +2040,7 @@ export const SchoolsScreen: React.FC = () => {
         header: "Caring",
         cell: (info) => {
           if (!isBulkEditMode) {
-            return info.getValue() ? <span style={{ color: '#22c55e', fontWeight: 600 }}>✓ Caring</span> : <span>—</span>;
+            return info.getValue() ? <span style={{ color: 'var(--c-success)', fontWeight: 600 }}>✓ Caring</span> : <span>—</span>;
           }
           return (
             <input
@@ -2135,7 +2131,7 @@ export const SchoolsScreen: React.FC = () => {
                 <button
                   type="button"
                   className="btn btn-ghost"
-                  style={{ color: '#eab308', fontSize: '14px', padding: '0 4px', marginRight: '4px' }}
+                  style={{ color: 'var(--c-perf-developing)', fontSize: '14px', padding: '0 4px', marginRight: '4px' }}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleAcknowledgeSchool(info.row.original);
@@ -2147,7 +2143,7 @@ export const SchoolsScreen: React.FC = () => {
                 <button
                   type="button"
                   className="btn btn-ghost"
-                  style={{ color: '#ef4444', fontSize: '14px', padding: '0 4px', marginRight: '4px' }}
+                  style={{ color: 'var(--c-danger)', fontSize: '14px', padding: '0 4px', marginRight: '4px' }}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleRejectSchool(info.row.original);
@@ -2551,7 +2547,7 @@ export const SchoolsScreen: React.FC = () => {
   };
   return (
     <>
-      <div className="card">
+      <div className="card page">
         <div className="card-header tm-header-layout">
           {/* Tier 1: Title & Info */}
           <div className="tm-title-section">
@@ -2610,7 +2606,7 @@ export const SchoolsScreen: React.FC = () => {
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
-                  border: isBulkEditMode ? undefined : '1px solid #475569',
+                  border: isBulkEditMode ? undefined : '1px solid var(--c-line)',
                   borderRadius: '9999px',
                   padding: '4px 16px'
                 }}
@@ -2707,7 +2703,7 @@ export const SchoolsScreen: React.FC = () => {
                     <button
                       type="button"
                       className="btn"
-                      style={{ background: '#eab308', color: '#000', border: 'none', fontWeight: 600 }}
+                      style={{ background: 'var(--c-perf-developing)', color: '#fff', border: 'none', fontWeight: 600 }}
                       onClick={() => handleAcknowledgeAllSchools(Array.from(selectedReviewIds))}
                       disabled={selectedReviewIds.size === 0}
                     >
@@ -2716,7 +2712,7 @@ export const SchoolsScreen: React.FC = () => {
                     <button
                       type="button"
                       className="btn"
-                      style={{ background: '#ef4444', color: '#fff', border: 'none', fontWeight: 600 }}
+                      style={{ background: 'var(--c-danger)', color: '#fff', border: 'none', fontWeight: 600 }}
                       onClick={() => handleRejectAllSchools(Array.from(selectedReviewIds))}
                       disabled={selectedReviewIds.size === 0}
                     >
@@ -2728,7 +2724,7 @@ export const SchoolsScreen: React.FC = () => {
                   <button
                     type="button"
                     className="btn"
-                    style={{ background: '#dc2626', color: '#fff', border: 'none', fontWeight: 600 }}
+                    style={{ background: 'var(--c-danger)', color: '#fff', border: 'none', fontWeight: 600 }}
                     onClick={handleDeleteSelected}
                   >
                     ❌ Delete Selected ({selectedReviewIds.size})
@@ -2871,7 +2867,7 @@ export const SchoolsScreen: React.FC = () => {
       {/* 🟢 NEW: Spinner Style */}
       <style>{`
         .spinner-small {
-          width: 12px; height: 12px; border: 2px solid #ccc; border-top-color: #2563eb; border-radius: 50%; animation: spin 1s linear infinite; display: inline-block;
+          width: 12px; height: 12px; border: 2px solid #ccc; border-top-color: var(--c-brand); border-radius: 50%; animation: spin 1s linear infinite; display: inline-block;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
       `}</style>
