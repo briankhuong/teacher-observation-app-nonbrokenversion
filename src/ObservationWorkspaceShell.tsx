@@ -2857,18 +2857,6 @@ const IndicatorRow = React.memo(({
     >
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          {/* 🟢 FIXED: The Draggable Grip Handle */}
-          <div
-            {...attributes}
-            {...listeners}
-            onClick={(e) => e.stopPropagation()}
-            style={{ cursor: isDragging ? 'grabbing' : 'grab', padding: '4px', touchAction: 'none', display: 'flex', alignItems: 'center' }}
-          >
-            <svg width="12" height="18" viewBox="0 0 12 18" fill={isHovered ? "var(--c-brand)" : "var(--c-text-muted)"}>
-              <circle cx="2" cy="2" r="1.5" /><circle cx="2" cy="8" r="1.5" /><circle cx="2" cy="14" r="1.5" />
-              <circle cx="8" cy="2" r="1.5" /><circle cx="8" cy="8" r="1.5" /><circle cx="8" cy="14" r="1.5" />
-            </svg>
-          </div>
           <div style={{ width: 4, height: 24, borderRadius: 2, background: ind.good ? "var(--c-success)" : ind.growth ? "var(--c-danger)" : "var(--c-line)" }} />
           <span style={{ fontWeight: 700, color: "var(--c-text-muted)", fontSize: 13 }}>{ind.number}</span>
           <span style={{ fontWeight: 600, color: "var(--c-text)", fontSize: 14 }}>{ind.title}</span>
@@ -2919,33 +2907,6 @@ const IndicatorRow = React.memo(({
           >
             {/* Fills the pin icon and thickens the lines when active */}
             <Pin size={16} fill={isPinned ? "currentColor" : "none"} strokeWidth={isPinned ? 2 : 1.5} />
-          </button>
-          {/* ⬆️ Send to Top Button (Lucide) */}
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); handleSendToTop(ind.id); }}
-            style={{
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              color: "var(--c-text-muted)",
-              opacity: 0.5,
-              transition: "all 0.2s",
-              display: "flex",
-              alignItems: "center",
-              padding: 4
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.opacity = "1";
-              e.currentTarget.style.color = "var(--c-brand)";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.opacity = "0.5";
-              e.currentTarget.style.color = "var(--c-text-muted)";
-            }}
-            title="Send to Top"
-          >
-            <ArrowUpToLine size={16} strokeWidth={2} />
           </button>
           <label onClick={(e) => e.stopPropagation()} title="Include in admin report"
             style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 10, color: "var(--c-text-muted)", marginLeft: 4, cursor: "pointer" }}>

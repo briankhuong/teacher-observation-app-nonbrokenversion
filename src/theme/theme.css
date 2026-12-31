@@ -199,3 +199,11 @@ body:has(.page, .workspace-root), #root:has(.page, .workspace-root) { background
   padding: 6px 8px;
   font-family: var(--font-app);
 }
+/* Collapsed observation stack */
+.dash .obs-group-stack { margin-bottom: 26px; }
+.dash .obs-group-stack-main { padding: 0; }
+.dash .obs-group-stack-main .obs-row { margin-bottom: 0; }
+.dash .obs-group-stack-layer { border-radius: 22px; }
+.dash .obs-group-stack-layer--middle { left: 8px; right: 8px; }
+.dash .obs-group-stack-layer--behind { left: 16px; right: 16px; }
+.dash .obs-stack-count-overlay { bottom: -10px; background: var(--c-panel); }

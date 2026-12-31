@@ -26,7 +26,7 @@ import { get, set, keys, del } from 'idb-keyval';
 import { SyncStatusBadge } from './components/SyncStatusBadge';
 import { ConflictResolutionModal } from "./components/ConflictResolutionModal";
 import { loadObservationFromDb, saveObservationToDb } from "./db/observations";
-import { Bell, Activity, RefreshCw, Upload } from "lucide-react";
+import { Bell, Activity, RefreshCw, Upload, Save, Pencil, Copy } from "lucide-react";
 import { isGrapeSeedTokenValid } from './utils/authHelpers';
 import { GrapeSeedLoginModal } from './components/GrapeSeedLoginModal';
 import type { TeacherEntry } from "./emailTemplates/adminUpdateBulk";
@@ -3496,7 +3496,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
                 >
                   ◀
                 </button>
-                <div style={{ fontWeight: 700, fontSize: '12px', textAlign: 'center' }}>
+                <div style={{ fontWeight: 700, fontSize: '12px', textAlign: 'center', whiteSpace: 'nowrap' }}>
                   {displayMonth.toLocaleString('default', { month: 'long', year: 'numeric' })}
                 </div>
                 <button
@@ -3528,7 +3528,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
                       onClick={fetchLatest}
                       title="Fetch latest system stats (does not overwrite snapshot)"
                     >
-                      🔄
+                      <RefreshCw size={16} color="var(--c-brand)" />
                     </button>
                     <button
                       type="button"
@@ -3538,7 +3538,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
                       disabled={savingSnapshot}
                       title="Save snapshot of current month"
                     >
-                      {savingSnapshot ? 'Saving…' : '💾'}
+                      {savingSnapshot ? 'Saving…' : <Save size={16} color="var(--c-brand)" />}
                     </button>
                   </>
                 )}
@@ -3550,7 +3550,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
                   title="Edit custom entries"
                   disabled={!isCurrentMonth}
                 >
-                  ✏️
+                  <Pencil size={16} color="var(--c-brand)" />
                 </button>
                 <button
                   type="button"
@@ -3596,7 +3596,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
                   }}
                   title="Copy stats"
                 >
-                  📋
+                  <Copy size={16} color="var(--c-brand)" />
                 </button>
               </div>
             </div>
