@@ -217,3 +217,5 @@ body:has(.page, .workspace-root), #root:has(.page, .workspace-root) { background
   border-radius: 8px;
 }
 .card.page .table-wrapper { overflow-x: auto; } 
+.card.page .filter-secondary-row,
+.card.page .filter-tabs-row { flex-wrap: wrap; }

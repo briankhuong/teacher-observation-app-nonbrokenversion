@@ -784,6 +784,14 @@ const CopyButton = ({ text, size = 14 }: { text: string; size?: number }) => {
     </button>
   );
 };
+// Days since the last support, or null when there is none
+const daysSince = (date?: string | null): number | null => {
+  if (!date) return null;
+  const then = new Date(`${date.slice(0, 10)}T00:00:00`).getTime();
+  const today = new Date().setHours(0, 0, 0, 0);
+  return Math.max(0, Math.round((today - then) / 86400000));
+};
+const SUPPORT_DAY_OPTIONS = [60, 90, 120];
 const fuzzyVietnameseFilter: FilterFn<TeacherRow> = (row, columnId, value) => {
   const itemValue = row.getValue(columnId);
   const searchTerm = flattenText(value);
@@ -845,17 +853,28 @@ export const TeachersScreen: React.FC = () => {
   const [showViewModal, setShowViewModal] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [showRemoved, setShowRemoved] = useState(false);
-  const [filterStatus, setFilterStatus] = useState<'all' | 'new' | 'active' | 'mutual' | 'inactive'>('active');
+  const [filterStatus, setFilterStatus] = useState<'all' | 'new' | 'active' | 'mutual' | 'inactive' | 'support'>('active')
   // 🆕 Remember which tab to restore when search is cleared
   const [preSearchTab, setPreSearchTab] = useState<typeof filterStatus | null>(null);
   const [filterPerformance, setFilterPerformance] = useState<string>('all');
   const [filterMonth, setFilterMonth] = useState<string>(''); // Format: "YYYY-MM"
+  const [filterIssue, setFilterIssue] = useState<string>('all');
+  const [supportDays, setSupportDays] = useState<number>(() => {
+    const saved = Number(localStorage.getItem("teachersSupportDays"));
+    return SUPPORT_DAY_OPTIONS.includes(saved) ? saved : 90;
+  });
+  const changeSupportDays = (days: number) => {
+    setSupportDays(days);
+    localStorage.setItem("teachersSupportDays", String(days));
+  };
   // 🟢 UPDATED: Multi-step Filter & Stats Engine
-  const { filteredRows, counts, stats } = useMemo(() => {
+  const { filteredRows, counts, stats, issueOptions } = useMemo(() => {
     let activeCount = 0;
     let mutualCount = 0;
     let inactiveCount = 0;
     let newCount = 0;
+    let supportCount = 0;
+    const issueCounts: Record<string, number> = {};
     // Stats Counters
     const uniqueActiveTeacherNames = new Set<string>();
     let thriving = 0;
@@ -902,7 +921,16 @@ export const TeachersScreen: React.FC = () => {
           else expVeteran++;
         }
       }
-      return { ...r, _derivedStatus: derivedStatus };
+      // Needs support: never supported, or not within the chosen number of days
+      const days = daysSince(r.last_visit);
+      const needsSupport =
+        (derivedStatus === 'active' || derivedStatus === 'mutual') &&
+        (days === null || days >= supportDays);
+      if (needsSupport) supportCount++;
+      if (derivedStatus === 'active' || derivedStatus === 'mutual') {
+        new Set(r.teaching_issue || []).forEach(i => { issueCounts[i] = (issueCounts[i] || 0) + 1; });
+      }
+      return { ...r, _derivedStatus: derivedStatus, _needsSupport: needsSupport };
     });
     // STEP 1.5: Search across ALL teachers (bypasses current tab)
     let searchFiltered = rowsWithStatus;
@@ -921,6 +949,8 @@ export const TeachersScreen: React.FC = () => {
       result = searchFiltered;
     } else if (filterStatus === 'all') {
       result = searchFiltered;
+    } else if (filterStatus === 'support') {
+      result = searchFiltered.filter(r => r._needsSupport);
     } else if (filterStatus === 'active') {
       // Active tab now shows both "active" and "mutual" teachers
       result = searchFiltered.filter(r => r._derivedStatus === 'active' || r._derivedStatus === 'mutual');
@@ -930,6 +960,9 @@ export const TeachersScreen: React.FC = () => {
     // STEP 3: Filter by Performance
     if (filterPerformance !== 'all') {
       result = result.filter(r => r.latest_performance === filterPerformance);
+    }
+    if (filterIssue !== 'all') {
+      result = result.filter(r => (r.teaching_issue || []).includes(filterIssue));
     }
     // STEP 4: Filter by Month (Last Visit)
     if (filterMonth) {
@@ -948,12 +981,14 @@ export const TeachersScreen: React.FC = () => {
       .map(([name, count]) => ({ name, count, pct: getPct(count) }));
     return {
       filteredRows: result,
+      issueOptions: Object.entries(issueCounts).sort((a, b) => b[1] - a[1]),
       counts: {
         all: rows.length,
         new: newCount,
         active: activeCount + mutualCount, // Active tab now includes mutual teachers
         mutual: mutualCount,
-        inactive: inactiveCount
+        inactive: inactiveCount,
+        support: supportCount
       },
       stats: {
         uniqueActive: uniqueActiveTeacherNames.size,
@@ -969,7 +1004,7 @@ export const TeachersScreen: React.FC = () => {
         }
       }
     };
-  }, [rows, filterStatus, filterPerformance, filterMonth, search]);
+  }, [rows, filterStatus, filterPerformance, filterMonth, filterIssue, supportDays, search]);
   // TanStack Table State
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(() => {
     try {
@@ -989,6 +1024,14 @@ export const TeachersScreen: React.FC = () => {
     { id: "school_campus", desc: false }, // Custom ID for combined column
     { id: "name", desc: false },
   ]);
+  // "Needs support" opens with the longest wait first; other tabs go back to school order
+  useEffect(() => {
+    setSorting(prev => {
+      if (filterStatus === 'support') return [{ id: "recent_support", desc: true }];
+      if (prev[0]?.id !== "recent_support") return prev;
+      return [{ id: "school_campus", desc: false }, { id: "name", desc: false }];
+    });
+  }, [filterStatus]);
   // 🟢 NEW: Bulk Edit State
   const [isBulkEditMode, setIsBulkEditMode] = useState(false);
   const [selectedTeacherIds, setSelectedTeacherIds] = useState<Set<string>>(new Set());
@@ -1357,10 +1400,23 @@ export const TeachersScreen: React.FC = () => {
           if (!issues || issues.length === 0) return <span className="entity-cell-sub">No issues</span>;
           return (
             <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
-              {issues.slice(0, 2).map((issue, idx) => (
-                <span key={idx} className="tag-pill" style={{ background: 'var(--c-danger)', color: 'white', border: 'none', fontSize: '10px' }}>
+              {[...issues].sort((a, b) => Number(b === filterIssue) - Number(a === filterIssue)).slice(0, 2).map((issue) => (
+                <button
+                  key={issue}
+                  type="button"
+                  className="tag-pill"
+                  title={filterIssue === issue ? "Clear this filter" : "Show teachers with this issue"}
+                  onClick={(e) => {
+                    e.stopPropagation(); // do not open the teacher
+                    setFilterIssue(filterIssue === issue ? 'all' : issue);
+                  }}
+                  style={{
+                    background: filterIssue === issue ? 'var(--c-brand)' : 'var(--c-danger)',
+                    color: 'var(--c-on-brand)', border: 'none', fontSize: '10px', fontFamily: 'inherit', cursor: 'pointer'
+                  }}
+                >
                   {issue}
-                </span>
+                </button>
               ))}
               {issues.length > 2 && <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>+{issues.length - 2}</span>}
             </div>
@@ -1373,6 +1429,8 @@ export const TeachersScreen: React.FC = () => {
       {
         id: "recent_support",
         header: "Latest Support",
+        accessorFn: (row) => daysSince(row.last_visit) ?? Number.MAX_SAFE_INTEGER,
+        sortingFn: "basic",
         cell: (info) => {
           const row = info.row.original;
           return (
@@ -1383,7 +1441,7 @@ export const TeachersScreen: React.FC = () => {
               </div>
               <div className="entity-cell-sub" style={{ fontSize: '10px' }}>
                 {/* Optional: Show relative time or status */}
-                {row.last_visit ? "Recorded" : "—"}
+                {row.last_visit ? (daysSince(row.last_visit) === 0 ? "Today" : `${daysSince(row.last_visit)} days ago`) : "—"}
               </div>
             </div>
           );
@@ -1495,7 +1553,7 @@ export const TeachersScreen: React.FC = () => {
       },
     ],
     // 🟢 ADDED: handleAcknowledge to the dependency array
-    [setShowColumnMenu, provisioningIds, handleAcknowledge, isBulkEditMode, filterStatus, selectedTeacherIds]
+    [setShowColumnMenu, provisioningIds, handleAcknowledge, isBulkEditMode, filterStatus, selectedTeacherIds, filterIssue]
   );
   const table = useReactTable({
     data: filteredRows,
@@ -2071,6 +2129,12 @@ export const TeachersScreen: React.FC = () => {
                   Active <span className="count-badge-color">{counts.active}</span>
                 </button>
                 <button
+                  className={`filter-tab ${filterStatus === 'support' ? 'active-red' : ''}`}
+                  onClick={() => setFilterStatus('support')}
+                >
+                  Needs Support <span className="count-badge-color">{counts.support}</span>
+                </button>
+                <button
                   className={`filter-tab ${filterStatus === 'mutual' ? 'active-blue' : ''}`}
                   onClick={() => setFilterStatus('mutual')}
                 >
@@ -2099,6 +2163,41 @@ export const TeachersScreen: React.FC = () => {
                   </select>
                 </div>
                 <div className="filter-group">
+                  <label>Issue:</label>
+                  <select
+                    className="filter-select"
+                    value={filterIssue}
+                    onChange={(e) => setFilterIssue(e.target.value)}
+                    style={{ maxWidth: 260 }}
+                  >
+                    <option value="all">All Issues</option>
+                    {issueOptions.map(([name, count]) => (
+                      <option key={name} value={name}>{name} ({count})</option>
+                    ))}
+                  </select>
+                </div>
+                {filterStatus === 'support' && (
+                  <div className="filter-group">
+                    <label>No support for:</label>
+                    {SUPPORT_DAY_OPTIONS.map(days => (
+                      <button
+                        key={days}
+                        type="button"
+                        aria-pressed={supportDays === days}
+                        onClick={() => changeSupportDays(days)}
+                        style={{
+                          padding: '4px 10px', borderRadius: 999, border: '1px solid var(--c-line)',
+                          fontFamily: 'inherit', fontSize: 12, fontWeight: 600, cursor: 'pointer',
+                          background: supportDays === days ? 'var(--c-brand)' : 'var(--c-surface)',
+                          color: supportDays === days ? 'var(--c-on-brand)' : 'var(--c-text)'
+                        }}
+                      >
+                        {days} days
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div className="filter-group">
                   <label>Last Visit:</label>
                   <input
                     type="month"
@@ -2107,11 +2206,11 @@ export const TeachersScreen: React.FC = () => {
                     onChange={(e) => setFilterMonth(e.target.value)}
                   />
                 </div>
-                {(filterPerformance !== 'all' || filterMonth !== '' || filterStatus !== 'active' || search !== '') && (
+                {(filterPerformance !== 'all' || filterIssue !== 'all' || filterMonth !== '' || filterStatus !== 'active' || search !== '') && (
                   <button
                     className="btn-text-danger"
                     onClick={() => {
-                      setFilterPerformance('all');
+                      setFilterPerformance('all'); setFilterIssue('all');
                       setFilterMonth('');
                       setFilterStatus('active');
                       setSearch(''); // 🟢 This ensures the table search is also cleared
@@ -2288,7 +2387,7 @@ export const TeachersScreen: React.FC = () => {
                     className="btn btn-ghost"
                     onClick={() => {
                       setFilterStatus('active');
-                      setFilterPerformance('all');
+                      setFilterPerformance('all'); setFilterIssue('all');
                       setFilterMonth('');
                       setSearch('');
                     }}
