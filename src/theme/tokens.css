@@ -30,6 +30,7 @@
   --c-status-good: #6cc04a;
   --c-status-mixed: #f5c542;
   --c-status-growth: #e5656b;
+    --c-danger: #c4303a;
   --c-success: #15803d;
     --c-panel: #d9cef7;              /* nền bảng số liệu */
   --c-dark-line: #1e293b;

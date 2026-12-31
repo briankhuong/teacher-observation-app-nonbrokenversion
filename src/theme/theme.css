@@ -189,3 +189,13 @@ body:has(.page, .workspace-root), #root:has(.page, .workspace-root) { background
 /* Workspace */
 .workspace-top-bar { background: var(--c-surface); border-color: var(--c-line); }
 .export-preview-panel { background: var(--c-surface); border-color: var(--c-line); }
+/* Plain inputs inside popups and the preview panel */
+:where(.theme-modal, .export-preview-panel) textarea,
+:where(.theme-modal, .export-preview-panel) input:not([type="checkbox"]):not([type="file"]) {
+  background: var(--c-surface);
+  color: var(--c-text);
+  border: 1px solid var(--c-line);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-family: var(--font-app);
+}

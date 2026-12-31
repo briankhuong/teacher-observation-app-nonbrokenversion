@@ -284,7 +284,7 @@ const TeacherViewModal: React.FC<TeacherViewModalProps> = ({
             <div style={{
               marginTop: '16px',
               padding: '16px',
-              background: '#0f172a',
+              background: 'var(--c-surface-soft)',
               borderRadius: '12px',
               border: '1px solid var(--c-line)',
               boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.3)'

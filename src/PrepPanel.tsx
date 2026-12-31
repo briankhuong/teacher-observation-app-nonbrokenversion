@@ -27,7 +27,7 @@ export function PrepPanel({ drafts, onChange, onSave, onClose, onRegenerate }: P
   const toSave = drafts.filter(d => d.confirmed && (!d.saved || d.dirty));
 
   return (
-    <div className="scratchpad-backdrop" style={{ zIndex: 1100 }}>
+    <div className="scratchpad-backdrop theme-modal" style={{ zIndex: 1100 }}>
       <div className="scratchpad-modal"
         style={{ width: "min(900px, 95vw)", maxWidth: "95vw", maxHeight: "90vh", display: "flex", flexDirection: "column", borderRadius: 4 }}>
         <div className="scratchpad-header">
@@ -42,12 +42,12 @@ export function PrepPanel({ drafts, onChange, onSave, onClose, onRegenerate }: P
           {drafts.map((d, i) => {
             const collapsed = d.saved && !d.dirty && !open[d.id];
             return (
-              <div key={d.id} style={{ border: "1px solid #334155", borderRadius: 4, padding: 10 }}>
+              <div key={d.id} style={{ border: "1px solid var(--c-line)", borderRadius: 4, padding: 10 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
                   <div>
                     <strong>{d.indicator}</strong>
-                    {d.context && <span style={{ fontSize: 12, color: "#94a3b8" }}> · {d.context}</span>}{" "}
-                    <span style={{ fontSize: 11, color: d.saved && !d.dirty ? "#22c55e" : "#38bdf8" }}>
+                    {d.context && <span style={{ fontSize: 12, color: "var(--c-text-muted)" }}> · {d.context}</span>}{" "}
+                    <span style={{ fontSize: 11, color: d.saved && !d.dirty ? "var(--c-success)" : "var(--c-brand)" }}>
                       {d.saved ? (d.dirty ? "Edited (not saved)" : "✓ Saved") : "New"}
                     </span>
                   </div>
@@ -58,30 +58,30 @@ export function PrepPanel({ drafts, onChange, onSave, onClose, onRegenerate }: P
                   )}
                 </div>
                 {collapsed ? (
-                  <div style={{ fontSize: 13, color: "#cbd5e1", marginTop: 6, whiteSpace: "pre-wrap" }}>{d.teacherText}</div>
+                  <div style={{ fontSize: 13, color: "var(--c-text)", marginTop: 6, whiteSpace: "pre-wrap" }}>{d.teacherText}</div>
                 ) : (
                   <>
                     {FIELDS.map(([key, label]) => (
                       <div key={key} style={{ marginTop: 6 }}>
-                        <div style={{ fontSize: 11, color: "#94a3b8" }}>{label}</div>
+                        <div style={{ fontSize: 11, color: "var(--c-text-muted)" }}>{label}</div>
                         <textarea rows={2} style={{ width: "100%", fontSize: 13, borderRadius: 4 }}
                           value={d[key]}
                           onChange={e => patch(i, { [key]: e.target.value } as Partial<PrepDraft>)} />
                         {d.original[key] !== d[key] && (
-                          <div style={{ fontSize: 11, color: "#94a3b8" }}>Original: {d.original[key]}</div>
+                          <div style={{ fontSize: 11, color: "var(--c-text-muted)" }}>Original: {d.original[key]}</div>
                         )}
                       </div>
                     ))}
                     <div style={{ marginTop: 8 }}>
-                      <div style={{ fontSize: 11, color: "#38bdf8", fontWeight: 600 }}>Message to the teacher</div>
+                      <div style={{ fontSize: 11, color: "var(--c-brand)", fontWeight: 600 }}>Message to the teacher</div>
                       <textarea rows={3}
-                        style={{ width: "100%", fontSize: 13, borderRadius: 4, border: "1px solid rgba(56,189,248,0.6)" }}
+                        style={{ width: "100%", fontSize: 13, borderRadius: 4, border: "1px solid var(--c-brand)" }}
                         value={d.teacherText}
                         onChange={e => patch(i, { teacherText: e.target.value })} />
                     </div>
                     {d.toneRevised && (
-                      <div style={{ marginTop: 6, padding: 8, borderRadius: 4, background: "rgba(56,189,248,0.1)", fontSize: 12 }}>
-                        <div style={{ fontWeight: 600, color: "#38bdf8" }}>Softer version available</div>
+                      <div style={{ marginTop: 6, padding: 8, borderRadius: 4, background: "var(--c-surface-soft)", fontSize: 12 }}>
+                        <div style={{ fontWeight: 600, color: "var(--c-brand)" }}>Softer version available</div>
                         <div style={{ whiteSpace: "pre-wrap", margin: "4px 0" }}>{d.toneRevised}</div>
                         <button type="button" className="btn" style={{ marginRight: 6 }}
                           onClick={() => patch(i, { teacherText: d.toneRevised!, toneRevised: undefined })}>
@@ -93,7 +93,7 @@ export function PrepPanel({ drafts, onChange, onSave, onClose, onRegenerate }: P
                       </div>
                     )}
                     {[...d.questions, ...d.warnings].map(w => (
-                      <div key={w} style={{ color: "#facc15", fontSize: 12, marginTop: 4 }}>{w}</div>
+                      <div key={w} style={{ color: "var(--c-on-warning)", fontSize: 12, marginTop: 4 }}>{w}</div>
                     ))}
                     <input placeholder="Feedback for the AI (optional)" value={d.feedback ?? ""}
                       style={{ width: "100%", marginTop: 8, borderRadius: 4 }}
@@ -114,9 +114,9 @@ export function PrepPanel({ drafts, onChange, onSave, onClose, onRegenerate }: P
             );
           })}
         </div>
-        <div style={{ padding: 16, borderTop: "1px solid rgba(51,65,85,0.5)", display: "flex", justifyContent: "flex-end", gap: 8 }}>
+        <div style={{ padding: 16, borderTop: "1px solid var(--c-line)", display: "flex", justifyContent: "flex-end", gap: 8 }}>
           <button type="button" className="btn" onClick={onClose}>Close</button>
-          <button type="button" className="btn" style={{ background: "#38bdf8", color: "white", border: "none" }}
+          <button type="button" className="btn" style={{ background: "var(--c-brand)", color: "white", border: "none" }}
             disabled={toSave.length === 0} onClick={() => onSave(toSave)}>
             Save {toSave.length} change{toSave.length === 1 ? "" : "s"}
           </button>

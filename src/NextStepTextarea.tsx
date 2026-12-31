@@ -12,8 +12,8 @@ const CACHE = "next-steps-v1";
 const ids = (s: string): string[] => s.match(/\d+\.\d+/g) ?? [];
 const overlaps = (a: string, b: string) => ids(a).some(x => ids(b).includes(x));
 const row: React.CSSProperties = {
-  display: "block", width: "100%", textAlign: "left", border: "none", borderBottom: "1px solid #1e293b",
-  background: "transparent", color: "#e2e8f0", padding: "8px 12px", fontSize: 13, cursor: "pointer",
+  display: "block", width: "100%", textAlign: "left", border: "none", borderBottom: "1px solid var(--c-surface-soft)",
+  background: "transparent", color: "var(--c-text)", padding: "8px 12px", fontSize: 13, cursor: "pointer",
 };
 export const NextStepTextarea = forwardRef<HTMLTextAreaElement, Props>(
   ({ value, indicator, onChange, onKeyDown, ...rest }, ref) => {
@@ -84,9 +84,9 @@ export const NextStepTextarea = forwardRef<HTMLTextAreaElement, Props>(
           }}
         />
         {token && (
-          <div onMouseDown={keepFocus} style={{ border: "1px solid #475569", borderRadius: 8, background: "#0f172a", maxHeight: 300, overflowY: "auto" }}>
+          <div onMouseDown={keepFocus} style={{ border: "1px solid var(--c-line)", borderRadius: 8, background: "var(--c-surface)", maxHeight: 300, overflowY: "auto" }}>
             {!token.query && (
-              <button type="button" style={{ ...row, color: "#38bdf8" }}
+              <button type="button" style={{ ...row, color: "var(--c-brand)" }}
                 onClick={() => { setGroup(group === "" ? null : ""); setIndex(0); }}>
                 {group === "" ? `‹ Quay lại ${indicator}` : `${current} · ‹ Mục khác`}
               </button>
@@ -99,9 +99,9 @@ export const NextStepTextarea = forwardRef<HTMLTextAreaElement, Props>(
             {matches.map((s, i) => (
               <button key={s.code} type="button" onClick={() => pick(s)}
                 ref={n => { if (i === index) n?.scrollIntoView({ block: "nearest" }); }}
-                style={{ ...row, background: i === index ? "#1e293b" : "transparent" }}>
+                style={{ ...row, background: i === index ? "var(--c-surface-soft)" : "transparent" }}>
                 <strong>@{s.code}</strong>
-                <div style={{ color: "#94a3b8", fontSize: 12 }}>Dùng khi: {s.use_when}</div>
+                <div style={{ color: "var(--c-text-muted)", fontSize: 12 }}>Dùng khi: {s.use_when}</div>
                 <div>{s.en}</div>
               </button>
             ))}

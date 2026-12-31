@@ -12,8 +12,8 @@ const FIELDS = [
   ["vi", "Báo cáo admin"],
 ] as const;
 const input: React.CSSProperties = {
-  width: "100%", boxSizing: "border-box", background: "#020617", color: "#e2e8f0",
-  border: "1px solid #334155", borderRadius: 8, padding: 8, fontSize: 13,
+  width: "100%", boxSizing: "border-box", background: "var(--c-surface)", color: "var(--c-text)",
+  border: "1px solid var(--c-line)", borderRadius: 8, padding: 8, fontSize: 13,
 };
 export function NextStepsManager({ onClose }: { onClose: () => void }) {
   const [list, setList] = useState<NextStep[]>([]);
@@ -77,14 +77,14 @@ export function NextStepsManager({ onClose }: { onClose: () => void }) {
   const near = draft ? similar(draft.en, list, draft.isNew ? "" : draft.code) : [];
   const edit = (s: NextStep) => { setMessage(""); setDraft({ ...s, indicators: s.indicators.join("; "), isNew: false }); };
   return (
-    <div className="scratchpad-backdrop" style={{ zIndex: 10000 }}>
+    <div className="scratchpad-backdrop theme-modal" style={{ zIndex: 10000 }}>
       <div className="scratchpad-modal" style={{ maxWidth: 640, width: "100%", maxHeight: "90vh", display: "flex", flexDirection: "column" }}>
         <div className="scratchpad-header">
           <div className="scratchpad-title">Bảng mã ({list.length})</div>
           <button type="button" className="btn" onClick={onClose}>Đóng</button>
         </div>
         <div style={{ padding: 16, overflowY: "auto", display: "grid", gap: 10 }}>
-          {message && <div role="status" style={{ color: "#facc15", fontSize: 12 }}>{message}</div>}
+          {message && <div role="status" style={{ color: "var(--c-on-warning)", fontSize: 12 }}>{message}</div>}
           {draft ? (
             <>
               <label style={{ fontSize: 12 }}>Mã
@@ -102,7 +102,7 @@ export function NextStepsManager({ onClose }: { onClose: () => void }) {
                 </label>
               ))}
               {near.length > 0 && (
-                <div style={{ fontSize: 12, color: "#38bdf8" }}>
+                <div style={{ fontSize: 12, color: "var(--c-brand)" }}>
                   Câu gần giống đã có:
                   {near.map(s => (
                     <button key={s.code} type="button" className="btn" style={{ display: "block", textAlign: "left", marginTop: 4 }}
@@ -138,7 +138,7 @@ export function NextStepsManager({ onClose }: { onClose: () => void }) {
                 <button key={s.code} type="button" onClick={() => edit(s)}
                   style={{ ...input, textAlign: "left", cursor: "pointer", opacity: s.active ? 1 : 0.5 }}>
                   <strong>@{s.code}</strong> · {s.indicators.join("; ")}{!s.active && " · đã ẩn"}
-                  <div style={{ color: "#94a3b8", fontSize: 12 }}>{s.use_when}</div>
+                  <div style={{ color: "var(--c-text-muted)", fontSize: 12 }}>{s.use_when}</div>
                   <div>{s.en}</div>
                 </button>
               ))}

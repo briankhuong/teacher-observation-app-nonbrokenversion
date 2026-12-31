@@ -30,11 +30,11 @@ export function GaReview({ cards, done, onChange, onAdd, onAddAll, onUndo, onReg
           </button>
           {showDone && done.map(d => (
             <div key={d.indicator + d.source}
-              style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 12, padding: "6px 0", borderBottom: "1px solid #334155" }}>
+              style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 12, padding: "6px 0", borderBottom: "1px solid var(--c-line)" }}>
               <div style={{ flex: 1 }}>
                 <strong>{d.indicator}</strong> {d.text}
                 {!d.live && (
-                  <div style={{ color: "#facc15" }}>
+                  <div style={{ color: "var(--c-on-warning)" }}>
                     ⚠ Ghi chú đã đổi sau khi thêm. Đoạn cũ có thể còn trong báo cáo.
                   </div>
                 )}
@@ -45,7 +45,7 @@ export function GaReview({ cards, done, onChange, onAdd, onAddAll, onUndo, onReg
         </div>
       )}
       {cards.map((c, i) => (
-        <div key={c.id} style={{ display: "flex", flexWrap: "wrap", gap: 12, paddingBottom: 12, borderBottom: "1px solid #334155" }}>
+        <div key={c.id} style={{ display: "flex", flexWrap: "wrap", gap: 12, paddingBottom: 12, borderBottom: "1px solid var(--c-line)" }}>
           <div style={{ flex: "1 1 260px", fontSize: 13 }}>
             <strong>{c.indicator}</strong>
             <div>Thấy: {c.evidence}</div>
@@ -55,7 +55,7 @@ export function GaReview({ cards, done, onChange, onAdd, onAddAll, onUndo, onReg
           <div style={{ flex: "2 1 320px" }}>
             <textarea value={c.text} rows={4} style={{ width: "100%", borderRadius: 4 }}
               onChange={e => patch(i, { text: e.target.value })} />
-            {c.warnings.map(w => <div key={w} style={{ color: "#facc15", fontSize: 12 }}>{w}</div>)}
+            {c.warnings.map(w => <div key={w} style={{ color: "var(--c-on-warning)", fontSize: 12 }}>{w}</div>)}
             <input placeholder="Góp ý cho AI (không bắt buộc)" value={c.feedback ?? ""}
               style={{ width: "100%", marginTop: 4, borderRadius: 4 }}
               onChange={e => patch(i, { feedback: e.target.value })} />
@@ -64,7 +64,7 @@ export function GaReview({ cards, done, onChange, onAdd, onAddAll, onUndo, onReg
                 onClick={async () => { setBusy(c.id); await onRegenerate(c); setBusy(""); }}>
                 {busy === c.id ? "Đang viết..." : "Viết lại"}
               </button>
-              <button type="button" className="btn" style={{ background: "#4f46e5", color: "white", border: "none" }}
+              <button type="button" className="btn" style={{ background: "var(--c-brand)", color: "white", border: "none" }}
                 disabled={!c.text.trim()} onClick={() => onAdd(c)}>
                 Add to report
               </button>

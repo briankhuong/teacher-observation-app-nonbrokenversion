@@ -36,13 +36,13 @@ export function GlossaryTool() {
     return (
         <div data-glossary>
             <button type="button" className="btn"
-                style={{ position: "fixed", right: 16, bottom: 16, zIndex: 900, background: "#0ea5e9", color: "white" }}
+                style={{ position: "fixed", right: 16, bottom: 16, zIndex: 900, background: "var(--c-brand)", color: "white" }}
                 onPointerDown={e => e.preventDefault()}
                 onClick={() => setForm({ en: picked, vi: "" })}>
                 {picked ? `Thêm "${picked}" vào từ điển` : "Từ điển"}
             </button>
             {form && (
-                <div className="scratchpad-backdrop" style={{ zIndex: 1100 }}>
+                <div className="scratchpad-backdrop theme-modal" style={{ zIndex: 1100 }}>
                     <div className="scratchpad-modal" style={{ maxWidth: 480, maxHeight: "80vh", overflowY: "auto" }}>
                         <label>Từ gốc
                             <input style={{ width: "100%" }} value={form.en}

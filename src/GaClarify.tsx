@@ -22,11 +22,11 @@ export function GaClarify({ items, busy, onChange, onConfirm, onSkip }: Props) {
                 Kiểm tra AI đã hiểu đúng ý chưa trước khi viết báo cáo
             </div>
             {items.map((c, i) => (
-                <div key={c.id} style={{ border: "1px solid #334155", borderRadius: 8, padding: 10 }}>
+                <div key={c.id} style={{ border: "1px solid var(--c-line)", borderRadius: 8, padding: 10 }}>
                     <strong>{c.indicator}</strong>
                     {FIELDS.map(([key, label]) => (
                         <div key={key} style={{ marginTop: 6 }}>
-                            <div style={{ fontSize: 11, color: "#94a3b8" }}>{label}</div>
+                            <div style={{ fontSize: 11, color: "var(--c-text-muted)" }}>{label}</div>
                             <textarea
                                 rows={2}
                                 style={{ width: "100%", fontSize: 13 }}
@@ -34,12 +34,12 @@ export function GaClarify({ items, busy, onChange, onConfirm, onSkip }: Props) {
                                 onChange={e => patch(i, { [key]: e.target.value } as Partial<ClarifiedItem>)}
                             />
                             {c.original[key] !== c[key] && (
-                                <div style={{ fontSize: 11, color: "#94a3b8" }}>Gốc: {c.original[key]}</div>
+                                <div style={{ fontSize: 11, color: "var(--c-text-muted)" }}>Gốc: {c.original[key]}</div>
                             )}
                         </div>
                     ))}
                     {[...c.questions, ...c.warnings].map(w => (
-                        <div key={w} style={{ color: "#facc15", fontSize: 12, marginTop: 4 }}>{w}</div>
+                        <div key={w} style={{ color: "var(--c-on-warning)", fontSize: 12, marginTop: 4 }}>{w}</div>
                     ))}
                     <button type="button" className="btn" style={{ marginTop: 6 }}
                         onClick={() => patch(i, { confirmed: !c.confirmed })}>
