@@ -273,7 +273,7 @@ export const EditObservationModal: React.FC<EditObservationModalProps> = ({
   };
   if (!isOpen) return null;
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop theme-modal" onClick={onClose}>
       <div className="modal-panel" onClick={(e) => e.stopPropagation()} style={{ display: "flex", flexDirection: "column", maxHeight: "90vh" }}>
         <div className="modal-header">
           <div className="modal-title">Edit Observation Metadata</div>
@@ -304,7 +304,6 @@ export const EditObservationModal: React.FC<EditObservationModalProps> = ({
                   title="Search for existing workbook by teacher name"
                   disabled={!teacherName.trim() || lookupStatus === "searching"}
                   onClick={handleWorkbookLookup}
-                  style={{ padding: '0 12px', background: '#334155', color: 'white', border: '1px solid #475569', borderLeft: 'none', cursor: 'pointer' }}
                 >
                   {lookupStatus === "searching" ? "..." : "🔍"}
                 </button>
@@ -313,19 +312,18 @@ export const EditObservationModal: React.FC<EditObservationModalProps> = ({
                   className="btn-append"
                   title="Browse OneDrive for teacher workbook"
                   onClick={() => setShowTeacherOneDrivePicker(true)}
-                  style={{ padding: '0 12px', background: '#2563eb', color: 'white', border: '1px solid #1d4ed8', borderLeft: 'none', borderRadius: '0 6px 6px 0', cursor: 'pointer' }}
                 >
                   ☁️
                 </button>
               </div>
               {lookupStatus === "no_match" && (
-                <div style={{ fontSize: '12px', color: '#fca5a5', marginTop: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(239, 68, 68, 0.1)', padding: '6px 10px', borderRadius: '4px', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
+                <div className="lookup-empty">
                   <span>No workbook found for this teacher in database.</span>
                   <span style={{ cursor: 'pointer', fontWeight: 'bold', fontSize: '18px' }} onClick={() => setLookupStatus("idle")}>×</span>
                 </div>
               )}
               {lookupStatus === "found" && (
-                <div className="lookup-picker" style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: '#1e293b', border: '1px solid #334155', borderRadius: '6px', marginTop: '4px', padding: '8px', zIndex: 10, boxShadow: '0 4px 6px rgba(0,0,0,0.3)' }}>
+                <div className="lookup-picker">
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', padding: '0 4px' }}>
                     <strong style={{ fontSize: '10px', textTransform: 'uppercase', color: '#94a3b8', letterSpacing: '0.05em' }}>Matches Found (click to use)</strong>
                     <span style={{ cursor: 'pointer', color: '#94a3b8' }} onClick={() => setLookupStatus("idle")}>×</span>
@@ -334,7 +332,6 @@ export const EditObservationModal: React.FC<EditObservationModalProps> = ({
                     <div
                       key={i}
                       className="lookup-item"
-                      style={{ padding: '6px', cursor: 'pointer', borderBottom: i < lookupResults.length - 1 ? '1px solid #334155' : 'none' }}
                       onClick={() => {
                         setWorksheetUrl(res.worksheet_url);
                         setLookupStatus("idle");
@@ -342,7 +339,7 @@ export const EditObservationModal: React.FC<EditObservationModalProps> = ({
                       onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#334155'}
                       onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                     >
-                      <div style={{ fontWeight: 600, fontSize: '13px', color: '#f8fafc' }}>{res.school_name}</div>
+                      <div className="lookup-title">{res.school_name}</div>
                       <div style={{ fontSize: '11px', color: '#94a3b8' }}>{res.campus}</div>
                     </div>
                   ))}
@@ -368,7 +365,6 @@ export const EditObservationModal: React.FC<EditObservationModalProps> = ({
                   title="Search for existing admin workbook by school name"
                   disabled={!schoolName.trim() || adminLookupStatus === "searching"}
                   onClick={handleAdminWorkbookLookup}
-                  style={{ padding: '0 12px', background: '#334155', color: 'white', border: '1px solid #475569', borderLeft: 'none', cursor: 'pointer' }}
                 >
                   {adminLookupStatus === "searching" ? "..." : "🔍"}
                 </button>
@@ -377,19 +373,18 @@ export const EditObservationModal: React.FC<EditObservationModalProps> = ({
                   className="btn-append"
                   title="Browse OneDrive for admin workbook"
                   onClick={() => setShowAdminOneDrivePicker(true)}
-                  style={{ padding: '0 12px', background: '#2563eb', color: 'white', border: '1px solid #1d4ed8', borderLeft: 'none', borderRadius: '0 6px 6px 0', cursor: 'pointer' }}
                 >
                   ☁️
                 </button>
               </div>
               {adminLookupStatus === "no_match" && (
-                <div style={{ fontSize: '12px', color: '#fca5a5', marginTop: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(239, 68, 68, 0.1)', padding: '6px 10px', borderRadius: '4px', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
+                <div className="lookup-empty">
                   <span>No admin workbook found for this school in database.</span>
                   <span style={{ cursor: 'pointer', fontWeight: 'bold', fontSize: '18px' }} onClick={() => setAdminLookupStatus("idle")}>×</span>
                 </div>
               )}
               {adminLookupStatus === "found" && (
-                <div className="lookup-picker" style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: '#1e293b', border: '1px solid #334155', borderRadius: '6px', marginTop: '4px', padding: '8px', zIndex: 10, boxShadow: '0 4px 6px rgba(0,0,0,0.3)' }}>
+                <div className="lookup-picker">
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', padding: '0 4px' }}>
                     <strong style={{ fontSize: '10px', textTransform: 'uppercase', color: '#94a3b8', letterSpacing: '0.05em' }}>Matches Found (click to use)</strong>
                     <span style={{ cursor: 'pointer', color: '#94a3b8' }} onClick={() => setAdminLookupStatus("idle")}>×</span>
@@ -398,7 +393,6 @@ export const EditObservationModal: React.FC<EditObservationModalProps> = ({
                     <div
                       key={i}
                       className="lookup-item"
-                      style={{ padding: '6px', cursor: 'pointer', borderBottom: i < adminLookupResults.length - 1 ? '1px solid #334155' : 'none' }}
                       onClick={() => {
                         setAdminWorkbookUrl(res.admin_workbook_url);
                         setAdminViewOnlyUrl(res.admin_workbook_view_url || res.admin_workbook_url);
@@ -408,7 +402,7 @@ export const EditObservationModal: React.FC<EditObservationModalProps> = ({
                       onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                     >
                       <div style={{ fontWeight: 600, fontSize: '13px', color: '#f8fafc' }}>{res.school_name}</div>
-                      <div style={{ fontSize: '11px', color: '#94a3b8' }}>{res.campus_name}</div>
+                      <div className="lookup-sub">{res.campus_name}</div>
                     </div>
                   ))}
                 </div>
@@ -472,33 +466,35 @@ export const EditObservationModal: React.FC<EditObservationModalProps> = ({
             <button type="button" className="btn" onClick={onClose}>Cancel</button>
             <button type="submit" className="btn btn-primary">Save</button>
           </div>
-          {/* Teacher OneDrive Picker */}
-          {/* Teacher OneDrive Picker */}
-          {showTeacherOneDrivePicker && (
-            <OneDrivePicker
-              mode="file"
-              title="Select Teacher Worksheet"
-              initialDriveId={oneDriveTeacherFolder?.driveId}
-              initialFolderId={oneDriveTeacherFolder?.folderId}
-              initialFolderName={oneDriveTeacherFolder?.folderName}
-              onSelect={handleTeacherOneDriveFileSelected}
-              onCancel={() => setShowTeacherOneDrivePicker(false)}
-            />
-          )}
-          {/* Admin OneDrive Picker */}
-          {showAdminOneDrivePicker && (
-            <OneDrivePicker
-              mode="file"
-              title="Select Admin Workbook"
-              initialDriveId={oneDriveAdminFolder?.driveId}
-              initialFolderId={oneDriveAdminFolder?.folderId}
-              initialFolderName={oneDriveAdminFolder?.folderName}
-              onSelect={handleAdminOneDriveFileSelected}
-              onCancel={() => setShowAdminOneDrivePicker(false)}
-            />
-          )}
+          <div className="legacy-dark">
+            {/* Teacher OneDrive Picker */}
+            {/* Teacher OneDrive Picker */}
+            {showTeacherOneDrivePicker && (
+              <OneDrivePicker
+                mode="file"
+                title="Select Teacher Worksheet"
+                initialDriveId={oneDriveTeacherFolder?.driveId}
+                initialFolderId={oneDriveTeacherFolder?.folderId}
+                initialFolderName={oneDriveTeacherFolder?.folderName}
+                onSelect={handleTeacherOneDriveFileSelected}
+                onCancel={() => setShowTeacherOneDrivePicker(false)}
+              />
+            )}
+            {/* Admin OneDrive Picker */}
+            {showAdminOneDrivePicker && (
+              <OneDrivePicker
+                mode="file"
+                title="Select Admin Workbook"
+                initialDriveId={oneDriveAdminFolder?.driveId}
+                initialFolderId={oneDriveAdminFolder?.folderId}
+                initialFolderName={oneDriveAdminFolder?.folderName}
+                onSelect={handleAdminOneDriveFileSelected}
+                onCancel={() => setShowAdminOneDrivePicker(false)}
+              />
+            )}
+          </div>
         </form>
-      </div>
-    </div>
+      </div >
+    </div >
   );
 };

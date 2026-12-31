@@ -124,7 +124,7 @@ export const EmailComposeModal: React.FC<EmailComposeModalProps> = ({
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   };
   return (
-    <div className="obs-action-modal-backdrop" style={{ zIndex: 9999, backdropFilter: "blur(2px)", backgroundColor: "rgba(0,0,0,0.5)" }}>
+    <div className="obs-action-modal-backdrop theme-modal" style={{ zIndex: 9999, backdropFilter: "blur(2px)", backgroundColor: "rgba(0,0,0,0.5)" }}>
       <div className="obs-action-modal" style={{ width: 800, maxWidth: "95vw", maxHeight: "90vh", display: "flex", flexDirection: "column", overflow: "hidden", boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1)" }}>
         {/* HEADER */}
         <div style={{ padding: "16px 24px", borderBottom: "1px solid #e5e7eb", display: "flex", justifyContent: "space-between", alignItems: "center", background: "#ffffff" }}>
@@ -178,10 +178,10 @@ export const EmailComposeModal: React.FC<EmailComposeModalProps> = ({
                   <span key={a.name} style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "4px 10px", borderRadius: 4, border: "1px solid #d1d5db", background: "#fff", fontSize: 13 }}>
                     📎 {a.name} ({Math.max(1, Math.round(a.contentBytes.length * 0.75 / 1024))} KB)
                     <button type="button" onClick={() => openAttachment(a)}
-                      style={{ background: "none", border: "none", cursor: "pointer", color: "#2563eb", fontSize: 13 }}>Xem</button>
+                      style={{ background: "none", border: "none", cursor: "pointer", color: "var(--c-brand)", fontSize: 13 }}>Xem</button>
                     <button type="button" disabled={isSending} title="Remove attachment"
                       onClick={() => setAttachments(prev => prev.filter((_, n) => n !== i))}
-                      style={{ background: "none", border: "none", cursor: "pointer", color: "#9ca3af", fontSize: 14 }}>✕</button>
+                      style={{ background: "none", border: "none", cursor: "pointer", color: "var(--c-brand)", fontSize: 14 }}>✕</button>
                   </span>
                 ))}
               </div>
@@ -191,12 +191,12 @@ export const EmailComposeModal: React.FC<EmailComposeModalProps> = ({
         {/* MAIN CONTENT AREA */}
         <div style={{ flex: 1, display: "flex", flexDirection: "column", background: "#fff", overflow: "hidden" }}>
           <div style={{ display: "flex", borderBottom: "1px solid #e5e7eb", padding: "0 24px" }}>
-            <button onClick={() => setActiveTab("edit")} style={{ padding: "12px 0", marginRight: 20, background: "none", border: "none", borderBottom: activeTab === "edit" ? "2px solid #2563eb" : "2px solid transparent", color: activeTab === "edit" ? "#2563eb" : "#6b7280", fontWeight: 500, cursor: "pointer" }}>Write</button>
+            <button onClick={() => setActiveTab("edit")} style={{ padding: "12px 0", marginRight: 20, background: "none", border: "none", borderBottom: activeTab === "edit" ? "2px solid var(--c-brand)563eb" : "2px solid transparent", color: activeTab === "edit" ? "var(--c-brand)" : "#6b7280", fontWeight: 500, cursor: "pointer" }}>Write</button>
             <button onClick={() => {
               // 🟢 FIX: Explicitly capture DOM text to state before switching to the preview tab
               handleSimpleEdit();
               setActiveTab("preview");
-            }} style={{ padding: "12px 0", background: "none", border: "none", borderBottom: activeTab === "preview" ? "2px solid #2563eb" : "2px solid transparent", color: activeTab === "preview" ? "#2563eb" : "#6b7280", fontWeight: 500, cursor: "pointer" }}>Preview</button>
+            }} style={{ padding: "12px 0", background: "none", border: "none", borderBottom: activeTab === "preview" ? "2px solid var(--c-brand)" : "2px solid transparent", color: activeTab === "preview" ? "var(--c-brand)" : "#6b7280", fontWeight: 500, cursor: "pointer" }}>Preview</button>
           </div>
           <div style={{ flex: 1, overflowY: "auto", padding: "24px", background: activeTab === "preview" ? "#f3f4f6" : "#fff" }}>
             {activeTab === "preview" ? (
@@ -236,7 +236,7 @@ export const EmailComposeModal: React.FC<EmailComposeModalProps> = ({
         {/* FOOTER */}
         <div style={{ padding: "16px 24px", background: "#f9fafb", borderTop: "1px solid #e5e7eb", display: "flex", justifyContent: "flex-end", gap: 12 }}>
           <button className="btn" onClick={onClose} disabled={isSending} style={{ background: "#fff", border: "1px solid #d1d5db" }}>Cancel</button>
-          <button className="btn btn-primary" onClick={handleSend} disabled={isSending} style={{ backgroundColor: "#2563eb", color: "white", padding: "8px 20px", display: "flex", alignItems: "center", gap: 8, opacity: isSending ? 0.7 : 1 }}>
+          <button className="btn btn-primary" onClick={handleSend} disabled={isSending} style={{ backgroundColor: "var(--c-brand)", color: "white", padding: "8px 20px", display: "flex", alignItems: "center", gap: 8, opacity: isSending ? 0.7 : 1 }}>
             {isSending ? <span>Sending...</span> : <><span>Send Email</span> <span>→</span></>}
           </button>
         </div>

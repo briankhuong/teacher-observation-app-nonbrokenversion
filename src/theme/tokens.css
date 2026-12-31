@@ -1,0 +1,46 @@
+:root {
+  /* Palette: không dùng trực tiếp trong component */
+  --p-purple-950: #2a1065;
+  --p-purple-900: #3b1785;
+  --p-purple-700: #5325ad;
+  --p-purple-200: #ddd4f4;
+  --p-purple-100: #ece7fb;
+  --p-gray-600: #65578a;
+  --p-lime-300: #c9f27b;
+  --p-lime-100: #e6f8c2;
+  --p-green-900: #22330a;
+  --p-white: #fff;
+  /* Token theo mục đích */
+  --c-page: var(--p-purple-100);
+  --c-surface: var(--p-white);
+  --c-surface-soft: var(--p-purple-100);
+  --c-line: var(--p-purple-200);
+  --c-text: var(--p-purple-950);
+  --c-text-muted: var(--p-gray-600);
+  --c-brand: var(--p-purple-700);
+  --c-brand-deep: var(--p-purple-900);
+  --c-on-brand: var(--p-white);
+  --c-on-brand-muted: #d3c5f7;
+  --c-on-brand-soft: rgba(255, 255, 255, 0.14);
+  --c-accent: var(--p-lime-300);
+  --c-on-accent: var(--p-green-900);
+  --c-success-soft: var(--p-lime-100);
+  --c-warning-soft: #fef3c7;
+  --c-on-warning: #92400e;
+  --c-status-good: #6cc04a;
+  --c-status-mixed: #f5c542;
+  --c-status-growth: #e5656b;
+  --c-success: #15803d;
+    --c-panel: #d9cef7;              /* nền bảng số liệu */
+  --c-dark-line: #1e293b;
+  --c-dark-danger: #f87171;
+    --c-perf-thriving: #15803d;
+  --c-perf-functioning: #5b21b6;
+  --c-perf-developing: #b45309;
+  /* cho popup còn giữ nền tối */
+  --c-dark-text: #e5e7eb;
+  --c-dark-text-muted: #94a3b8;
+  --font-app: "Nunito Variable", system-ui, sans-serif;
+  --radius-card: 22px;
+  --radius-pill: 999px;
+}

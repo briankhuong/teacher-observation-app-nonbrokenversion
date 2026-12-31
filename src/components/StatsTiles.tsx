@@ -1,24 +1,20 @@
 // src/components/StatsTiles.tsx
 import React, { useState } from 'react';
 import './LvaReminders.css';
-
 interface Props { stats: any; custom: any; totalOverride: string }
 const OPEN_KEY = 'statsOpenSections';
-
 const readOpen = (): Record<string, boolean> => {
   try { return JSON.parse(localStorage.getItem(OPEN_KEY) || '{}') || {}; } catch { return {}; }
 };
-
 export const StatsTiles: React.FC<Props> = ({ stats: s, custom, totalOverride }) => {
   const [open, setOpen] = useState(readOpen);
   const training = Object.entries<string>(custom.trainingDelivered?.values || {}).filter(([, v]) => v !== '');
   const total = totalOverride || training.reduce((a, [, v]) => a + (Number(v) || 0), 0) || '–';
   const perf = [
-    ['Thriving', s.thriving, '#15803d'],
-    ['Functioning', s.functioning, '#5b21b6'],
-    ['Developing', s.developing, '#b45309'],
+    ['Thriving', s.thriving, 'var(--c-perf-thriving)'],
+    ['Functioning', s.functioning, 'var(--c-perf-functioning)'],
+    ['Developing', s.developing, 'var(--c-perf-developing)'],
   ] as const;
-
   const line = (label: string, value: React.ReactNode) => (
     <div key={label} className="sp-line"><span>{label}</span><strong>{value}</strong></div>
   );
@@ -35,7 +31,6 @@ export const StatsTiles: React.FC<Props> = ({ stats: s, custom, totalOverride })
       <div className="fold-body">{body}</div>
     </details>
   );
-
   const tiles: [React.ReactNode, string, string?][] = [
     [s.visitedSchools, 'visits', 'purple'],
     [s.visitedTeachers, 'teachers', 'purple'],
@@ -43,7 +38,6 @@ export const StatsTiles: React.FC<Props> = ({ stats: s, custom, totalOverride })
     [s.lvaCount, 'videos'],
     [custom.ir?.value || '–', 'IR'],
   ];
-
   return (
     <>
       <div className="sp-grid">

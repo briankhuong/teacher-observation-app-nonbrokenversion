@@ -4,7 +4,6 @@ import {
   FIELD_KEYS, FIELD_LABELS, buildChoices, buildResolved, fieldDiffers, indicatorDiff, valueOf,
 } from "../db/resolveConflict";
 import type { FieldKey, IndicatorChoice, Source } from "../db/resolveConflict";
-
 interface Props {
   isOpen: boolean;
   onClose: () => void;
@@ -13,56 +12,25 @@ interface Props {
   serverData: any;
   defaultSource?: Source;
 }
-
 const SOURCES: Source[] = ["local", "server"];
 const SOURCE_LABEL: Record<Source, string> = { local: "On iPad", server: "On Server" };
-
 const styles: Record<string, React.CSSProperties> = {
-  overlay: {
-    position: "fixed", inset: 0, backgroundColor: "rgba(0,0,0,0.9)", zIndex: 99999,
-    display: "flex", alignItems: "center", justifyContent: "center",
-    fontFamily: "Inter, -apple-system, sans-serif",
-  },
-  modal: {
-    backgroundColor: "#0a0a0c", width: "96%", maxWidth: 1100, height: "92vh", borderRadius: 16,
-    border: "1px solid #27272a", display: "flex", flexDirection: "column", overflow: "hidden", color: "#f4f4f5",
-  },
-  header: {
-    padding: "16px 28px", borderBottom: "1px solid #18181b", display: "flex",
-    justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap",
-  },
+  overlay: { position: "fixed", inset: 0, backgroundColor: "rgba(42,16,101,0.6)", zIndex: 99999, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--font-app)" },
+  modal: { backgroundColor: "var(--c-surface)", width: "96%", maxWidth: 1100, height: "92vh", borderRadius: 22, display: "flex", flexDirection: "column", overflow: "hidden", color: "var(--c-text)" },
+  header: { padding: "16px 28px", borderBottom: "1px solid var(--c-line)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" },
   body: { flex: 1, overflowY: "auto", padding: 24, WebkitOverflowScrolling: "touch" },
-  card: {
-    marginBottom: 24, borderRadius: 12, backgroundColor: "#111113", border: "1px solid #27272a",
-    padding: "16px 20px",
-  },
-  changedCard: { backgroundColor: "rgba(168, 85, 247, 0.06)", border: "1px solid rgba(168, 85, 247, 0.3)" },
-  title: { fontSize: 15, fontWeight: 600, color: "#a1a1aa", marginBottom: 12 },
+  card: { marginBottom: 24, borderRadius: 16, backgroundColor: "var(--c-surface)", border: "1px solid var(--c-line)", padding: "16px 20px" },
+  changedCard: { backgroundColor: "var(--c-surface-soft)", border: "1px solid var(--c-brand)" },
+  title: { fontSize: 15, fontWeight: 800, color: "var(--c-text)", marginBottom: 12 },
   grid: { display: "flex", gap: 16 },
-  choice: {
-    flex: 1, padding: 12, borderRadius: 8, cursor: "pointer", border: "1px solid #27272a",
-    backgroundColor: "#18181b", fontSize: 14, whiteSpace: "pre-wrap", color: "#a1a1aa",
-  },
-  selected: { borderColor: "#6366f1", backgroundColor: "rgba(99, 102, 241, 0.08)", color: "#fff" },
-  label: { fontSize: 12, color: "#71717a", fontWeight: 600, marginBottom: 6 },
-  textarea: {
-    width: "100%", minHeight: 60, padding: 12, borderRadius: 6, fontSize: 14, marginTop: 12,
-    border: "1px dashed #3f3f46", backgroundColor: "#0a0a0c", color: "#e4e4e7", resize: "vertical",
-  },
-  btn: {
-    backgroundColor: "#18181b", color: "#d4d4d8", border: "1px solid #27272a", padding: "8px 14px",
-    borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: "pointer",
-  },
-  primary: {
-    backgroundColor: "#059669", color: "white", padding: "10px 20px", borderRadius: 8,
-    fontWeight: 600, fontSize: 14, border: "none", cursor: "pointer",
-  },
-  footer: {
-    padding: "16px 28px", borderTop: "1px solid #18181b", display: "flex",
-    justifyContent: "space-between", gap: 12,
-  },
+  choice: { flex: 1, padding: 12, borderRadius: 10, cursor: "pointer", border: "2px solid var(--c-line)", backgroundColor: "var(--c-surface)", fontSize: 14, whiteSpace: "pre-wrap", color: "var(--c-text-muted)" },
+  selected: { borderColor: "var(--c-brand)", backgroundColor: "var(--c-surface-soft)", color: "var(--c-text)" },
+  label: { fontSize: 12, color: "var(--c-text-muted)", fontWeight: 700, marginBottom: 6 },
+  textarea: { width: "100%", minHeight: 60, padding: 12, borderRadius: 8, fontSize: 14, marginTop: 12, border: "1px dashed var(--c-brand)", backgroundColor: "var(--c-surface)", color: "var(--c-text)", resize: "vertical" },
+  btn: { backgroundColor: "var(--c-surface-soft)", color: "var(--c-brand)", border: "none", padding: "8px 14px", borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: "pointer" },
+  primary: { backgroundColor: "var(--c-brand)", color: "var(--c-on-brand)", padding: "10px 20px", borderRadius: 999, fontWeight: 700, fontSize: 14, border: "none", cursor: "pointer" },
+  footer: { padding: "16px 28px", borderTop: "1px solid var(--c-line)", display: "flex", justifyContent: "space-between", gap: 12 },
 };
-
 function getDiff(oldText = "", newText = "") {
   const a = oldText.split(/(\s+)/);
   const b = newText.split(/(\s+)/);
@@ -81,7 +49,6 @@ function getDiff(oldText = "", newText = "") {
   }
   return out;
 }
-
 const flags = (i: any) =>
   [
     i?.good && "Strength",
@@ -90,10 +57,8 @@ const flags = (i: any) =>
     i?.includeInTrainerSummary && "A",
     i?.includeInTeacherPrep && "T",
   ].filter(Boolean).join(", ");
-
 const allFields = (source: Source) =>
   Object.fromEntries(FIELD_KEYS.map((k) => [k, source])) as Record<FieldKey, Source>;
-
 export const ConflictResolutionModal: React.FC<Props> = ({
   isOpen, onClose, onResolve, localData, serverData, defaultSource,
 }) => {
@@ -101,7 +66,6 @@ export const ConflictResolutionModal: React.FC<Props> = ({
   const [choices, setChoices] = useState<IndicatorChoice[]>([]);
   const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const cursor = useRef(-1);
-
   useEffect(() => {
     if (!isOpen || !localData || !serverData) return;
     const source = defaultSource || "server";
@@ -109,26 +73,21 @@ export const ConflictResolutionModal: React.FC<Props> = ({
     setChoices(buildChoices(localData, serverData, source));
     cursor.current = -1;
   }, [isOpen, localData, serverData, defaultSource]);
-
   if (!isOpen || !localData || !serverData) return null;
-
   const takeAll = (source: Source) => {
     setFields(allFields(source));
     setChoices((prev) => prev.map((c) => ({ ...c, source, edited: undefined, reviewed: true })));
   };
   const update = (id: string, patch: Partial<IndicatorChoice>) =>
     setChoices((prev) => prev.map((c) => (c.id === id ? { ...c, ...patch, reviewed: true } : c)));
-
   const changedFields = FIELD_KEYS.filter((k) => fieldDiffers(localData, serverData, k));
   const rows = choices.map((c) => ({ c, diff: indicatorDiff(c) }));
   const conflicts = rows.filter((r) => r.diff.length && !r.c.reviewed);
-
   const step = (dir: 1 | -1) => {
     if (!conflicts.length) return;
     cursor.current = (cursor.current + dir + conflicts.length) % conflicts.length;
     cardRefs.current[conflicts[cursor.current].c.id]?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
-
   return ReactDOM.createPortal(
     <div style={styles.overlay}>
       <div style={styles.modal}>
@@ -141,7 +100,6 @@ export const ConflictResolutionModal: React.FC<Props> = ({
             <button style={styles.btn} onClick={onClose}>Close</button>
           </div>
         </div>
-
         <div style={styles.body}>
           {changedFields.length > 0 && (
             <div style={{ ...styles.card, ...styles.changedCard }}>
@@ -162,7 +120,6 @@ export const ConflictResolutionModal: React.FC<Props> = ({
               ))}
             </div>
           )}
-
           {rows.map(({ c, diff }) => {
             const info = c.local || c.server;
             const base = c[c.source];
@@ -173,12 +130,12 @@ export const ConflictResolutionModal: React.FC<Props> = ({
                 style={{ ...styles.card, ...(diff.length ? styles.changedCard : {}) }}>
                 <div style={styles.title}>{info.number} {info.title}</div>
                 {textChanged && (
-                  <div style={{ marginBottom: 12, fontSize: 13, whiteSpace: "pre-wrap", color: "#e2e8f0" }}>
+                  <div style={{ marginBottom: 12, fontSize: 13, whiteSpace: "pre-wrap", color: "var(--c-text)" }}>
                     <div style={styles.label}>Changes from iPad to Server</div>
                     {getDiff(c.local?.commentText || "", c.server?.commentText || "").map((p, n) => (
                       <span key={n} style={
-                        p.type === "add" ? { color: "#4ade80", background: "rgba(34,197,94,0.2)" }
-                          : p.type === "remove" ? { color: "#f87171", textDecoration: "line-through" }
+                        p.type === "add" ? { color: "var(--c-success)", background: "rgba(34,197,94,0.2)" }
+                          : p.type === "remove" ? { color: "var(--c-danger)", textDecoration: "line-through" }
                             : undefined
                       }>{p.value}</span>
                     ))}
@@ -205,7 +162,6 @@ export const ConflictResolutionModal: React.FC<Props> = ({
             );
           })}
         </div>
-
         <div style={styles.footer}>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
             <button style={styles.btn} onClick={() => step(-1)}>Previous conflict</button>

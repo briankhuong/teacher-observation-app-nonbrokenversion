@@ -49,13 +49,13 @@ const SkeletonRow = () => (
     <div className="obs-row-left" style={{ width: "100%" }}>
       <div className="obs-row-header" style={{ marginBottom: "8px" }}>
         {/* Fake Text Bars (Dark Theme: Faint White) */}
-        <div style={{ width: "30%", height: "16px", background: "rgba(255,255,255,0.1)", borderRadius: "4px" }}></div>
+        <div style={{ width: "30%", height: "16px", background: "var(--c-line)", borderRadius: "4px" }}></div>
       </div>
       <div className="obs-meta">
         <div style={{ width: "50%", height: "12px", background: "rgba(255,255,255,0.05)", borderRadius: "4px" }}></div>
       </div>
       <div className="obs-tags-row" style={{ marginTop: "12px" }}>
-        <div style={{ width: "60px", height: "20px", background: "rgba(255,255,255,0.1)", borderRadius: "12px" }}></div>
+        <div style={{ width: "60px", height: "20px", background: "var(--c-line)", borderRadius: "12px" }}></div>
       </div>
     </div>
   </div>
@@ -2946,89 +2946,40 @@ export const DashboardShell: React.FC<DashboardProps> = ({
     const lastSync = obs.lastSync || 0; // keep for tooltip display only
     let actionButton;
     if (syncingObservationId === obs.id) {
-      // 🟢 SYNCING STATE (Spinner)
-      actionButton = (
-        <div
-          style={{
-            display: "flex", alignItems: "center", gap: "6px",
-            fontSize: "11px", fontWeight: "bold",
-            color: "#4f46e5",
-            background: "rgba(79, 70, 229, 0.1)",
-            border: "1px solid rgba(79, 70, 229, 0.3)",
-            padding: "2px 8px", borderRadius: "4px"
-          }}
-        >
-          <svg className="animate-spin" style={{ width: "12px", height: "12px" }} viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" strokeOpacity="0.25" />
-            <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-          </svg>
-          <span>Syncing...</span>
-        </div>
-      );
+      actionButton = <div className="sync-chip is-busy">Syncing...</div>;
     } else if (isSynced) {
-      // ✅ CASE A: Synced (Green Badge)
       actionButton = (
         <div
+          className="sync-chip is-synced"
           onClick={(e) => e.stopPropagation()}
           title={`Last Sync: ${new Date(lastSync).toLocaleTimeString()}`}
-          style={{
-            display: "flex", alignItems: "center", gap: "4px",
-            fontSize: "11px", fontWeight: "bold",
-            color: "#10b981",
-            background: "rgba(16, 185, 129, 0.1)",
-            border: "1px solid rgba(16, 185, 129, 0.3)",
-            padding: "2px 8px", borderRadius: "4px", cursor: "default"
-          }}
         >
-          <span>✓ Synced</span>
+          ✓ Synced
         </div>
       );
     } else if (obs.syncStatus === 'server-newer') {
-      // ⬇️ CASE B: Server has a newer version – show Update
       actionButton = (
         <button
-          onClick={(e) => {
-            e.stopPropagation();
-            handlePullFromServer(obs.id);
-          }}
+          type="button"
+          className="sync-chip is-update"
+          onClick={(e) => { e.stopPropagation(); handlePullFromServer(obs.id); }}
           title="A newer version is available on the server. Click to pull."
-          style={{
-            display: "flex", alignItems: "center", gap: "4px",
-            fontSize: "11px", fontWeight: "bold",
-            color: "#92400e",
-            background: "#fef3c7",
-            border: "1px solid #f59e0b",
-            padding: "4px 10px", borderRadius: "4px",
-            cursor: "pointer", whiteSpace: "nowrap"
-          }}
         >
-          <span>⬇️ Update</span>
+          ⬇️ Update
         </button>
       );
     } else {
-      // ☁️ CASE C: Local changes only – show Sync Now
       actionButton = (
         <button
-          onClick={(e) => {
-            e.stopPropagation();
-            handlePush(obs.id);
-          }}
+          type="button"
+          className="sync-chip is-push"
+          onClick={(e) => { e.stopPropagation(); handlePush(obs.id); }}
           title="Sync with Server"
-          style={{
-            display: "flex", alignItems: "center", gap: "4px",
-            fontSize: "11px", fontWeight: "bold",
-            color: "white",
-            background: "#4f46e5",
-            border: "none",
-            padding: "4px 10px", borderRadius: "4px",
-            cursor: "pointer", boxShadow: "0 2px 4px rgba(0,0,0,0.2)"
-          }}
         >
-          <span>☁️ Sync Now</span>
+          ☁️ Sync Now
         </button>
       );
     }
-    // -------------------------------------------------------------------------
     return (
       <div
         key={obs.id}
@@ -3104,6 +3055,9 @@ export const DashboardShell: React.FC<DashboardProps> = ({
               <span className="obs-progress">
                 {obs.progress} / {obs.totalIndicators} indicators
               </span>
+              <span className="obs-bar">
+                <i style={{ width: `${obs.totalIndicators ? (obs.progress / obs.totalIndicators) * 100 : 0}%` }} />
+              </span>
             </div>
             <div className="obs-pill-row">
               <button
@@ -3126,37 +3080,9 @@ export const DashboardShell: React.FC<DashboardProps> = ({
               >
                 Admin…
               </button>
-              {/* 🟢 NEW: DELETE BUTTON (Styled to match perfectly) */}
               <button
                 type="button"
-                className="obs-pill-button"
-                // We only override color/border to signal "Danger"
-                style={{
-                  marginLeft: '8px',
-                  color: '#d32f2f',       // Standard Danger Red
-                  borderColor: '#d32f2f', // Red border to match text
-                  backgroundColor: 'transparent' // Ensure it doesn't have a weird background
-                }}
-                title="Delete Observation"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleDeleteObservation(obs);
-                }}
-              >
-                {/* Trash Icon + Text (Optional: remove "Delete" text if you want icon only) */}
-                <i className="fa fa-trash" style={{ marginRight: '4px' }}></i>
-                Delete
-              </button>
-              {/* 🟢 NEW: EDIT METADATA BUTTON */}
-              <button
-                type="button"
-                className="obs-pill-button"
-                style={{
-                  marginLeft: '8px',
-                  color: '#007bff',
-                  borderColor: '#007bff',
-                  backgroundColor: 'transparent'
-                }}
+                className="obs-pill-button is-primary"
                 title="Edit Observation Details"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -3164,11 +3090,19 @@ export const DashboardShell: React.FC<DashboardProps> = ({
                   setShowEditModal(true);
                 }}
               >
-                <i className="fa fa-edit" style={{ marginRight: '4px' }}></i>
                 Edit
               </button>
-              {/* 🟢 END EDIT METADATA BUTTON */}
-              {/* 🟢 END NEW BUTTON */}
+              <button
+                type="button"
+                className="obs-pill-button is-danger"
+                title="Delete Observation"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleDeleteObservation(obs);
+                }}
+              >
+                Delete
+              </button>
             </div>
           </div>
           {/* ✅ ONLY 3 STRIPS (persistent workbook links) */}
@@ -3389,7 +3323,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
   }, [highlightObservationId, observations, onHighlightComplete]);
   return (
     <>
-      <div className="card">
+      <div className="card dash">
         <div className="card-header dash-header">
           <div>
             <div className="card-title">Observations</div>
@@ -3471,7 +3405,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
                 style={{ position: 'relative', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
                 onClick={() => setIsActionDashboardOpen(true)}
               >
-                <Bell size={20} color={Object.values(syncPulseResults).some(arr => arr.length > 0) ? "#dc2626" : "#64748b"} />
+                <Bell size={20} />
                 {/* Red Dot Logic */}
                 {Object.values(syncPulseResults).some(arr => arr.length > 0) && (
                   <span style={{
@@ -3492,15 +3426,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
               <button
                 type="button"
                 title="Force Sync Pulse"
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  padding: '4px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  color: '#0d9488'
-                }}
+                className="btn dash-pulse"
                 onClick={runSyncPulse}
               >
                 <Activity size={20} />
@@ -3790,7 +3716,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
       {
         actionModal && modalObservation && (
           <div
-            className="obs-action-modal-backdrop"
+            className="obs-action-modal-backdrop theme-modal"
             onClick={() => setActionModal(null)}
           >
             <div className="obs-action-modal" onClick={(e) => e.stopPropagation()}>
@@ -4237,7 +4163,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
       }
       {
         msgModal && (
-          <div className="obs-action-modal-backdrop" onClick={() => setMsgModal(null)}>
+          <div className="obs-action-modal-backdrop theme-modal" onClick={() => setMsgModal(null)}>
             <div
               className="obs-action-modal"
               style={{ width: 560, minWidth: 360, maxWidth: "95vw", maxHeight: "90vh", borderRadius: 4, overflow: "auto", resize: "both" }}
@@ -4286,7 +4212,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
                   onClick={() => copyText(msgModal.steps)}>
                   Copy next steps
                 </button>
-                <button type="button" className="btn" style={{ background: "#4f46e5", color: "white" }}
+                <button type="button" className="btn" style={{ background: "var(--c-brand)", color: "white" }}
                   onClick={async () => { await copyText(msgModal.text); setMsgModal(null); }}>
                   Copy message
                 </button>
@@ -4333,7 +4259,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
       {/* Bulk Admin Modal */}
       {
         showBulkAdminModal && (
-          <div className="modal-backdrop" onClick={() => setShowBulkAdminModal(false)} style={{ zIndex: 1100 }}>
+          <div className="modal-backdrop theme-modal" onClick={() => setShowBulkAdminModal(false)} style={{ zIndex: 1100 }}>
             <div className="modal-panel" style={{ width: "700px", maxHeight: "80vh" }} onClick={(e) => e.stopPropagation()}>
               <div className="modal-header">
                 <div className="modal-title">Bulk Admin Actions</div>
@@ -4434,7 +4360,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
                   className="btn"
                   onClick={handleBulkAdminMerge}
                   disabled={bulkSelectedIds.size === 0 || bulkMerging}
-                  style={{ background: "#4f46e5", color: "white" }}
+                  style={{ background: "var(--c-brand)", color: "white" }}
                 >
                   {bulkMerging ? "Merging..." : "Merge Admin Workbooks"}
                 </button>
@@ -4476,7 +4402,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
       {/* ---------- PERFORMANCE RATING MODAL (replaces confirm toast) ---------- */}
       {
         showPerformanceModal && pendingSyncObs && (
-          <div className="modal-backdrop" onClick={() => setShowPerformanceModal(false)} style={{ zIndex: 1200 }}>
+          <div className="modal-backdrop theme-modal" onClick={() => setShowPerformanceModal(false)} style={{ zIndex: 1200 }}>
             <div className="modal-panel" style={{ maxWidth: '450px' }} onClick={(e) => e.stopPropagation()}>
               <div className="modal-header">
                 <div className="modal-title">Performance Rating Required</div>
@@ -4508,7 +4434,7 @@ export const DashboardShell: React.FC<DashboardProps> = ({
                 <button className="btn" onClick={() => setShowPerformanceModal(false)}>Cancel</button>
                 <button
                   className="btn"
-                  style={{ background: '#4f46e5', color: 'white' }}
+                  style={{ background: 'var(--c-brand)', color: 'white' }}
                   onClick={async () => {
                     const select = document.getElementById('performance-select') as HTMLSelectElement;
                     const rating = select.value as PerformanceRating;
@@ -4615,7 +4541,7 @@ export const ActionDashboardModal: React.FC<{
     );
   };
   return (
-    <div className="modal-backdrop" onClick={onClose} style={{ zIndex: 1000 }}>
+    <div className="modal-backdrop theme-modal" onClick={onClose} style={{ zIndex: 1000 }}>
       <div
         className="modal-panel"
         style={{ width: "600px", maxHeight: "85vh" }}

@@ -216,18 +216,18 @@ const App: React.FC = () => {
             {isSyncing && <span className="sync-spinner"> 🔄 Syncing...</span>}
           </span>
           <nav className={`main-nav ${menuOpen ? 'open' : ''}`} onClick={() => setMenuOpen(false)}>
-            <button type="button" className="btn-ghost" onClick={goToDashboard}>Dashboard<LvaBadge /></button>
-            <button type="button" className="btn-ghost" onClick={goToPlanning}>Planning</button>
+            <button type="button" className={`btn-ghost ${screen === "dashboard" ? "is-active" : ""}`} onClick={goToDashboard}>Dashboard<LvaBadge /></button>
+            <button type="button" className={`btn-ghost ${screen === "planning" ? "is-active" : ""}`} onClick={goToPlanning}>Planning</button>
             <button
               type="button"
-              className="btn-ghost"
+              className={`btn-ghost ${screen === "speech" ? "is-active" : ""}`}
               style={{ opacity: canGrade ? 1 : 0.4 }}
               onClick={() => canGrade ? setScreen("speech") : alert("Tính năng chưa mở cho tài khoản này")}
             >
               🎙 Recording
             </button>
-            <button type="button" className="btn-ghost" onClick={goToTeachers}>Teachers</button>
-            <button type="button" className="btn-ghost" onClick={goToSchools}>Schools</button>
+            <button type="button" className={`btn-ghost ${screen === "teachers" ? "is-active" : ""}`} onClick={goToTeachers}>Teachers</button>
+            <button type="button" className={`btn-ghost ${screen === "schools" ? "is-active" : ""}`} onClick={goToSchools}>Schools</button>
             {trainerName && (
               <button type="button" className="btn-ghost nav-only-narrow" onClick={() => setShowSettings(true)}>
                 Settings ({trainerName})
@@ -750,37 +750,16 @@ const NewObservationForm: React.FC<NewObservationFormProps> = ({
     onCreate({ observationId: obs.id, ...meta, teacherWorkbookUrl: finalWorksheetUrl || null } as any);
   };
   // --- STYLES FOR DARK THEME ---
-  const darkInputStyle = {
-    background: '#2d3748',
-    color: 'white',
-    border: '1px solid #4a5568',
-    width: '100%'
-  };
-  const darkLabelStyle = {
-    color: '#cbd5e0',
-    display: 'block',
-    marginBottom: '6px',
-    fontSize: '0.9rem',
-    fontWeight: 500
-  };
+  const darkInputStyle = { width: '100%' };
+  const darkLabelStyle = { color: 'var(--c-text-muted)', display: 'block', marginBottom: '6px', fontSize: '0.9rem', fontWeight: 600 };
   return (
-    <div className="modal-backdrop" onClick={onCancel} style={{
-      position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', // Darker backdrop
-      display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50
-    }}>
-      {/* 🌑 DARK + STICKY CONTAINER */}
-      <div className="modal-panel" onClick={(e) => e.stopPropagation()} style={{
-        display: 'flex', flexDirection: 'column',
-        maxHeight: '90vh', width: '100%', maxWidth: '500px',
-        background: '#1a202c', // Dark BG
-        color: 'white',
-        borderRadius: '12px', overflow: 'hidden',
-        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)'
-      }}>
+    <div className="modal-backdrop theme-modal" onClick={onCancel}>
+      <div className="modal-panel" onClick={(e) => e.stopPropagation()}
+        style={{ display: 'flex', flexDirection: 'column', width: '100%', maxWidth: '500px', overflow: 'hidden' }}>
         {/* HEADER */}
-        <div className="modal-header" style={{ flexShrink: 0, borderBottom: '1px solid #2d3748', padding: '16px 20px' }}>
+        <div className="modal-header" style={{ flexShrink: 0, borderBottom: '1px solid  var(--c-surface)', padding: '16px 20px' }}>
           <div className="modal-title" style={{ fontSize: '1.25rem', fontWeight: 600 }}>New observation</div>
-          <button type="button" className="btn" onClick={onCancel} style={{ color: '#a0aec0', fontSize: '1.5rem', lineHeight: 1 }}>×</button>
+          <button type="button" className="btn" onClick={onCancel} style={{ color: 'var(--c-text-muted)', fontSize: '1.5rem', lineHeight: 1 }}>×</button>
         </div>
         {/* BODY */}
         <form id="create-obs-form" className="modal-body" onSubmit={handleSubmit} style={{ flexGrow: 1, overflowY: 'auto', padding: '20px' }}>
@@ -806,8 +785,8 @@ const NewObservationForm: React.FC<NewObservationFormProps> = ({
             {showSuggestions && teacherSuggestions.length > 0 && (
               <div style={{
                 position: 'absolute', top: '100%', left: 0, right: 0,
-                background: '#2d3748', // Dark Dropdown BG
-                border: '1px solid #4a5568', // Dark Border
+                background: ' var(--c-surface)', // Dark Dropdown BG
+                border: '1px solid var(--c-line)', // Dark Border
                 borderRadius: '0 0 6px 6px',
                 zIndex: 50, maxHeight: '200px', overflowY: 'auto',
                 boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.5)'
@@ -815,19 +794,19 @@ const NewObservationForm: React.FC<NewObservationFormProps> = ({
                 {teacherSuggestions.map(t => (
                   <div key={t.id}
                     onClick={() => handleSelectTeacher(t)}
-                    style={{ padding: '10px 12px', cursor: 'pointer', borderBottom: '1px solid #4a5568' }}
-                    onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#4a5568'}
-                    onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#2d3748'}
+                    style={{ padding: '10px 12px', cursor: 'pointer', borderBottom: '1px solid var(--c-line)' }}
+                    onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--c-line)'}
+                    onMouseLeave={(e) => e.currentTarget.style.backgroundColor = ' var(--c-surface)'}
                   >
-                    <strong style={{ color: 'white' }}>{t.name}</strong>
-                    <div style={{ fontSize: '0.85em', color: '#a0aec0' }}>
+                    <strong style={{ color: 'var(--c-text)' }}>{t.name}</strong>
+                    <div style={{ fontSize: '0.85em', color: 'var(--c-text-muted)' }}>
                       {t.school_name} ({t.campus})
                     </div>
                   </div>
                 ))}
               </div>
             )}
-            <div className="hint" style={{ marginTop: '6px', fontSize: '0.85em', color: '#a0aec0' }}>
+            <div className="hint" style={{ marginTop: '6px', fontSize: '0.85em', color: 'var(--c-text-muted)' }}>
               {selectedTeacherId
                 ? "✅ Teacher selected from database."
                 : "Typing a name that doesn't exist will create a new teacher."}
@@ -843,7 +822,7 @@ const NewObservationForm: React.FC<NewObservationFormProps> = ({
                 onChange={(e) => setAutoCreate(e.target.checked)}
                 style={{ width: 'auto', margin: 0 }}
               />
-              <label htmlFor="chk-auto" style={{ margin: 0, fontWeight: 600, color: '#63b3ed', cursor: 'pointer' }}>
+              <label htmlFor="chk-auto" style={{ margin: 0, fontWeight: 600, color: 'var(--c-brand)', cursor: 'pointer' }}>
                 ✨ Auto-create Excel Workbook?
               </label>
             </div>
@@ -878,13 +857,13 @@ const NewObservationForm: React.FC<NewObservationFormProps> = ({
                   style={{ ...darkInputStyle, marginTop: '8px' }}
                 />
                 {emailSearchStatus === "no_match" && (
-                  <div style={{ fontSize: '12px', color: '#fca5a5', marginTop: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(239, 68, 68, 0.1)', padding: '6px 10px', borderRadius: '4px', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--c-danger)', marginTop: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(239, 68, 68, 0.1)', padding: '6px 10px', borderRadius: '4px', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
                     <span>No workbook found for this email.</span>
                     <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                       <button
                         type="button"
                         className="btn btn-ghost"
-                        style={{ fontSize: '11px', color: '#2563eb', textDecoration: 'underline' }}
+                        style={{ fontSize: '11px', color: 'var(--c-brand)', textDecoration: 'underline' }}
                         onClick={() => setShowOneDrivePicker(true)}
                       >
                         Browse OneDrive
@@ -986,14 +965,9 @@ const NewObservationForm: React.FC<NewObservationFormProps> = ({
           />
         )}
         {/* 3. FOOTER */}
-        <div className="modal-footer" style={{
-          flexShrink: 0, padding: '16px', borderTop: '1px solid #2d3748', background: '#1a202c',
-          display: 'flex', justifyContent: 'flex-end', gap: '10px'
-        }}>
-          <button type="button" className="btn" onClick={onCancel} style={{ background: '#4a5568', color: 'white', border: 'none' }}>
-            Cancel
-          </button>
-          <button type="submit" form="create-obs-form" className="btn btn-primary" disabled={isSubmitting} style={{ background: '#3182ce', color: 'white', border: 'none', opacity: isSubmitting ? 0.7 : 1 }}>
+        <div className="modal-footer" style={{ flexShrink: 0, padding: '16px', borderTop: '1px solid var(--c-line)' }}>
+          <button type="button" className="btn" onClick={onCancel}>Cancel</button>
+          <button type="submit" form="create-obs-form" className="btn btn-primary" disabled={isSubmitting}>
             {isSubmitting ? "Creating..." : "Create & open"}
           </button>
         </div>

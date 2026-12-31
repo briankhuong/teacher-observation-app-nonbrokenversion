@@ -110,7 +110,7 @@ export const OneDrivePicker: React.FC<OneDrivePickerProps> = ({
     onSelect({ name: current.name, driveId, itemId: folderId });
   };
   return (
-    <div className="modal-backdrop">
+    <div className="modal-backdrop theme-modal">
       <div className="modal-panel" style={{ height: "80vh", display: "flex", flexDirection: "column" }}>
         {/* HEADER */}
         <div className="modal-header">
@@ -118,7 +118,7 @@ export const OneDrivePicker: React.FC<OneDrivePickerProps> = ({
           <button onClick={onCancel} className="btn">×</button>
         </div>
         {/* BREADCRUMBS */}
-        <div style={{ padding: "10px 20px", borderBottom: "1px solid #eee", background: "#f9fafb", fontSize: "14px", display: "flex", alignItems: "center", gap: "8px" }}>
+        <div style={{ padding: "10px 20px", borderBottom: "1px solid #eee", background: "var(--c-surface-soft)", fontSize: "14px", display: "flex", alignItems: "center", gap: "8px" }}>
           {/* 🔼 Navigate to parent folder */}
           <button
             type="button"
@@ -171,7 +171,7 @@ export const OneDrivePicker: React.FC<OneDrivePickerProps> = ({
                 <span
                   style={{
                     cursor: "pointer",
-                    color: i === breadcrumbs.length - 1 ? "black" : "#2563eb",
+                    color: i === breadcrumbs.length - 1 ? "var(--c-text)" : "var(--c-brand)",
                     fontWeight: i === breadcrumbs.length - 1 ? "600" : "400"
                   }}
                   onClick={() => handleBreadcrumbClick(i)}

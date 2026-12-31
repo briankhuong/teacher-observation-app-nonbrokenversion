@@ -266,7 +266,7 @@ export const LvaReminders: React.FC = () => {
         </div>
       )}
       {drafts.length > 0 && (
-        <div className="modal-backdrop">
+        <div className="modal-backdrop theme-modal">
           <div className="modal-panel lva-modal">
             {drafts.map((d, n) => (
               <div key={d.items[0].key} className="lva-group">

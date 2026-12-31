@@ -340,14 +340,14 @@ export const TrainerSettingsModal: React.FC<{ open: boolean; onClose: () => void
     const id = settings[`${prefix}_item_id`];
     // @ts-ignore
     const name = settings[`${prefix}_name`];
-    if (name) return <span style={{ color: '#059669', fontWeight: 600 }}>Selected: {name}</span>;
-    if (id) return <span style={{ color: '#2563eb' }}>✅ Configured (ID set)</span>;
-    return <span style={{ color: '#9ca3af' }}>Not configured</span>;
+    if (name) return <span style={{ color: 'var(--c-success)', fontWeight: 600 }}>Selected: {name}</span>;
+    if (id) return <span style={{ color: 'var(--c-brand)' }}>✅ Configured (ID set)</span>;
+    return <span style={{ color: 'var(--c-text-muted)' }}>Not configured</span>;
   };
   if (!open) return null;
   return (
     <>
-      <div className="modal-backdrop">
+      <div className="modal-backdrop theme-modal">
         <div className="modal-panel">
           <div className="modal-header">
             <div className="modal-title">Trainer Settings</div>
@@ -476,7 +476,6 @@ export const TrainerSettingsModal: React.FC<{ open: boolean; onClose: () => void
                       className="input"
                       type="text"
                       placeholder="https://outlook.office.com/bookwithme/..."
-                      style={{ width: "100%", padding: "8px", borderRadius: "6px", border: "1px solid #d1d5db" }}
                       value={settings.booking_url || ""}
                       onChange={(e) => setSettings(prev => ({ ...prev, booking_url: e.target.value }))}
                     />
@@ -488,7 +487,6 @@ export const TrainerSettingsModal: React.FC<{ open: boolean; onClose: () => void
                       className="input"
                       type="text"
                       placeholder="e.g. 0912 345 678"
-                      style={{ width: "100%", padding: "8px", borderRadius: "6px", border: "1px solid #d1d5db" }}
                       value={settings.phone_number || ""}
                       onChange={(e) => setSettings(prev => ({ ...prev, phone_number: e.target.value }))}
                     />
@@ -515,7 +513,7 @@ export const TrainerSettingsModal: React.FC<{ open: boolean; onClose: () => void
       )}
       {/* Distribution Progress Modal */}
       {distributeStatus?.active && (
-        <div className="modal-backdrop">
+        <div className="modal-backdrop theme-modal">
           <div className="modal-panel" style={{ maxWidth: '500px' }}>
             <div className="modal-header">
               <div className="modal-title">
