@@ -72,7 +72,7 @@ const plain = (s) => String(s || "").trim().replace(/\s+/g, " ").replace(/[.!]+$
 // Ghép 3 trường thành một đoạn tiếng Anh liền, giống cách bạn đưa ví dụ trong playground
 function buildInput(item) {
     const next = plain(item.nextSteps).replace(/\s*>\s*/g, " so that ");
-    return `${plain(item.evidence)}. ${plain(item.impact)}. ${next}.`;
+    return `Background: ${plain(item.evidence)}. Impact: ${plain(item.impact)}. Next step: ${next}.`;
 }
 // Chèn từ điển ngay trước mục "# FINAL CHECK" của prompt
 function withGlossary(prompt, terms, extra = "") {
@@ -140,7 +140,7 @@ async function mapLimit(list, limit, fn) {
 //     }
 //     return out;
 // }
-// const textOf = (i) => `${i.evidence} ${i.impact} ${i.nextSteps}`;
+// const textOf = (i) => `${i.impact} ${i.nextSteps}`;
 // async function writeSingle(groq, item, userTerms) {
 //     const input = buildInput(item);
 //     const system = withGlossary(REPORT_PROMPT, pickTerms(textOf(item), userTerms));
@@ -154,7 +154,12 @@ async function mapLimit(list, limit, fn) {
 //         return { text: await writeOneWithGroq(groq, system, user), fb: true };
 //     }
 // }
-// async function generateTexts(groq, items, userTerms) {
+// // Bỏ cảnh báo lỗi từ khi từ bị trích không có trong đoạn văn
+const realIssue = (issue, text) => {
+    if (!/sai từ|từ tiếng Việt|tối nghĩa/i.test(issue)) return true;
+    const quoted = [...String(issue).matchAll(/["“]([^"“”]+)["”]/g)].map(m => m[1].normalize("NFC").toLowerCase());
+    return !quoted.length || quoted.some(q => text.normalize("NFC").toLowerCase().includes(q));
+};
 //     let usedFallback = false;
 //     const texts = new Array(items.length).fill("");
 //     const single = async (idx) => {
@@ -211,7 +216,7 @@ async function callGeminiWithFallback(payload) {
         return { text, usedFallback: true };
     }
 }
-const textOf = (i) => `${i.evidence} ${i.impact} ${i.nextSteps}`;
+const textOf = (i) => `${i.impact} ${i.nextSteps}`;
 async function generateTexts(groq, items, userTerms) {
     let usedFallback = false;
     const texts = new Array(items.length).fill("");
@@ -293,7 +298,7 @@ export function registerGaReport(router, groq) {
         try {
             const items = req.body?.items;
             const userTerms = Array.isArray(req.body.glossary) ? req.body.glossary : [];
-            const textOf = (i) => `${i.evidence} ${i.impact} ${i.nextSteps}`;
+            const textOf = (i) => `${i.impact} ${i.nextSteps}`;
             const terms = pickTerms(items.map(textOf).join(" . "), userTerms);
             if (!items?.length) return res.status(400).json({ error: "No items" });
             const gen = await generateTexts(groq, items, userTerms);
@@ -321,7 +326,7 @@ export function registerGaReport(router, groq) {
                     temperature: 0,
                     response_format: { type: "json_object" },
                     messages: [
-                        { role: "system", content: `So từng "text" tiếng Việt với ghi chú gốc (evidence, impact, nextSteps). Chỉ liệt kê: ý bị THÊM, ý bị THIẾU, sai người thực hiện, từ tiếng Việt sai hoặc tối nghĩa. Không viết lại. Trả JSON {"results":[{"id":"","issues":[""]}]}, issues viết tiếng Việt, để [] nếu đạt.` },
+                        { role: "system", content: `So từng "text" tiếng Việt với ghi chú gốc (evidence, impact, nextSteps). Đoạn văn chỉ gồm đề xuất và mục đích của đề xuất. evidence chỉ là bối cảnh: không có trong đoạn văn là ĐÚNG, không báo thiếu. Nếu đoạn văn kể hoặc ám chỉ việc đã xảy ra trong tiết học thì báo "Lộ evidence: ...". Không tính là thêm ý khi: ảnh hưởng dạng vấn đề được viết thành mục đích (để, nhằm, giúp), hoặc câu mở đầu nêu tình huống chung (Khi học sinh...). Chỉ liệt kê: ý bị THÊM, ý bị THIẾU, sai người thực hiện, từ tiếng Việt sai hoặc tối nghĩa. Không viết lại. Trả JSON {"results":[{"id":"","issues":[""]}]}, issues viết tiếng Việt, để [] nếu đạt.` },
                         {
                             role: "user", content: JSON.stringify(cards.filter(c => c.text).map(
                                 ({ id, evidence, impact, nextSteps, text }) => ({ id, evidence, impact, nextSteps, text })))
@@ -331,14 +336,12 @@ export function registerGaReport(router, groq) {
                 const found = JSON.parse(check.choices[0]?.message?.content || "{}").results;
                 for (const c of cards.filter(c => c.text)) {
                     const r = found?.find(x => x.id === c.id);
-                    c.warnings.push(...(r ? r.issues || [] : ["Chưa soát được đoạn này"]));
+                    c.warnings.push(...(r ? (r.issues || []).filter(x => realIssue(x, c.text)) : ["Chưa soát được đoạn này"]));
                 }
             } catch (e) {
                 console.error("Review error:", e);
                 cards.forEach(c => c.warnings.push("Chưa soát được đoạn này"));
             }
-            // if (usedFallback) cards.forEach(c => c.warnings.push("Gemini lỗi, đoạn này do gpt-oss viết"));
-            if (usedFallback) cards.forEach(c => c.warnings.push("Gemini Flex quá tải, hệ thống đã tự động xử lý qua Gemini Standard"));
             res.json({ cards });
         } catch (error) {
             console.error("GA report error:", error);

@@ -2857,8 +2857,11 @@ export const DashboardShell: React.FC<DashboardProps> = ({
     }
   };
   const openTeacherMessage = async (obs: DashboardObservationRow) => {
+    const opening = obs.supportType === "LVA"
+      ? "sharing your lesson video with me"
+      : "welcoming me into your classroom";
     const recognition =
-      `welcoming me into your classroom and for the time and effort you put into preparing and teaching Unit ${obs.unit}, Lesson ${obs.lesson}. I really appreciated your openness to sharing your teaching and talking it through together.`;
+      `${opening} and for the time and effort you put into preparing and teaching Unit ${obs.unit}, Lesson ${obs.lesson}. I really appreciated your openness to sharing your teaching and talking it through together.`;
     const full = await loadFullObservation(obs.id);
     const ticked = normalizeIndicators(full).filter((i: any) => i.includeInTeacherPrep);
     const steps = ticked

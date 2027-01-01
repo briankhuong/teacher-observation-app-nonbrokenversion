@@ -219,3 +219,8 @@ body:has(.page, .workspace-root), #root:has(.page, .workspace-root) { background
 .card.page .table-wrapper { overflow-x: auto; } 
 .card.page .filter-secondary-row,
 .card.page .filter-tabs-row { flex-wrap: wrap; }
+/* Export preview: grow with its content instead of stopping at screen height */
+.workspace-root .export-preview-panel {
+  max-height: none;
+  overflow: visible;
+}

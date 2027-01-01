@@ -1,5 +1,5 @@
 // src/utils/gaReport.ts : phân loại bằng code, không dùng AI
-export type GaItem = { id: string; indicator: string; context: string; evidence: string; impact: string; nextSteps: string; source?: string };
+export type GaItem = { id: string; indicator: string; context: string; evidence: string; impact: string; nextSteps: string; source?: string; sources?: string[] };
 export type ParsedItem = GaItem & { source: string };
 export type GaFlag = "includeInTrainerSummary" | "includeInTeacherPrep";
 type Source = {
@@ -76,6 +76,24 @@ export function removeParagraph(box: string | null | undefined, para: string): s
     if (!para.trim() || at < 0) return null;
     parts.splice(at, 1);
     return parts.map(p => p.trim()).filter(Boolean).join("\n\n");
+}
+/* ---------- Gộp các điểm cùng tiêu chí thành một đoạn ---------- */
+export function groupByIndicator(items: GaItem[]): GaItem[] {
+    const join = (a: string, b: string) => `${a.trim().replace(/[.\s]+$/, "")}. ${b.trim()}`;
+    const groups = new Map<string, GaItem>();
+    for (const it of items) {
+        const own = it.sources ?? (it.source ? [it.source] : []);
+        const g = groups.get(it.indicator);
+        if (!g) { groups.set(it.indicator, { ...it, sources: own }); continue; }
+        groups.set(it.indicator, {
+            ...g,
+            evidence: join(g.evidence, it.evidence),
+            impact: join(g.impact, it.impact),
+            nextSteps: join(g.nextSteps, it.nextSteps),
+            sources: [...(g.sources ?? []), ...own],
+        });
+    }
+    return [...groups.values()];
 }
 /* ---------- Gọi server ---------- */
 export type GaCard = GaItem & { text: string; warnings: string[]; approved?: boolean; feedback?: string };

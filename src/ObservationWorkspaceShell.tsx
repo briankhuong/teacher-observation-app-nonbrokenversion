@@ -48,7 +48,7 @@ import { stitchHandwritingBatches } from "./utils/imageStitcher";
 import { transcribeWithGroq } from "./utils/transcribe";
 import { GlossaryTool, loadGlossary } from "./GlossaryTool";
 import { GaReview } from "./GaReview";
-import { parseGaNotes, writeGaReport, clarifyGaItems, prepareTeacherNotes, prepStatus, currentSources, appendParagraph, removeParagraph } from "./utils/gaReport";
+import { parseGaNotes, groupByIndicator, writeGaReport, clarifyGaItems, prepareTeacherNotes, prepStatus, currentSources, appendParagraph, removeParagraph } from "./utils/gaReport";
 import type { GaCard, ClarifiedItem, ParsedItem, PrepEntry, PrepDraft, AdminDoneEntry } from "./utils/gaReport";
 import { GaClarify } from "./GaClarify";
 import { NextStepTextarea } from "./NextStepTextarea";
@@ -1299,7 +1299,7 @@ export const ObservationWorkspaceShell: React.FC<
     try {
       const items = confirmed.map(({ id, indicator, context, evidence, impact, nextSteps, source }) =>
         ({ id, indicator, context, evidence, impact, nextSteps, source }));
-      const { cards } = await writeGaReport(MERGE_SERVER_BASE, items, await loadGlossary());
+      const { cards } = await writeGaReport(MERGE_SERVER_BASE, groupByIndicator(items), await loadGlossary());
       setClarifyItems([]);
       setGaCards(cards);          // không còn xoá ô báo cáo
     } catch (err) {
@@ -1310,9 +1310,9 @@ export const ObservationWorkspaceShell: React.FC<
     }
   };
   const regenerateCard = async (c: GaCard) => {
-    const { id, indicator, context, evidence, impact, nextSteps, source } = c;
+    const { id, indicator, context, evidence, impact, nextSteps, source, sources } = c;
     const item = {
-      id, indicator, context, evidence, impact, nextSteps, source,
+      id, indicator, context, evidence, impact, nextSteps, source, sources,
       previous: c.text, feedback: [c.feedback, ...c.warnings].filter(Boolean).join("; ")
     };
     try {
@@ -1329,11 +1329,13 @@ export const ObservationWorkspaceShell: React.FC<
     const para = `- ${text}`;
     setAdminPreview(prev => prev ? { ...prev, trainerSummary: appendParagraph(prev.trainerSummary, para) } : prev);
     setAdminSummaryVN(prev => appendParagraph(prev, para));
-    if (card.source) {
+    const sources = card.sources ?? (card.source ? [card.source] : []);
+    if (sources.length) {
+      const addedAt = Date.now();
       setIndicators(prev => prev.map(ind => ind.number === card.indicator
         ? {
-          ...ind, adminDone: [...(ind.adminDone || []).filter(d => d.source !== card.source),
-          { source: card.source!, text: para, addedAt: Date.now() }]
+          ...ind, adminDone: [...(ind.adminDone || []).filter(d => !sources.includes(d.source)),
+          ...sources.map(source => ({ source, text: para, addedAt }))]
         }
         : ind));
     }
@@ -1349,13 +1351,16 @@ export const ObservationWorkspaceShell: React.FC<
       setAdminSummaryVN(removed);
     }
     setIndicators(prev => prev.map(ind => ind.number === d.indicator
-      ? { ...ind, adminDone: (ind.adminDone || []).filter(x => x.source !== d.source) } : ind));
+      ? { ...ind, adminDone: (ind.adminDone || []).filter(x => x.text !== d.text) } : ind));
     isDirtyRef.current = true;
   };
   const adminDoneList = indicators.flatMap(ind => {
     if (!ind.adminDone?.length) return [];
     const live = new Set(parseGaNotes([{ ...ind, includeInTrainerSummary: true }]).items.map(i => i.source));
-    return ind.adminDone.map(d => ({ indicator: ind.number, source: d.source, text: d.text, live: live.has(d.source) }));
+    return [...new Set(ind.adminDone.map(d => d.text))].map(text => {
+      const same = ind.adminDone!.filter(d => d.text === text);
+      return { indicator: ind.number, source: same[0].source, text, live: same.every(d => live.has(d.source)) };
+    });
   });
   const [canvasDirty, setCanvasDirty] = useState(false);
   useEffect(() => {
