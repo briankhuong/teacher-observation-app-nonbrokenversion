@@ -51,6 +51,8 @@ import { GaReview } from "./GaReview";
 import { parseGaNotes, groupByIndicator, writeGaReport, clarifyGaItems, prepareTeacherNotes, prepStatus, currentSources, appendParagraph, removeParagraph } from "./utils/gaReport";
 import type { GaCard, ClarifiedItem, ParsedItem, PrepEntry, PrepDraft, AdminDoneEntry } from "./utils/gaReport";
 import { GaClarify } from "./GaClarify";
+import { AdminOpening } from "./AdminOpening";
+import { applyOpening, syncCount } from "./utils/adminOpening";
 import { NextStepTextarea } from "./NextStepTextarea";
 import { NextStepsManager } from "./NextStepsManager";
 import { PrepPanel } from "./PrepPanel";
@@ -1327,8 +1329,8 @@ export const ObservationWorkspaceShell: React.FC<
     const text = card.text.trim();
     if (!text) return;
     const para = `- ${text}`;
-    setAdminPreview(prev => prev ? { ...prev, trainerSummary: appendParagraph(prev.trainerSummary, para) } : prev);
-    setAdminSummaryVN(prev => appendParagraph(prev, para));
+    setAdminPreview(prev => prev ? { ...prev, trainerSummary: syncCount(appendParagraph(prev.trainerSummary, para)) } : prev);
+    setAdminSummaryVN(prev => syncCount(appendParagraph(prev, para)));
     const sources = card.sources ?? (card.source ? [card.source] : []);
     if (sources.length) {
       const addedAt = Date.now();
@@ -1342,8 +1344,15 @@ export const ObservationWorkspaceShell: React.FC<
     setGaCards(prev => prev.filter(c => c.id !== card.id));
     isDirtyRef.current = true;
   };
+  const insertOpening = (opening: string) => {
+    const next = applyOpening(adminPreview?.trainerSummary, opening);
+    setAdminPreview(prev => prev ? { ...prev, trainerSummary: next } : prev);
+    setAdminSummaryVN(next);
+    isDirtyRef.current = true;
+  };
   const undoReport = (d: { indicator: string; source: string; text: string }) => {
-    const removed = removeParagraph(adminPreview?.trainerSummary, d.text);
+    const left = removeParagraph(adminPreview?.trainerSummary, d.text);
+    const removed = left === null ? null : syncCount(left);
     if (removed === null) {
       alert("Đoạn này đã được sửa tay trong ô báo cáo nên app không tự xoá được. Hãy xoá tay nếu cần.");
     } else {
@@ -2153,6 +2162,12 @@ export const ObservationWorkspaceShell: React.FC<
                 onAddAll={() => gaCards.filter(c => c.text.trim()).forEach(addToReport)}
                 onUndo={undoReport}
                 onRegenerate={regenerateCard}
+              />
+              <AdminOpening
+                teacherName={teacherName}
+                unit={unit}
+                good={indicators.filter(i => i.good).map(i => ({ number: i.number, hasGa: /\(\s*GA\s*\)/i.test(i.commentText) }))}
+                onInsert={insertOpening}
               />
               {/* 🟢 NEW: Side-by-side flex container */}
               <div style={{ display: "flex", gap: "16px", marginBottom: 16 }}>
