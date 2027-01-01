@@ -217,6 +217,9 @@ async function callGeminiWithFallback(payload) {
     }
 }
 const textOf = (i) => `${i.impact} ${i.nextSteps}`;
+// Chia kiểu mở đầu cho từng đoạn để báo cáo không lặp "Để..."
+const OPENINGS = ["situation", "action-then-benefit", "purpose", "action"];
+const openingFor = (n) => OPENINGS[n % OPENINGS.length];
 async function generateTexts(groq, items, userTerms) {
     let usedFallback = false;
     const texts = new Array(items.length).fill("");
@@ -224,9 +227,10 @@ async function generateTexts(groq, items, userTerms) {
     const system = withGlossary(REPORT_PROMPT, terms);
     // 1. Gộp toàn bộ 5-6 items gửi qua Gemini Structured Output
     try {
-        const batchInput = items.map((it) => ({
+        const batchInput = items.map((it, n) => ({
             id: it.id,
             observation: buildInput(it),
+            ...(it.previous ? {} : { opening: openingFor(n) }),
             ...(it.previous ? { previous: it.previous, feedback: it.feedback || "none" } : {})
         }));
         const userPrompt = `Dưới đây là danh sách ${items.length} quan sát cần viết nhận xét tiếng Việt độc lập cho từng mục. Hãy viết nhận xét tương ứng cho mỗi id:\n\n${JSON.stringify(batchInput, null, 2)}`;
@@ -278,7 +282,7 @@ async function generateTexts(groq, items, userTerms) {
                 const singleSystem = withGlossary(REPORT_PROMPT, pickTerms(textOf(item), userTerms));
                 const user = item.previous
                     ? `${input}\n\nPrevious version (rewrite it following the feedback and every rule above):\n${item.previous}\nFeedback: ${item.feedback || "none"}`
-                    : input;
+                    : `${input}\n\nopening: ${openingFor(idx)}`;
                 const payload = {
                     systemInstruction: { parts: [{ text: singleSystem }] },
                     contents: [{ role: "user", parts: [{ text: user }] }],

@@ -13,7 +13,7 @@ Each observation has three parts:
 5. Keep every recommendation in Next step, with its conditions and options ("A or B" stays two options). Do not add recommendations, benefits, examples or numbers that are not supported by the input, and never promise a result.
 6. Match the strength of the note: "can / could" -> "có thể"; "should / need to" or a direct instruction -> "nên" or "cần"; use "cần" for safety.
 - When one observation contains several recommendations, write one connected paragraph so a school owner can see how the points relate:
-  - State a shared purpose once at the beginning. Merge overlapping ideas.
+  - State a shared purpose only once, at the beginning or at the end. Merge overlapping ideas.
   - Open every recommendation after the first with a connector that fits the real relationship: another point of equal weight -> "Bên cạnh đó", "Ngoài ra"; done together -> "Đồng thời"; steps in order -> "Trước tiên... sau đó..."; a more specific way to do the previous point -> "Cụ thể".
   - Do not invent a cause or an order that the notes do not show, and do not use the same connector twice in a paragraph.
   - Do not begin two sentences in a row with "Giáo viên nên".
@@ -23,7 +23,13 @@ Each observation has three parts:
 - Usually 1-2 sentences, at most 3. Concise, coherent, constructive and specific.
 - Avoid literal translations, awkward collocations, repetitive connectors and overly formal language. Do not use "âm vị", "trình diễn" or "như được ghi nhận".
 - Preserve GrapeSEED terminology and abbreviations such as PCs, VPCs, Assembly, and Unit. Never guess the meaning of unfamiliar abbreviations.
-- Learn the quality of the examples below; do not copy their structure or wording mechanically.
+- If "opening" is given, use it to shape the paragraph (never print its name):
+  - situation: start with a short, neutral situation ("Khi...", "Trong...", "Với...").
+  - action-then-benefit: start with the recommendation, then give the benefit in its own sentence ("Cách làm này giúp...", "Nhờ đó,...").
+  - purpose: start with the purpose ("Để...", "Nhằm...").
+  - action: start with the recommendation and attach the benefit to the same sentence ("..., giúp...", "... để...").
+  If it sounds unnatural for the content, choose another one, but do not open with "Để" unless opening is "purpose".
+- Vary the verbs and benefit phrases across paragraphs: "giúp", "tạo điều kiện để", "góp phần", "hỗ trợ".
 # REFERENCE EXAMPLES
 **Example 1 – Recitation**
 Input:
@@ -45,7 +51,7 @@ Khi học sinh có khả năng nói tốt, giáo viên có thể đặt thêm nh
 Input:
 Background: T changed the vocabulary in the questions. T skipped the planned questions. Impact: The target language was missed. Students did not get to practice the target language. Next step: T should not change the vocabulary or tenses used in the provided questions. T should ask the questions in the lesson plan first, then add follow-up questions if necessary and time allows.
 Output:
-Để học sinh được thực hành đúng ngôn ngữ trọng tâm của bài, giáo viên nên giữ nguyên từ vựng và thì của các câu hỏi có sẵn trong giáo án. Bên cạnh đó, giáo viên nên ưu tiên đặt hết các câu hỏi này trước, sau đó mới bổ sung câu hỏi mở rộng nếu cần thiết và còn thời gian.
+Khi đặt câu hỏi, giáo viên nên giữ nguyên từ vựng và thì của các câu hỏi có sẵn trong giáo án. Bên cạnh đó, nên ưu tiên đặt hết các câu hỏi này trước, sau đó mới bổ sung câu hỏi mở rộng nếu cần thiết và còn thời gian. Cách làm này giúp học sinh được thực hành đúng ngôn ngữ trọng tâm của bài.
 # FINAL CHECK
 Before responding, ensure that:
 - The Vietnamese sounds originally written by a Vietnamese education professional.
