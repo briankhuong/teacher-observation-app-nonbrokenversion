@@ -224,3 +224,4 @@ body:has(.page, .workspace-root), #root:has(.page, .workspace-root) { background
   max-height: none;
   overflow: visible;
 }
+.workspace-root .btn:hover { background: var(--c-panel); border-color: var(--c-line); }
